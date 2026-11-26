@@ -11,7 +11,20 @@ contract MockPqcPrecompile {
         RETURN_RAW, // return `response` exactly, without ABI wrapping
         REVERT, // revert with `response` as revert data
         CONSUME_ALL_GAS, // INVALID opcode: consumes all forwarded gas
-        RETURN_SIZE // return `returnSize` zero bytes (oversized responses / return bombs)
+        RETURN_SIZE, // return `returnSize` zero bytes (oversized responses / return bombs)
+        ORACLE // verifier oracle: canonical true only for accepted exact inputs, canonical false otherwise
+    }
+
+    /// @dev ORACLE mode: keccak256(full calldata) => accepted. Models a real verifier for T1 lock tests: a
+    ///      "signature" is valid only for the exact (pubkey, signature, message) triple it was registered for.
+    mapping(bytes32 => bool) public accepted;
+
+    function setOracle() external {
+        mode = Mode.ORACLE;
+    }
+
+    function accept(bytes calldata input) external {
+        accepted[keccak256(input)] = true;
     }
 
     Mode public mode;
@@ -47,6 +60,7 @@ contract MockPqcPrecompile {
         bytes32 expected = expectedInputHash;
         if (expected != bytes32(0) && keccak256(input) != expected) revert("mock: unexpected input");
         Mode m = mode;
+        if (m == Mode.ORACLE) return abi.encode(accepted[keccak256(input)]);
         if (m == Mode.REVERT) {
             bytes memory data = response;
             assembly ("memory-safe") {

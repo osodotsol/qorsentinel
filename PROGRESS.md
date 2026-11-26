@@ -2,9 +2,9 @@
 
 ## Active milestone
 
-**H — Core contracts: H1/H2 approved and committed (`5d8d736`); H3 (ApprovalMessage + golden vectors) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** Commits: `bbce261` scaffold, `5d8d736` H1/H2; no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
+**H — Core contracts: H1–H3 approved and committed; H4 (UpgradeLock) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** Commits: `bbce261` scaffold, `5d8d736` H1/H2, `7f1ea4b` H3; no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: H4 (UpgradeLock: pin, constructor checks, check order, shared decoder in `status()`), after an optional H3 commit.
+Authorised scope for the next session: **none until the owner approves.** Proposed next: H5 (demo contracts DemoVaultV1/V2/MaliciousV2 + TC-I01…I10, TC-X01, layout check), after an optional H4 commit.
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3.9 days of build time remain.
@@ -22,8 +22,90 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | H1 interfaces, H2 `PqcPrecompiles` (committed); H3 `ApprovalMessage` + TS builder + FX-1 vectors (uncommitted). UpgradeLock (H4), demos (H5): **not started** |
-| Git repository | Local, branch `main`, 2 commits (`bbce261`, `5d8d736`), no remote. H3 files uncommitted |
+| Code | H1–H3 committed; H4 `UpgradeLock` + tests (uncommitted). Demos (H5), fuzz/invariants (H6): **not started** |
+| Git repository | Local, branch `main`, 3 commits (`bbce261`, `5d8d736`, `7f1ea4b`), no remote. H4 files uncommitted |
+
+## Session log — 2026-11-26 (Opus 5.5): H3 commit, H4 UpgradeLock
+
+**Authorised:** approve H3; verify staged contents, pins and secrets; commit; H4 only. **Not done:** H5, extra commits, push, deployment.
+
+**Commit `7f1ea4b`** (H3, 14 files). Pre-commit checks:
+- `package-lock.json`, `foundry.lock` and `.gitmodules` unchanged; the `package.json` diff touches scripts only; submodules at the pins.
+- 0 forbidden paths, 0 CRLF; staged-blob scan 14 blobs, **0 hits**.
+
+**H4 delivered (uncommitted):**
+- `contracts/src/UpgradeLock.sol`, 133 nSLOC (NFR-04 ≤ 200).
+  - Immutable `guardian`, `guardianKeyHash`, `proxy`, `proxyAdmin`, `expectedChainId`; storage `nonce`.
+  - OZ classic `ReentrancyGuard` (storage-based, no TSTORE dependence).
+  - Constructor: zero/hash/chain/same-address/code checks, plus the **on-chain INV-19 a/e check** (`requireGuardianKey` and pin match; depends on A-06; fallback documented in ARCHITECTURE §5).
+  - `executeUpgrade` follows the ARCHITECTURE §5 order (chain → deadline → code/codehash/calldata hash → signature length → ProxyAdmin-owner pre-check → key + flags + pin → canonical message → strict verify → nonce++ and event → `upgradeAndCall`, value 0).
+  - `approvalData` / `approvalMessage` views.
+  - `status()` never reverts; it uses the shared decoders, and `precompileLive` requires a canonical `false` for a zero-signature probe.
+- Test-only mocks:
+  - `LockTestImplementations.sol`: V1, V2 with `onlyProxyAdmin` reinit, malicious, reverting-init, reentrant-init, relayer contract.
+  - `MockPqcPrecompile` gains an **ORACLE** mode: canonical `true` only for the exact (pk, sig, msg) inputs that were "signed".
+- `contracts/test/unit/UpgradeLock.t.sol`: 43 tests.
+
+**Results (actual):**
+
+| Check | Result |
+|---|---|
+| `forge build --sizes`, `forge lint`, `forge fmt --check` | exit 0; **0 lint warnings** (2 justified suppressions in src: deadline uses `block.timestamp` by design, ADR-06; `bytes32` cast after a length check) |
+| `forge test` | **111 passed, 0 failed** (43 UpgradeLock + 14 ApprovalMessage + 43 PqcPrecompiles + 11 scaffold; every earlier regression test preserved) |
+| `npm test` | 12/12 |
+| Deep fuzz, 10,000 runs | signature bit-flip always rejected; any differing calldata or deadline always rejected; state unchanged |
+| Coverage | **100% lines, statements, branches and functions** for `UpgradeLock.sol` (58/58, 85/85, 19/19, 7/7), `PqcPrecompiles.sol` and `ApprovalMessage.sol` |
+| Mutation pass on `UpgradeLock.sol` | **34 valid mutants: 32 killed, 2 equivalent survivors**: U01a (exec-path chain check, repeated in `_approvalFields`) and U11 (lock-level signature-length check, repeated in `requireValidSignature`). Both are defence in depth; added to the K list next to H2's M10/M14 |
+| ABI | exactly 10 functions; `executeUpgrade` is the only non-view; no fallback/receive (TC-S01); runtime has no DELEGATECALL, CALLCODE, SELFDESTRUCT, CREATE or CREATE2 (TC-S02) |
+| Gas (NFR-05) | measured cold with constant-return precompile stand-ins: **274,846**; with documented precompile costs (88,264 verify, 2,500 key status, +100 warm access each) substituted: **≈ 356,585 execution**; intrinsic 96,580 (21,000 + 4,900 calldata bytes); **≈ 453,165 total transaction gas** (< 600k). Live measurement is still a milestone L gate |
+
+H4 tests by ID:
+
+| Area | Test IDs |
+|---|---|
+| Positive and permitted submission | TC-P01, P02, P03, P05 (guardian, deployer, relayer EOA, stranger, relay contract: identical post-state) |
+| Former admin and direct proxy upgrade | TC-A01, A02, A03 |
+| Forged, wrong key, swapped implementation, code change, calldata change, replay, other lock, other proxy, other chain (message and execution), value, role-independence | TC-N01…N12 |
+| Boundaries | TC-B01…B04 |
+| Key flags at lock level | TC-K01…K04 |
+| Key pin | TC-G01, G02, G03, G04, G06 |
+| Fail-closed precompile behaviour | TC-F01, F04 |
+| **Deferred lock-level tests, now done** | **TC-F08** (every gas limit from 60k to 1.5M in 10k steps fails with all state unchanged until the first success at 400k with mocks; the verify gas pre-check was reachable), **TC-F14** (`status()` never reverts across 9 fault modes) |
+| Rollback and reentrancy | TC-R01; reverting initialiser rolls back the nonce and the event; not-armed ProxyAdmin → `AdminNotOwnedByLock`, then the same approval works after arming |
+| Surface | TC-S01, S02 |
+
+**Findings:**
+1. **Test-harness defect (Medium for test integrity; no product impact), found by mutation testing and fixed.** In Foundry 1.10, `vm.expectRevert(); new C()` runs through `deployCode`, and the expected revert ends the test while it is still reported as PASS. Every constructor case after the first was silently not executed (mutants U19–U21 survived). Fix: an external deploy helper, exact revert data and case counters. Recorded as X-18 and as a rule in the contract-testing skill. Earlier suites were checked: they do not use this pattern.
+2. **Gas measurement artifact (Info).** The storage-backed key mock inflates gas by about 190k (cold SLOADs). The naive projection of 646k was wrong; the method was corrected (stand-ins + `vm.cool`).
+3. **A-06 dependency (Low, schedule).** The constructor now calls `pqcKeyStatus`. If precompile calls fail inside a mined deployment transaction on diana, deployment reverts, and the fix is to remove two constructor lines (ARM-7/8 still cover the check). Verify before L, for example with a scratch deployment at the start of L.
+4. **Info:**
+   - ML-DSA signatures are not unique; replay protection rests on the nonce, never on signature identity (confirmed by design and tests).
+   - The ProxyAdmin `owner()` pre-check is a STATICCALL to a bound, trusted contract (no reentrancy surface).
+   - With storage-backed mocks the lowest successful gas limit is 400k, which is not the live figure.
+
+No Critical, High or Medium product finding from this self-review; the independent review (Codex SG-2) is still pending.
+
+**Preserved for K (independent verification):** equivalent mutants H2 M10/M14 and H4 U01a/U11; mutation tables H2 (30), H3 (20), H4 (34).
+
+**Deferred-test tracker (updated):**
+
+| Test | What | Due |
+|---|---|---|
+| TC-I01…I10, TC-X01, storage layout V1 ⊂ V2 | demo contracts | H5 |
+| FZ-01/02 (full), IV-01…03 | lock fuzz and stateful invariants | H6 |
+| TC-P04, N02, N10 (T2); TC-G05 | genuine ML-DSA-87 fixtures; fingerprint tool | I |
+| TC-D01…D05 | arming checks | J/L |
+| A-06 (constructor precompile call in a mined deployment); live `status()` (TC-F15 lock level); live canonical `true`; live gas | live | L |
+| E2E-*, FE-* | console | M/O |
+| Mutation table review incl. M10/M14/U01a/U11; Codex SG-2 | review | K |
+
+**Blockers:** none. **Not run:** CI (no remote), Codex review, Slither, live tests.
+
+**Changed files (uncommitted):**
+- `contracts/src/UpgradeLock.sol`
+- `contracts/test/unit/UpgradeLock.t.sol`, `contracts/test/mocks/LockTestImplementations.sol`, `contracts/test/mocks/MockPqcPrecompile.sol` (ORACLE mode)
+- `.agents/skills/contract-testing/SKILL.md` (Foundry pitfall, gas method; frontmatter unchanged)
+- `docs/ARCHITECTURE.md` §5, `docs/PRODUCT_REQUIREMENTS.md` NFR-05, `docs/SOURCES.md` X-18, `PROGRESS.md`
 
 ## Session log — 2026-11-26 (Opus 5.5): H1/H2 commit, H3
 

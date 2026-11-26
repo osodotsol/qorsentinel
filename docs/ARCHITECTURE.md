@@ -179,6 +179,13 @@ interface IUpgradeLock {
 9. **Interaction:** `ProxyAdmin(proxyAdmin).upgradeAndCall(ITransparentUpgradeableProxy(proxy), implementation, data)` with `value = 0`. A revert bubbles up and undoes the nonce increment, which is acceptable: the approval simply stays unused.
 10. `nonReentrant` guard (classic `ReentrancyGuard`; the transient variant only after A-04/G0C-19 confirms `TSTORE`; A-04 is confirmed, the choice stays with milestone H).
 
+**As implemented at H4 (`contracts/src/UpgradeLock.sol`, 133 nSLOC):**
+- The steps run in the order above.
+- After step 4 there is a cheap `ProxyAdmin.owner() == this` pre-check (`AdminNotOwnedByLock`) before any precompile call. It is a STATICCALL to the bound OZ ProxyAdmin; nothing is consumed on failure, and the approval stays usable after arming.
+- The constructor performs the INV-19 a/e check on chain: it calls `requireGuardianKey(guardian)` and requires the key hash to equal the pin. This depends on A-06 (a precompile call inside a mined deployment). The fallback, if A-06 fails at L, is to remove these two lines; ARM-7/8 still cover the check.
+- `status().precompileLive` is true only if `pqcKeyStatus` decodes **and** `pqcVerify` returns a canonical `false` for an all-zero signature. A verifier that accepts it is reported as not live.
+- Measured local gas: about 357k execution and about 453k total transaction (NFR-05).
+
 `executeUpgrade` has no caller restriction (ADR-04): `msg.sender` is recorded in the event only. Whether the caller is the guardian, the deployer, a relayer or a stranger changes nothing about the verdict (terms: INVARIANTS.md).
 
 ### 5.1 Scope of the guarantee *[QS-F02]*

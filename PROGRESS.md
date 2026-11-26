@@ -2,9 +2,9 @@
 
 ## Active milestone
 
-**I — PQ signature and authorisation integration: COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** H is approved and committed (H6 = `b929887`). Commits: `bbce261`, `5d8d736`, `7f1ea4b`, `cf2be0b`, `bfd9adb`, `b929887`; no remote. Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing).
+**J — Scoped EVM window integration: COMPLETE including the owner-approved live open/close check (2026-11-26); conditionally approved, uncommitted, awaiting final owner approval.** I is approved and committed (`1177481`). Commits: `bbce261`, `5d8d736`, `7f1ea4b`, `cf2be0b`, `bfd9adb`, `b929887`, `1177481`; no remote. Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: approve and commit I, then milestone J (scoped EVM window script).
+Authorised scope for the next session: **none until the owner approves.** Proposed next: approve and commit J, then milestone K.
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3.9 days of build time remain.
@@ -22,8 +22,78 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | H1–H6 committed; I: `fingerprint` and `approve` CLI, FX-2 fixtures, fixture verifier, T2 tests (uncommitted); no `contracts/src` change in I |
-| Git repository | Local, branch `main`, 6 commits (latest `b929887`), no remote. I files uncommitted |
+| Code | H and I committed; J: window tooling, mandatory `--expect-codehash`, CI job `local-integration` (uncommitted); no `contracts/src` change since H5 |
+| Git repository | Local, branch `main`, 7 commits (latest `1177481`), no remote. J files uncommitted |
+
+## Session log — 2026-11-26 (Sonnet 5.5): J conditions, endpoint tests and live window check
+
+**Authorised:** regression tests for broadcast-endpoint network validation; one limited diana check with the Phase 0C scratch deployer: open scoped to Probe0C (300 blocks, 1 slot), verify, close, verify; at most two broadcasts and 0.5 test QOR; no retries, guardian key, contract calls or deployments. **Not done:** commit, push, K.
+
+**Change:** the endpoint check is now `assertEndpoint` in the lifecycle (required `Wire.endpointNetwork`), run before signing for open and close; the CLI also runs it **before** the confirmation prompt and before the key file is opened; an unreadable answer fails closed. This closes the two gaps listed in the J log below (untested endpoint check; the broadcast path had never run live).
+
+**Tests:** 3 new (wrong, empty, look-alike and unreadable endpoint for open and close; check-before-sign order; CLI with a wrong-network `--rpc` refuses with no confirmation, no key access and no broadcast request, with a correct-network control). 5 endpoint mutants (each check removed or weakened): **5/5 killed**.
+
+**Live check (T3, actual):** preflight (read-only) all passed: three endpoints diana/9800, account 19534 sequence 8 = pending nonce, balance 94.393125 QOR, no window, probe has code, dry-run message as authorised.
+
+| | Open | Close |
+|---|---|---|
+| Tx | `283C5970EC042ED761BB4DE5C5CB605DEAAA75876945C8B0926A493082494F12` | `AA3B4EAECD0305B0C328813F1FEA51DF659E188B352F3484D5C6C24CC7844B33` |
+| Height / time (UTC) | 10,799,015 / 16:43:18 | 10,799,061 / 16:44:24 |
+| Code, gas used / wanted | 0, 189,062 / 800,000 | 0, 170,160 / 800,000 |
+| Fee | 100,000 uqor | 100,000 uqor |
+| Signer sequence | 8 | 9 |
+
+Read-back after open: live, expiry 10,799,315 (opened + 300), `max_txs` 1, `used_txs` 0, `max_value` 5,356 uqor, not native-only, `allowed_targets` = the probe only; both transactions carry the PQC hybrid-signature extension. After close: `found:false`, sequence 10 = pending nonce, balance 94.193125 QOR. **Total fees 0.2 QOR; 2 broadcasts; no retry.** Window open about 66 s. Evidence: [live-window-check.json](docs/evidence/J/live-window-check.json) (SOURCES E-26).
+
+**Regression (final code):** `npm test` 71/71; `test:e2e` 1/1; `forge test` 176/176; typecheck, eslint, prettier, forge fmt/build/lint, layout self-test clean; `contracts/src`, lockfiles and pins unchanged. Deep fuzz **not rerun** this session (no Solidity change).
+
+**Secret handling:** only the deployer key file was used (by the CLI, for the two broadcasts). The **guardian key file was not opened** this session. Evidence scanned against the deployer's secret strings: 0 hits.
+
+**Findings:** no defect found in this session. Info: after a window is closed the REST read returns `max_value` as an empty string (parsed as 0 by the SDK).
+
+**Still open:** LV-08 proper and an admitted EVM transaction under a tool-opened window (L, needs a send script, FR-25); replacing a live window and the unscoped deployment window are untested live; the preserved K/L gates listed below are unchanged.
+
+## Session log — 2026-11-26 (Sonnet 5.5): I commit, milestone J
+
+**Authorised:** approve I; verify staged contents, secrets and pins; commit; mandatory `--expect-codehash`; local-node integration checks in CI (live checks manual); milestone J only; mocks, dry runs and read-only checks. **Not done:** any broadcast or transaction, K, push, deployment.
+
+**Commit `1177481`** (I, 25 files): 0 forbidden paths, 0 CRLF, no lockfile or pin staged, no dependency version changed; staged-blob scan **0 hits**.
+
+**Carried-over changes:**
+- `approve` (library and CLI) now **requires** the expected implementation code hash; the CLI refuses before any network access when it is missing (D-13, FR-23, DEPLOYMENT §3a).
+- CI job `local-integration` (anvil: CLI to contract). The test is deterministic (fixed public test key for the local node only, fixed genesis time, free port) and passed on repeated runs. **Not run in CI** (no remote). The CI security jobs are unchanged.
+
+**Milestone J delivered (uncommitted):** `tools/src/window/{policy,state,rejection,native,lifecycle,account}.ts`, `src/cli/window.ts` (`npm run window`), `test/window.test.ts`; `keyfile.ts` now shares its safe reader. No dependency change.
+- Dry run by default; `--broadcast` + key file + `BROADCAST` confirmation sends at most one Native-lane transaction (sign-bytes form pinned so the SDK cannot resend); `--rpc` and REST must both be diana; the guardian key file is refused.
+- Never unscoped by omission; targets must have code and not be zero, precompile or sender; caps 1800 blocks, 20 txs, 5 QOR (unscoped deployment: 300 blocks, 8 txs).
+- Budget = sum of ceil((value + gas × fee cap) / 1e12), checked against the amounts consumed live in Phase 0C.
+- Nonce: the sequence must equal the pending EVM nonce before sending and advance by exactly one; unknown outcomes are never resent; the read-back must equal the request.
+- Own rejection classifier (the SDK labels scope refusals `exhausted`); a revert reason imitating the chain is not classified as a window refusal.
+
+**Results (actual):**
+
+| Tier | Check | Result |
+|---|---|---|
+| T1/T2 | `npm test` (31 of them window tests; 0 skipped) | **68/68** |
+| T2 | Real SDK hybrid signing of the open message, offline (bytes captured, not sent) | pass |
+| T2 | `npm run test:e2e` on the final key-file code | 1/1 |
+| T1+T2 | `forge test`; deep fuzz 10,000 runs | 176/176; 25/25 |
+| — | fmt, build, lint, typecheck, eslint, prettier, layout gate + self-test, CI YAML parses | clean |
+| — | Mutation sanity, 24 window mutants | **24/24 killed** |
+| T3 read-only | LV-08 **dry run** on Probe0C, block 10,796,932: no window, sequence 8, budget 1 tx / 5,356 uqor, `check` exit 2 | pass ([evidence](docs/evidence/J/README.md)) |
+
+**Findings (no Critical or High; no contract change):**
+1. **SDK footguns, handled:** an empty target list opens an unscoped window; the classifier mislabels scope refusals (X-15); sign-bytes `"auto"` may resend (E-24).
+2. **Two defects in my first draft, fixed before review:** a node-level (CheckTx) refusal was reported as "outcome unknown"; the chain id of the broadcast endpoint was not checked.
+3. **Info:** the chain's wording for an expired or budget-exhausted window has never been observed; those are reported as `window-refused` and explained by reading the window state.
+
+**Not done / not claimed:** `window open`/`close` have **never broadcast** against diana (mocks and offline signing only); the `--broadcast` command path has no end-to-end test (anvil has no Native lane) and the broadcast-endpoint chain-id check is untested; LV-08 proper (a live off-target refusal) is milestone L and needs a send script (FR-25).
+
+**Awaiting owner approval (optional live check; testnet; Phase 0C scratch deployer; about 0.2 QOR in fees):** open a window scoped to Probe0C only (`--blocks 300 --max-fee-gwei 255 --tx 21000:1`), read it back, close it. Two Native-lane transactions; no EVM transaction.
+
+**Preserved for K / L:** equivalent mutants M10, M14, U01a, U11; the incomplete H6 deep mutation repeat (H6-12, H6-13); mutation tables H2 (30), H3 (20), H4 (34), H5 (20), H6 (13), I (16), J (24); **the mandatory final integrated mutation pass**; Codex SG-2 review; QCAI stages 1 and 2; gitleaks (not run); CI (no remote); A-06; live gas; deployment gates D0–D8 and LV-01…LV-10.
+
+**Blockers:** none for J.
 
 ## Session log — 2026-11-26 (Sonnet 5.5): H6 commit, milestone I
 

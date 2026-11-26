@@ -30,6 +30,6 @@ Start with [PROGRESS.md](../PROGRESS.md) for the current state, then load only w
 | [AGENT_GOVERNANCE.md](AGENT_GOVERNANCE.md) | Roles, workflows, permissions, claims policy, skills | Agent onboarding |
 | [SOURCES.md](SOURCES.md) | Verified sources, execution evidence, missing refs, discrepancies | Before any research or factual claim |
 
-Evidence: [docs/evidence/0C/README.md](evidence/0C/README.md) (Phase 0C gates, 2026-11-25); [docs/evidence/0D/README.md](evidence/0D/README.md) (review-remediation checks: OZ v5.6.1 source read, `abi.decode` leniency experiment, 2026-11-26). Directories created in later milestones: `docs/evidence/` (further live evidence; [milestone I](evidence/I/README.md)), `docs/audit/` + `docs/AUDIT.md` (QCAI), `docs/reviews/` (Codex reviews), `docs/media/` (images).
+Evidence: [docs/evidence/0C/README.md](evidence/0C/README.md) (Phase 0C gates, 2026-11-25); [docs/evidence/0D/README.md](evidence/0D/README.md) (review-remediation checks: OZ v5.6.1 source read, `abi.decode` leniency experiment, 2026-11-26). Directories created in later milestones: `docs/evidence/` (further live evidence; [milestone I](evidence/I/README.md), [milestone J](evidence/J/README.md)), `docs/audit/` + `docs/AUDIT.md` (QCAI), `docs/reviews/` (Codex reviews), `docs/media/` (images).
 
 Skills: `.agents/skills/*/SKILL.md` (canonical) and `.claude/skills/*/SKILL.md` (Claude stubs). The mapping is in AGENT_GOVERNANCE §7.

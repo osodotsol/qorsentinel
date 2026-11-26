@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { after, before, test } from "node:test";
 import {
@@ -34,8 +35,17 @@ import {
   type TestKey,
 } from "../helpers.js";
 
-const PORT = 18_545;
+// Deterministic: a fixed public test key, a fixed genesis time and anvil's fixed development accounts. Only the port
+// is chosen at run time (a free one), so that the test cannot talk to some other node already listening.
+const PORT = await new Promise<number>((done) => {
+  const probe = createServer();
+  probe.listen(0, "127.0.0.1", () => {
+    const address = probe.address() as { port: number };
+    probe.close(() => done(address.port));
+  });
+});
 const RPC = `http://127.0.0.1:${PORT}`;
+const GENESIS_TIME = 1_795_000_000;
 const VERIFY: Address = "0x0000000000000000000000000000000000000a01";
 const KEY_STATUS: Address = "0x0000000000000000000000000000000000000a02";
 const IMPL_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
@@ -65,10 +75,20 @@ let key: TestKey;
 let sender: Address;
 
 before(async () => {
-  key = makeTestKey();
+  key = makeTestKey({}, "qorsentinel-e2e-guardian-v1");
   anvil = spawn(
     "anvil",
-    ["--chain-id", "9800", "--port", String(PORT), "--host", "127.0.0.1", "--silent"],
+    [
+      "--chain-id",
+      "9800",
+      "--port",
+      String(PORT),
+      "--host",
+      "127.0.0.1",
+      "--silent",
+      "--timestamp",
+      String(GENESIS_TIME),
+    ],
     {
       stdio: "ignore",
     },
@@ -162,7 +182,9 @@ test("approve CLI → SDK verification → contract acceptance, on a local node"
   );
 
   const initData = initV2Calldata(parseEther("100"));
-  const codehash = keccak256((await pub.getCode({ address: v2 }))!);
+  // the expected code hash comes from the local build, never from the node
+  const codehash = keccak256(artifact("DemoVaultV2.sol", "DemoVaultV2").runtime);
+  assert.equal(keccak256((await pub.getCode({ address: v2 }))!), codehash);
   const out = join(key.dir, "approval.json");
   const r = await runCli("approve", [
     "--rpc",

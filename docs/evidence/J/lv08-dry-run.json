@@ -1,0 +1,153 @@
+{
+  "tier": "T3 read-only + dry run",
+  "scenario": "LV-08 dry run on the Phase 0C scratch target",
+  "utc": "2026-11-26T15:53:51.734Z",
+  "evmChainId": 9800,
+  "blockAfterRun": "10796932",
+  "note": "No key was read and nothing was broadcast. Phase 0C scratch deployer; public data only. The check command exits 2 when the window is not ready.",
+  "commands": [
+    "window status",
+    "window open (dry run) --target Probe0C --blocks 300 --max-fee-gwei 255 --tx 21000:1",
+    "window check",
+    "window close (dry run)"
+  ],
+  "status": {
+    "account": {
+      "evm": "0x6807A9109DD5092926a6F67b7B7d08b9F1c95Df8",
+      "cosmos": "qor1dqr6jyya65yjjf4x7eahklggh8cujh0cx53jdy"
+    },
+    "window": {
+      "state": "none",
+      "found": false,
+      "live": false,
+      "openedHeight": "0",
+      "expiryHeight": "0",
+      "remainingBlocks": "0",
+      "maxTxs": "0",
+      "usedTxs": "0",
+      "maxValueUqor": "0",
+      "usedValueUqor": "0",
+      "nativeOnly": false,
+      "allowedTargets": []
+    }
+  },
+  "openDryRun": {
+    "dryRun": true,
+    "account": {
+      "evm": "0x6807A9109DD5092926a6F67b7B7d08b9F1c95Df8",
+      "cosmos": "qor1dqr6jyya65yjjf4x7eahklggh8cujh0cx53jdy"
+    },
+    "message": {
+      "typeUrl": "/qorechain.pqc.v1.MsgOpenEVMWindow",
+      "value": {
+        "sender": "qor1dqr6jyya65yjjf4x7eahklggh8cujh0cx53jdy",
+        "blocks": "300",
+        "maxTxs": "1",
+        "maxValue": "5356",
+        "nativeOnly": false,
+        "allowedTargets": [
+          "0x55368aF1c12589083A036D8F9B85d7B89Da369bf"
+        ],
+        "validators": [],
+        "stakingValidators": [],
+        "ibcReceivers": []
+      }
+    },
+    "budget": {
+      "maxTxs": "1",
+      "maxValueUqor": "5356",
+      "perTxUqor": [
+        "5356"
+      ],
+      "spareTxs": 0
+    },
+    "scope": {
+      "targets": [
+        "0x55368aF1c12589083A036D8F9B85d7B89Da369bf"
+      ],
+      "blocks": "300",
+      "maxTxs": "1",
+      "maxValueUqor": "5356",
+      "unscoped": false
+    },
+    "sequence": "8",
+    "nonceAfterOpen": "9",
+    "balanceUqor": "94393125",
+    "currentGasPriceWei": "112500000000",
+    "previousWindow": {
+      "state": "none",
+      "found": false,
+      "live": false,
+      "openedHeight": "0",
+      "expiryHeight": "0",
+      "remainingBlocks": "0",
+      "maxTxs": "0",
+      "usedTxs": "0",
+      "maxValueUqor": "0",
+      "usedValueUqor": "0",
+      "nativeOnly": false,
+      "allowedTargets": []
+    },
+    "nativeFee": {
+      "amount": [
+        {
+          "denom": "uqor",
+          "amount": "100000"
+        }
+      ],
+      "gas": "800000"
+    },
+    "warnings": []
+  },
+  "check": {
+    "ready": false,
+    "problems": [
+      "window is none"
+    ],
+    "window": {
+      "state": "none",
+      "found": false,
+      "live": false,
+      "openedHeight": "0",
+      "expiryHeight": "0",
+      "remainingBlocks": "0",
+      "maxTxs": "0",
+      "usedTxs": "0",
+      "maxValueUqor": "0",
+      "usedValueUqor": "0",
+      "nativeOnly": false,
+      "allowedTargets": []
+    }
+  },
+  "closeDryRun": {
+    "dryRun": true,
+    "account": {
+      "evm": "0x6807A9109DD5092926a6F67b7B7d08b9F1c95Df8",
+      "cosmos": "qor1dqr6jyya65yjjf4x7eahklggh8cujh0cx53jdy"
+    },
+    "window": {
+      "state": "none",
+      "found": false,
+      "live": false,
+      "openedHeight": "0",
+      "expiryHeight": "0",
+      "remainingBlocks": "0",
+      "maxTxs": "0",
+      "usedTxs": "0",
+      "maxValueUqor": "0",
+      "usedValueUqor": "0",
+      "nativeOnly": false,
+      "allowedTargets": []
+    },
+    "wouldSend": "nothing (no window)",
+    "nativeFee": {
+      "amount": [
+        {
+          "denom": "uqor",
+          "amount": "100000"
+        }
+      ],
+      "gas": "800000"
+    }
+  }
+}

@@ -44,6 +44,7 @@ function request(c: FakeChain, overrides: Partial<ApprovalRequest> = {}): Approv
     implementation: c.implementation,
     calldata: "0x",
     ttlSeconds: 3600n,
+    expectedCodehash: keccak256(c.implementationCode),
     ...overrides,
   };
 }
@@ -88,13 +89,23 @@ describe("approve: preparation", () => {
     await refuses(c, { implementation: "0xAbCdEf0123456789abcdef0123456789ABCDEF01" }, /checksum/);
     await refuses(c, { calldata: "0x123" }, /calldata/);
     await refuses(c, { calldata: "1234" }, /calldata/);
-    await refuses(c, { expectedCodehash: keccak256("0x00") }, /code hash/);
+    await refuses(c, { expectedCodehash: keccak256("0x00") }, /differs from the expected/);
+    // mandatory: absent or malformed values are refused
+    await refuses(c, { expectedCodehash: undefined as unknown as string }, /code hash is required/);
+    await refuses(c, { expectedCodehash: "" }, /code hash is required/);
+    await refuses(c, { expectedCodehash: "0x1234" }, /code hash is required/);
+    // upper case hex is the same hash
+    const upper = ("0x" + keccak256(c.implementationCode).slice(2).toUpperCase()) as `0x${string}`;
+    await assert.doesNotReject(
+      prepareApproval(fakeReader(c), request(c, { expectedCodehash: upper })),
+    );
     await refuses(c, { deadline: c.now + 10n }, /exactly one/);
     const noTtl: ApprovalRequest = {
       lock: c.lock,
       proxy: c.proxy,
       implementation: c.implementation,
       calldata: "0x",
+      expectedCodehash: keccak256(c.implementationCode),
     };
     await assert.rejects(prepareApproval(fakeReader(c), noTtl), /exactly one/);
     await assert.rejects(
@@ -158,6 +169,8 @@ describe("approve: command line (TL-02, TL-03)", () => {
     c.implementation,
     "--ttl",
     "600",
+    "--expect-codehash",
+    keccak256(c.implementationCode),
     "--key-file",
     key.path,
     ...extra,
@@ -230,6 +243,23 @@ describe("approve: command line (TL-02, TL-03)", () => {
       assert.notEqual(r.code, 0);
       assert.equal(readFileSync(key.path, "utf8"), before);
       assertNoSecrets(r.stdout + r.stderr);
+    } finally {
+      await rpc.close();
+    }
+  });
+
+  test("signs nothing without --expect-codehash", async () => {
+    const c = fakeChain(key);
+    const rpc = await startRpc(c);
+    try {
+      const full = args(c, rpc.url, ["--yes"]);
+      const at = full.indexOf("--expect-codehash");
+      assert.ok(at >= 0);
+      const r = await runCli("approve", [...full.slice(0, at), ...full.slice(at + 2)]);
+      assert.notEqual(r.code, 0);
+      assert.equal(r.stdout, "");
+      assert.match(r.stderr, /missing --expect-codehash/);
+      assert.deepEqual(rpc.methods, [], "refused before any network access");
     } finally {
       await rpc.close();
     }

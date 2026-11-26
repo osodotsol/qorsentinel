@@ -1,0 +1,185 @@
+{
+  "tier": "T3 live diana",
+  "authorisation": "owner-approved limited check: one open and one close, max 0.5 test QOR fees, Phase 0C scratch deployer",
+  "startedUtc": "2026-11-26T16:42:15.887Z",
+  "network": "qorechain-diana",
+  "evmChainId": 9800,
+  "account": {
+    "evm": "0x6807A9109DD5092926a6F67b7B7d08b9F1c95Df8",
+    "cosmos": "qor1dqr6jyya65yjjf4x7eahklggh8cujh0cx53jdy",
+    "accountNumber": "19534"
+  },
+  "probe": "0x55368aF1c12589083A036D8F9B85d7B89Da369bf",
+  "preflight": {
+    "heightAtStart": "10798929",
+    "sequence": "8",
+    "balanceUqor": "94393125",
+    "windowFound": false
+  },
+  "broadcastsAttempted": 2,
+  "open": {
+    "exit": 0,
+    "hash": "283C5970EC042ED761BB4DE5C5CB605DEAAA75876945C8B0926A493082494F12",
+    "nextNonce": "9",
+    "toolReadBack": {
+      "state": "live",
+      "found": true,
+      "live": true,
+      "openedHeight": "10799015",
+      "expiryHeight": "10799315",
+      "remainingBlocks": "297",
+      "maxTxs": "1",
+      "usedTxs": "0",
+      "maxValueUqor": "5356",
+      "usedValueUqor": "0",
+      "nativeOnly": false,
+      "allowedTargets": [
+        "0x55368af1c12589083a036d8f9b85d7b89da369bf"
+      ]
+    }
+  },
+  "openReadBack": {
+    "found": true,
+    "live": true,
+    "opened_height": "10799015",
+    "expiry_height": "10799315",
+    "max_txs": "1",
+    "used_txs": "0",
+    "max_value": "5356",
+    "used_value": "0",
+    "remaining_blocks": "294",
+    "remaining_txs": "1",
+    "remaining_value": "5356",
+    "native_only": false,
+    "allowed_targets": [
+      "0x55368af1c12589083a036d8f9b85d7b89da369bf"
+    ],
+    "validators": [],
+    "staking_validators": [],
+    "ibc_receivers": []
+  },
+  "openChecks": {
+    "found": true,
+    "live": true,
+    "blocks300": true,
+    "maxTxs1": true,
+    "usedTxs0": true,
+    "maxValue": true,
+    "usedValue0": true,
+    "notNativeOnly": true,
+    "onlyProbe": true
+  },
+  "close": {
+    "exit": 0,
+    "sent": true,
+    "hash": "AA3B4EAECD0305B0C328813F1FEA51DF659E188B352F3484D5C6C24CC7844B33",
+    "nextNonce": "10",
+    "toolReadBack": {
+      "state": "none",
+      "found": false,
+      "live": false,
+      "openedHeight": "0",
+      "expiryHeight": "0",
+      "remainingBlocks": "0",
+      "maxTxs": "0",
+      "usedTxs": "0",
+      "maxValueUqor": "0",
+      "usedValueUqor": "0",
+      "nativeOnly": false,
+      "allowedTargets": []
+    }
+  },
+  "closeReadBack": {
+    "found": false,
+    "live": false,
+    "opened_height": "0",
+    "expiry_height": "0",
+    "max_txs": "0",
+    "used_txs": "0",
+    "max_value": "",
+    "used_value": "",
+    "remaining_blocks": "0",
+    "remaining_txs": "0",
+    "remaining_value": "",
+    "native_only": false,
+    "allowed_targets": [],
+    "validators": [],
+    "staking_validators": [],
+    "ibc_receivers": []
+  },
+  "after": {
+    "sequence": "10",
+    "pendingNonce": "10",
+    "balanceUqor": "94193125"
+  },
+  "feesUqor": "200000",
+  "receipts": [
+    {
+      "hash": "283C5970EC042ED761BB4DE5C5CB605DEAAA75876945C8B0926A493082494F12",
+      "height": "10799015",
+      "timestamp": "2026-11-26T16:43:18Z",
+      "code": 0,
+      "gasWanted": "800000",
+      "gasUsed": "189062",
+      "fee": [
+        {
+          "denom": "uqor",
+          "amount": "100000"
+        }
+      ],
+      "signerSequence": "8",
+      "messages": [
+        {
+          "@type": "/qorechain.pqc.v1.MsgOpenEVMWindow",
+          "sender": "qor1dqr6jyya65yjjf4x7eahklggh8cujh0cx53jdy",
+          "blocks": "300",
+          "max_txs": "1",
+          "max_value": "5356",
+          "native_only": false,
+          "allowed_targets": [
+            "0x55368aF1c12589083A036D8F9B85d7B89Da369bf"
+          ],
+          "validators": [],
+          "staking_validators": [],
+          "ibc_receivers": []
+        }
+      ],
+      "hybridExtension": [
+        "/qorechain.pqc.v1.PQCHybridSignature"
+      ]
+    },
+    {
+      "hash": "AA3B4EAECD0305B0C328813F1FEA51DF659E188B352F3484D5C6C24CC7844B33",
+      "height": "10799061",
+      "timestamp": "2026-11-26T16:44:24Z",
+      "code": 0,
+      "gasWanted": "800000",
+      "gasUsed": "170160",
+      "fee": [
+        {
+          "denom": "uqor",
+          "amount": "100000"
+        }
+      ],
+      "signerSequence": "9",
+      "messages": [
+        {
+          "@type": "/qorechain.pqc.v1.MsgCloseEVMWindow",
+          "sender": "qor1dqr6jyya65yjjf4x7eahklggh8cujh0cx53jdy"
+        }
+      ],
+      "hybridExtension": [
+        "/qorechain.pqc.v1.PQCHybridSignature"
+      ]
+    }
+  ],
+  "finalChecks": {
+    "windowClosed": true,
+    "sequenceAdvancedByBroadcasts": true,
+    "nonceEqualsSequence": true,
+    "receiptsSucceeded": true,
+    "feesAre200000": true,
+    "feesWithinBudget": true
+  },
+  "finishedUtc": "2026-11-26T16:44:38.736Z"
+}

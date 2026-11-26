@@ -44,6 +44,33 @@ GUARDIAN_ADDRESS=0x0000000000000000000000000000000000000000
 
 D5 runs immediately after D4 in the same session. Until D5, ACC-D (a classical key) can upgrade; the docs say so plainly.
 
+### 3a. Guardian approval signing (deployment rehearsals and demos)
+
+`npm run approve` **requires `--expect-codehash`** (owner decision, 2026-11-26). The guardian computes it from their own build of the reviewed commit, not from any RPC or from the deployer:
+
+```
+forge build   # at the reviewed commit, committed foundry.toml
+cast keccak $(forge inspect DemoVaultV2 deployedBytecode)
+```
+
+This equals `EXTCODEHASH` only for implementations without immutables (true for the demo vaults); for others compute it from a verified deployment of the same build. Then run `npm run approve -- --rpc … --lock … --proxy … --implementation … --data … --ttl … --expect-codehash 0x… --key-file …`, read the printed text, and type `APPROVE`.
+
+### 3b. Window tooling (milestone J)
+
+`cd tools && npm run window -- <command>`. **Every command is read-only or a dry run unless `--broadcast` is given**; a broadcast also needs `--key-file` (never the guardian's) and typing `BROADCAST`, sends at most one Native-lane transaction and pays 0.1 QOR.
+
+| Step | Command |
+|---|---|
+| State | `status --address <relayer>` |
+| D1 (deployment) | `open --address … --unscoped-for-deployment --blocks 300 --max-fee-gwei 255 --tx <gas> …` (one `--tx` per creation) |
+| D8 (demos) | `open --address … --target <lock> --target <proxyAdmin> --target <proxy> --blocks … --max-fee-gwei … --tx <gas> … [--replace]` |
+| LV-08 | `open --address … --target <lock> … --replace` |
+| Before sending | `check --address … --target … --max-fee-gwei … --tx …` (exit 0 only if ready) |
+| After | `close --address …` |
+| A refusal | `classify --message "<chain error text>"` |
+
+Rules the tool enforces: diana only; no empty recipient list without `--unscoped-for-deployment`; targets must have code; ≤ 1800 blocks and ≤ 20 txs (unscoped: ≤ 300 and ≤ 8); ≤ 5 QOR budget; budget = Σ ceil(value + gas × fee cap) per planned tx; the account's sequence must equal its pending EVM nonce; the read-back must equal the request; an unknown broadcast outcome is never resent. Send follow-up EVM transactions with gas limits and fee caps no higher than planned, starting at the printed `nextNonce`.
+
 ## 4. Smoke and security acceptance tests (milestone L)
 
 Run by `tools/demo` scripts; each writes `docs/evidence/<date>-<id>.json` (tx hash, block, status, gasUsed, implementation slot before/after, RPC, commit).

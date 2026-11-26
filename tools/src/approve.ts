@@ -55,8 +55,11 @@ export interface ApprovalRequest {
   /** Lifetime in seconds from the latest block, or an absolute unix deadline. Exactly one. */
   ttlSeconds?: bigint;
   deadline?: bigint;
-  /** Optional: refuse unless the implementation's code hash equals this (from a local build or review). */
-  expectedCodehash?: string;
+  /**
+   * Required: the code hash of the reviewed implementation, computed by the guardian from their own build, never read
+   * from the RPC. Signing is refused unless the chain's code hashes to exactly this.
+   */
+  expectedCodehash: string;
 }
 
 export interface PreparedApproval {
@@ -130,13 +133,16 @@ export async function prepareApproval(
   const guardianKeyHash = await view<Hex>(reader, lock, "guardianKeyHash");
   const nonce = await view<bigint>(reader, lock, "nonce");
 
+  // fail on a missing or malformed value even if a caller bypasses the type system
+  const expected: unknown = request.expectedCodehash;
+  if (typeof expected !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(expected)) {
+    throw new ApprovalError("expected code hash is required: 0x followed by 64 hex digits");
+  }
+
   const code = await reader.code(implementation);
   if (code === "0x") throw new ApprovalError("implementation: no contract code");
   const implementationCodehash = keccak256(code);
-  if (
-    request.expectedCodehash !== undefined &&
-    request.expectedCodehash.toLowerCase() !== implementationCodehash
-  ) {
+  if (expected.toLowerCase() !== implementationCodehash) {
     throw new ApprovalError(
       `implementation code hash ${implementationCodehash} differs from the expected one`,
     );

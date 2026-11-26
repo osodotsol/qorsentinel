@@ -1,7 +1,9 @@
 // qorsentinel approve
 //   npm run approve -- --rpc <url> --lock 0x.. --proxy 0x.. --implementation 0x.. [--data 0x..]
-//                      (--ttl <seconds> | --deadline <unix>) --key-file <outside repo>
-//                      [--expect-codehash 0x..] [--out approval.json] [--yes]
+//                      (--ttl <seconds> | --deadline <unix>) --expect-codehash 0x.. --key-file <outside repo>
+//                      [--out approval.json] [--yes]
+// --expect-codehash is mandatory. Compute it from your own build of the reviewed commit, not from the RPC:
+//   cast keccak $(forge inspect <Contract> deployedBytecode)        (implementations without immutables)
 // Reads the chain with eth_call only, shows the exact text, asks for confirmation, then signs offline. It never sends
 // a transaction and never prints secret material. The text and prompts go to stderr; the public approval record
 // (JSON) goes to stdout.
@@ -61,7 +63,7 @@ async function main(): Promise<void> {
     calldata: values.data,
     ...(values.ttl !== undefined && { ttlSeconds: uint("ttl", values.ttl) }),
     ...(values.deadline !== undefined && { deadline: uint("deadline", values.deadline) }),
-    ...(values["expect-codehash"] !== undefined && { expectedCodehash: values["expect-codehash"] }),
+    expectedCodehash: required("expect-codehash", values["expect-codehash"]),
   };
 
   const prepared = await prepareApproval(rpcReader(required("rpc", values.rpc)), request);
@@ -72,11 +74,6 @@ async function main(): Promise<void> {
   console.error(
     `deadline (UTC): ${new Date(Number(prepared.fields.deadline) * 1000).toISOString()}`,
   );
-  if (values["expect-codehash"] === undefined) {
-    console.error(
-      "note: no --expect-codehash given; check the code hash above against your own build",
-    );
-  }
   await confirm(values.yes);
 
   const key = loadGuardianKey(keyFile);

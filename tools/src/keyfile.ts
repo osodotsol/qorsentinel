@@ -64,7 +64,11 @@ function checkLocation(path: string, forbiddenRoot: string): string {
   return real;
 }
 
-export function loadGuardianKey(path: string, opts: LoadOptions = {}): GuardianKey {
+/**
+ * Reads a key file after the location, permission and network checks. The returned record holds secrets: callers take
+ * the fields they need and must not log, serialise or copy it.
+ */
+export function readKeyRecord(path: string, opts: LoadOptions = {}): Record<string, unknown> {
   const real = checkLocation(path, opts.forbiddenRoot ?? REPO_ROOT);
 
   let record: Record<string, unknown>;
@@ -79,6 +83,12 @@ export function loadGuardianKey(path: string, opts: LoadOptions = {}): GuardianK
   if (record["network"] !== NETWORK_ID) {
     throw new KeyFileError(`key file network must be "${NETWORK_ID}" (testnet only)`);
   }
+  return record;
+}
+
+export function loadGuardianKey(path: string, opts: LoadOptions = {}): GuardianKey {
+  const record = readKeyRecord(path, opts);
+
   const code = record["pqcRecoveryCode"];
   const cosmos = record["cosmos"];
   if (typeof code !== "string" || typeof cosmos !== "string") {

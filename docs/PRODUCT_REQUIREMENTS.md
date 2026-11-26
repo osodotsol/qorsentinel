@@ -103,7 +103,7 @@ Priority: **M** = Must (MVP), **S** = Should (do if the schedule holds), **C** =
 
 | ID | Pri | Requirement |
 |---|---|---|
-| FR-23 | M | `approve` CLI: reads `approvalMessage` via `eth_call`, shows the decoded text, signs offline with `@qorechain/sdk` `pqcSign` from a key file outside the repo, self-verifies with SDK `pqcVerify`, and prints the signature hex. Never prints secret material. |
+| FR-23 | M | `approve` CLI: reads `approvalMessage` via `eth_call`, shows the decoded text, signs offline with `@qorechain/sdk` `pqcSign` from a key file outside the repo, self-verifies with SDK `pqcVerify`, and prints the signature hex. Never prints secret material. **Requires `--expect-codehash`** (owner, 2026-11-26): the code hash of the reviewed implementation, computed from a local build, never read from the RPC; signing is refused without it or on any difference. |
 | FR-24 | M | `window` script: opens a scoped EVM window (`allowed_targets = [UpgradeLock]`, small `max_txs` and `max_value`), reads it back, and closes it. ⚠ G0C-11 |
 | FR-25 | M | `demo` scripts: run the legitimate upgrade and each attack scenario on diana, record tx hashes, block numbers and before/after implementation slots to `docs/evidence/`. |
 | FR-26 | S | `preflight` check before approval: warns if the new implementation exposes UUPS selectors (`upgradeToAndCall` 0x4f1ef286, `proxiableUUID` 0x52d1902d), contains `SELFDESTRUCT` or `DELEGATECALL` opcodes, has no code, exposes a reinitialiser while the approval carries empty calldata (PF-05), or changes storage layout (from `forge inspect` output). Also runs on the **currently installed** implementation (PF-06, used by ARM-5b). Advisory only, not a security boundary. |

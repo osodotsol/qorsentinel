@@ -18,7 +18,8 @@
     "fingerprint": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/cli/fingerprint.ts",
     "approve": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/cli/approve.ts",
     "test:e2e": "tsx --test test/e2e/*.e2e.ts",
-    "live:verify": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx scripts/live-verify-fixtures.ts"
+    "live:verify": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx scripts/live-verify-fixtures.ts",
+    "window": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/cli/window.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "0.39.0",

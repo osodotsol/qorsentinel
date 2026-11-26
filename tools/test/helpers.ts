@@ -1,13 +1,18 @@
 // Shared helpers for the milestone-I tests: throwaway key files, a fake chain, a local JSON-RPC server and a CLI
 // runner. Every key here is generated for one test run, lives in a private temp directory and is deleted after it.
 import { execFile } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { evmToQor, generatePqcRecoveryCode, pqcKeyFromRecoveryCode } from "@qorechain/sdk";
+import {
+  evmToQor,
+  generatePqcRecoveryCode,
+  pqcKeyFromRecoveryCode,
+  pqcRecoveryCodeFromSecret,
+} from "@qorechain/sdk";
 import {
   decodeFunctionData,
   encodeAbiParameters,
@@ -36,15 +41,26 @@ export interface TestKey {
   cleanup(): void;
 }
 
-export function makeTestKey(overrides: Record<string, unknown> = {}): TestKey {
+/**
+ * @param fixedLabel derive the throwaway key from this public label instead of randomness, for deterministic local-node
+ *        runs. Such a key is public by construction: use it only against a local node, never on any network.
+ */
+export function makeTestKey(overrides: Record<string, unknown> = {}, fixedLabel?: string): TestKey {
+  const bytes = (purpose: string, length: number): Buffer =>
+    fixedLabel === undefined
+      ? randomBytes(length)
+      : createHash("sha256").update(`${fixedLabel}|${purpose}`).digest().subarray(0, length);
   const dir = mkdtempSync(join(tmpdir(), "qs-testkey-"));
   const path = join(dir, "guardian-test.json");
-  const evm = getAddress("0x" + randomBytes(20).toString("hex"));
+  const evm = getAddress("0x" + bytes("address", 20).toString("hex"));
   const cosmos = evmToQor(evm);
-  const code = generatePqcRecoveryCode();
+  const code =
+    fixedLabel === undefined
+      ? generatePqcRecoveryCode()
+      : pqcRecoveryCodeFromSecret(Uint8Array.from(bytes("recovery", 32)));
   const { publicKey, secretKey } = pqcKeyFromRecoveryCode(code, cosmos);
   // A random stand-in for the classical key field, only to prove the tools never read it out.
-  const fakeClassicalKey = "0x" + randomBytes(32).toString("hex");
+  const fakeClassicalKey = "0x" + bytes("classical-stand-in", 32).toString("hex");
   const record = {
     role: "guardian-test",
     network: "qorechain-diana",

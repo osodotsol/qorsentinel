@@ -127,9 +127,13 @@ interface IUpgradeLock {
     error GuardianKeyMismatch(bytes32 pinned, bytes32 actual);   // [QS-F01]
     error InvalidPqcSignature();
     error AdminNotOwnedByLock();
+    error ZeroGuardianKeyHash();   // constructor: zero pin (added at H1)
+    error ProxyIsProxyAdmin();     // constructor: proxy == proxyAdmin (added at H1)
     // constructor(guardian, guardianKeyHash, proxy, proxyAdmin, expectedChainId):
-    // reverts on zero address/hash, chainid != expectedChainId, proxy/proxyAdmin without code,
-    // proxyAdmin == proxy, and (if A-06 holds) when pqcKeyStatus(guardian) does not match the pin.
+    // reverts on zero address (ZeroAddress) or hash (ZeroGuardianKeyHash), chainid != expectedChainId (WrongChain),
+    // proxy/proxyAdmin without code (NotAContract), proxyAdmin == proxy (ProxyIsProxyAdmin), and (if A-06 holds)
+    // when pqcKeyStatus(guardian) does not match the pin (GuardianKeyMismatch).
+    // H1 note: NotAContract's parameter is named `account` (selector unchanged) because constructor bindings use it too.
 
     // --- immutable bindings ---
     function guardian() external view returns (address);   // immutable in the MVP (D-05)
@@ -194,7 +198,7 @@ One internal routine `PqcPrecompiles._callBounded(target, input, maxOut)` perfor
 | `pqcVerify` | `returndatasize == 32` and the word is exactly 0 or 1. Authorises only on 1. |
 | `pqcKeyStatus` | `returndatasize ≥ 160` and a multiple of 32; word0 ∈ {0,1}; word1 ≤ 255; word2 == `0x80`; word3 ∈ {0,1}; `L = word at 0x80` ≤ 4096; `returndatasize == 0xa0 + ceil32(L)`; the padding after the `L` key bytes is all zero. |
 
-Observed live shapes (E-10): 160 B (unregistered) and 2752 B (registered, key 2592). **Property:** for every accepted return, `abi.encode(registered, alg, pubkey, proven)` equals the raw bytes (fuzz test TC-F13). The decoder must **not** be a plain `abi.decode`: a local experiment (E-17) showed Solidity 0.8.28 `abi.decode` rejects bool 2, `uint8` 256 and truncation but **accepts trailing bytes, a non-canonical offset and non-zero padding**. Assembly here is required by the bounded copy and is covered by the fuzz and mutation tests (ENGINEERING_STANDARDS: documented exception). Gas: callers must not forward a fixed stipend; a minimum-gas pre-check (`gasleft()`, calibrated at H2 from ≈ 90k for `pqcVerify`) is proposed so low gas is reported as `PrecompileUnavailable` early.
+Implemented at H2 (`contracts/src/libraries/PqcPrecompiles.sol`): `Status {OK, UNAVAILABLE, MALFORMED}`; reverting `requireGuardianKey` / `requireValidSignature` for `executeUpgrade`, non-reverting `tryKeyStatus` / `tryVerify` for `status()`, all over the same decoders. Because the whole return is bounded at 4096 bytes, the effective key-length limit is `L ≤ 3936`. The length check runs before rounding, so no `L` can overflow `ceil32`. The gas pre-check requires `gasleft() ≥ G + G/63 + 5000`, where `G = 25,000 + 8 × input length` for `pqcVerify` (S-05; ≈ 88k for a real approval, in the live 80–90k band) and `G = 2,500` for `pqcKeyStatus`. The live check TC-F15 (E-18) confirmed that the decoder accepts the real 2752-byte and 160-byte returns and a canonical `false`. Observed live shapes (E-10): 160 B (unregistered) and 2752 B (registered, key 2592). **Property:** for every accepted return, `abi.encode(registered, alg, pubkey, proven)` equals the raw bytes (fuzz test TC-F13). The decoder must **not** be a plain `abi.decode`: a local experiment (E-17) showed Solidity 0.8.28 `abi.decode` rejects bool 2, `uint8` 256 and truncation but **accepts trailing bytes, a non-canonical offset and non-zero padding**. Assembly here is required by the bounded copy and is covered by the fuzz and mutation tests (ENGINEERING_STANDARDS: documented exception). Gas: callers must not forward a fixed stipend; a minimum-gas pre-check (`gasleft()`, calibrated at H2 from ≈ 90k for `pqcVerify`) is proposed so low gas is reported as `PrecompileUnavailable` early.
 
 ### 5.3 Arming checks *[QS-F04]*
 

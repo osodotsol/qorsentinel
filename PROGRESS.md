@@ -2,9 +2,9 @@
 
 ## Active milestone
 
-**G — Repository and engineering scaffold: COMPLETE and APPROVED by the owner (2026-11-26), including its reported deviations. ADR-17…20 recorded as Accepted. Initial local scaffold commit authorised (WSL git); no remote.** H1/H2 authorised next (see the H1/H2 session log when present). D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
+**H — Core contracts: units H1 (interfaces + errors) and H2 (PqcPrecompiles) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** G was approved by the owner including its deviations; ADR-17…20 are recorded as Accepted; initial scaffold commit `bbce261` (WSL git); no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: milestone H (core contracts), starting with unit H1/H2.
+Authorised scope for the next session: **none until the owner approves.** Proposed next: H3 (ApprovalMessage + FX-1 golden vectors), then H4 (UpgradeLock). Optionally commit H1/H2 first (owner's call).
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3.9 days of build time remain.
@@ -22,8 +22,89 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | None (scaffold-only test files: `contracts/test/scaffold/`, `tools/test/scaffold.test.ts`) |
-| Git repository | **Initialised locally (branch `main`, 0 commits, no remote).** Owner commits and creates the GitHub remote (D-07) |
+| Code | H1 `IQorePQC`, `IUpgradeLock`; H2 `PqcPrecompiles` (+ mock, harness, live probe, 43 unit/fuzz/regression tests). UpgradeLock, ApprovalMessage, demos: **not started** |
+| Git repository | Local, branch `main`, **1 commit** (`bbce261` scaffold), no remote. H1/H2 files are uncommitted |
+
+## Session log — 2026-11-26 (Opus 5.5): G approval, scaffold commit, H1 + H2
+
+**Authorised by the owner:** record G approval and ADR-17…20 Accepted; WSL git; verify staged contents, secret exclusions and pins; initial local scaffold commit; clean-clone check; H1 and H2 only. **Not authorised, not done:** H3+, remote, push, deployment, funded transactions.
+
+**Recorded:** ADR-17…20 → *Accepted (owner, 2026-11-26)*; INV-20 accepted; D-12 = defer exit, disclose limits (DECISIONS, INVARIANTS).
+
+**Scaffold commit `bbce261`** (90 files, 7,826 insertions). Before committing:
+- 0 forbidden paths staged (`.env`, keys, `node_modules`, build output, `settings.local.json`).
+- Account-named JSON staged is the 0C evidence only.
+- Staged-blob secret scan: 88 blobs, **0 hits** against the 8 real secret values and 5 patterns.
+- No CRLF; gitlinks = forge-std `f3dae6e6…` (v1.17.0) and OZ `5fd1781b…` (v5.6.1), matching `foundry.lock`.
+
+Author identity came from the owner's existing Windows git identity, passed as environment variables to WSL git for that one command; no git config was changed. Trailer `Co-Authored-By: Claude Opus 5.5`.
+
+**Clean-clone reproducibility (ext4 `~/cleanclone-qs`):** `git clone` and `submodule update --init` reproduce both pins. Then `forge build`/`fmt --check` exit 0, `forge test` 11/11, `npm ci` (187 packages), typecheck/lint/format ok, `npm test` 3/3, working tree clean afterwards.
+
+**H1:** `contracts/src/interfaces/IQorePQC.sol` (own 4-output ABI, ADR-15; SDK argument-order warning) and `IUpgradeLock.sol` (events, all errors, bindings, approval views, `executeUpgrade`, `status()` per ARCHITECTURE §5). Spec completions, recorded in ARCHITECTURE §5:
+- new constructor errors `ZeroGuardianKeyHash()` and `ProxyIsProxyAdmin()`;
+- `NotAContract` parameter renamed to `account` (selector unchanged).
+
+**H2:** `contracts/src/libraries/PqcPrecompiles.sol`:
+- one bounded assembly `staticcall` (32 B / 4096 B output buffer);
+- `UNAVAILABLE` for failed, empty or low-gas calls, `MALFORMED` for over-bound or non-canonical returns;
+- canonical-only decoders (exact size, offset `0x80`, bools 0/1, algorithm ≤ 255, length checked before `ceil32`, zero padding, `mcopy`);
+- reverting `require*` and non-reverting `try*` APIs over the same decoders;
+- documented gas pre-check (S-05).
+
+Test files: `test/mocks/MockPqcPrecompile.sol`, `test/harness/PqcPrecompilesHarness.sol`, `test/unit/PqcPrecompiles.t.sol`, `test/live/PqcLiveProbe.sol`.
+
+**Results (actual):**
+
+| Check | Result |
+|---|---|
+| `forge build --sizes` (incl. post-build lint) | exit 0, no warnings (one justified `unsafe-typecast` suppression on a range-checked `uint8` cast) |
+| `forge fmt --check` | exit 0 |
+| `forge test` (T1) | **54 passed, 0 failed** (43 PqcPrecompiles + 11 scaffold, all preserved) |
+| Deep fuzz, `FOUNDRY_FUZZ_RUNS=10000` | 7/7 fuzz properties pass (round trip, completeness, single-byte mutation, length change, verify decoder, end-to-end verify and keyStatus through the mock) |
+| `forge coverage` on `PqcPrecompiles.sol` | **100% lines (77/77), statements (115/115), branches (22/22), functions (8/8)** |
+| Manual mutation pass, 30 mutants (each alone, ext4 copy) | **28 killed, 2 equivalent survivors.** M10 (over-bound check) and M14 (multiple of 32) are each also enforced by the decoder's exact-size check; kept as defence in depth (M10 also keeps memory safety). Mutation runs found 3 test gaps, all closed: direct `decodeVerify` length, decoder bound above 4096, `ceil32` overflow lengths. |
+| TC-F15 live (T3, read-only `eth_call`, block ≈ 10,765,556) | registered guardian → OK `(true,1,2592,true)`, key hash `0x221d7e8f…1b8ce5`, `requireGuardianKey` accepted it; unregistered → OK `(false,0,∅,false)`; `pqcVerify` zero signature → OK canonical `false`. Evidence: `docs/evidence/H/H2-live-decoder-check.md`, SOURCES E-18 |
+
+Tests by ID:
+
+| Area | Test IDs |
+|---|---|
+| Inactive, empty, failed and gas-exhausted calls | TC-F01, F04 |
+| `pqcVerify` return shapes | TC-F02, F05, F06 |
+| Real shapes and legacy 3-output shape | TC-F07 |
+| Non-canonical matrix and decoding rules | TC-F03, F10, F11 |
+| Over-bound returns | TC-F12 |
+| Fuzz round trip | TC-F13 |
+| try-functions never revert (library part) | TC-F14 |
+| Key flags | TC-K01…K04 |
+| Signature and key lengths | TC-B03 |
+| Decoder fuzz | FZ-03 |
+
+Other tests:
+- Argument order: precompile order is used, SDK order never.
+- Selector constants: `0xf52bde0a`, `0x850dfe51`.
+- Gas pre-check bounds.
+- Regression `test_Regression_QSF05_LenientShapesRejectedThatAbiDecodeAccepts`.
+
+**Security findings (self-review against INV-06/07/08; independent review still pending at SG-2):** no Critical, High or Medium. Info only:
+1. The gas pre-check relies on the documented S-05 formula. If real pricing were lower, a submission could fail in a narrow gas band; this is availability only, and the relayer adds gas.
+2. A live canonical `true` has not been exercised (it needs a genuine signature; milestone I/L).
+3. The decoder accepts `registered=false` with non-zero fields; this is by design, because the flags are enforced next.
+4. A-06 is partly supported: constructor-code precompile calls work in a creation-context `eth_call`. Mined deployment transactions are still unverified.
+5. Mock gas figures (≈ 200k for `requireGuardianKey`) reflect the mock's storage reads, not the platform's 2,500 gas.
+
+**Lock-level parts deferred to H4 by design:** TC-F08 (nonce unchanged under low gas), TC-F14 (`status()`), TC-G01…G06 (pin), the H-gate fuzz and invariant tests FZ-01/02 and IV-01…03.
+
+**Blockers:** none. **Not run:** Slither (optional), Codex review, T2 fixtures (milestone I), CI (no remote).
+
+**Changed files (uncommitted):**
+- `contracts/src/interfaces/{IQorePQC,IUpgradeLock}.sol`
+- `contracts/src/libraries/PqcPrecompiles.sol`
+- `contracts/test/{mocks,harness,unit,live}/…`
+- `docs/ARCHITECTURE.md` §5/§5.2, `docs/SOURCES.md` (E-18), `docs/evidence/H/H2-live-decoder-check.md`, `PROGRESS.md`
+
+(DECISIONS and INVARIANTS were updated before the scaffold commit and are in `bbce261`.)
 
 ## Session log — 2026-11-26 (Sonnet 5.5): milestone G, repository scaffold
 

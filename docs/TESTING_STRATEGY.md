@@ -107,6 +107,8 @@ Reporting rule: "N tests passed" must always be split by tier, for example "T1: 
 | IV-01 | Stateful invariant: handler randomly calls PA (as the old admin), the proxy, L with random/valid/replayed approvals; ghost tracks authorised upgrades → `implSlot(P)` always equals the last authorised implementation | INV-01, INV-02, INV-11 |
 | IV-02 | `L.nonce` == number of successful upgrades; never decreases | INV-03 |
 | IV-03 | `PA.owner()` is always L | INV-02, INV-10 |
+| IV-04 | Vault owner, balances, `totalDeposits` and native balance match the model through upgrades, rollbacks and rejected attempts | INV-15 |
+| IV-NV | Handler non-vacuity: a scripted sequence drives every action and fault type; four seeded 400-action campaigns check IV-01…04 after every action and require every counter to be non-zero. Do not aggregate counters across invariant runs (SOURCES X-19) | test integrity |
 
 Default runs: `fuzz.runs = 256`, `invariant.runs = 64`, `depth = 32` (sized for 3.7 GB RAM; raise in CI if time allows).
 

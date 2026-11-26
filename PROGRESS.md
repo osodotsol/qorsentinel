@@ -2,9 +2,9 @@
 
 ## Active milestone
 
-**H — Core contracts: H1–H4 approved and committed; H5 (demo contracts + storage-layout CI gate) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** Commits: `bbce261` scaffold, `5d8d736` H1/H2, `7f1ea4b` H3, `cf2be0b` H4; no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
+**H — Core contracts: H1–H5 approved and committed; H6 (lock-level fuzz and stateful invariants) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** Commits: `bbce261` scaffold, `5d8d736` H1/H2, `7f1ea4b` H3, `cf2be0b` H4, `bfd9adb` H5; no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: H6 (lock-level fuzz FZ-01/02/03 and stateful invariants IV-01…03), after an optional H5 commit.
+Authorised scope for the next session: **none until the owner approves.** Proposed next: approve H6 (closes milestone H) and commit it, then milestone I (genuine ML-DSA-87 fixtures, `approve` CLI).
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3.9 days of build time remain.
@@ -22,8 +22,52 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | H1–H4 committed; H5 `DemoVaultV1/V2`, `MaliciousV2`, layout checker, integration tests (uncommitted). Fuzz/invariants (H6): **not started** |
-| Git repository | Local, branch `main`, 4 commits (`bbce261`, `5d8d736`, `7f1ea4b`, `cf2be0b`), no remote. H5 files uncommitted |
+| Code | H1–H5 committed; H6 fuzz and invariant tests (uncommitted); no `src/` change in H6 |
+| Git repository | Local, branch `main`, 5 commits (latest `bfd9adb`), no remote. H6 files uncommitted |
+
+## Session log — 2026-11-26 (Sonnet 5.5): H5 commit, H6 fuzz and invariants
+
+**Authorised:** approve H5; verify staged contents, secrets and pins; commit; H6 only. Preserve the four surviving mutants and the final integrated mutation gate for K. **Not done:** milestone I, push, deployment, funded transactions.
+
+**Commit `bfd9adb`** (H5, 12 files): 0 forbidden paths, 0 CRLF, `package.json`/lockfiles/`.gitmodules`/`foundry.lock` not in the commit, submodules at `f3dae6e6…` and `5fd1781b…`; staged-blob scan 12 blobs against 6 secret strings and 5 patterns, **0 hits**. Trailer `Co-Authored-By: Claude Sonnet 5.5`.
+
+**H6 delivered (uncommitted, tests only; `contracts/src` unchanged, `git diff` empty):**
+- `test/helpers/LockFixture.sol`: shared fixture (real lock, proxy, demo vaults; oracle precompile mocks).
+- `test/fuzz/UpgradeLockFuzz.t.sol` (17: 13 fuzz + 4 exhaustive): FZ-01 (succeeds iff the exact approved tuple and current nonce), FZ-02 (every one of the 461 message bytes bound, two flips each; truncation/extension; key mutation), FZ-03 (arbitrary, junk, oversized and faulty precompile returns).
+- `test/invariant/LockHandler.sol` + `UpgradeLockInvariants.t.sol`: IV-01…IV-03 plus IV-04 (vault state and funds); guardian-approved upgrades, rollback, init-revert and re-entrancy; adversaries (former admin, direct proxy calls, forged, replay, mutated, future nonce, expired, 17 precompile/key faults including a rotated key whose holder really signs, value sends); user deposits and withdrawals. A scripted sequence and four seeded 400-action campaigns prove non-vacuity.
+
+**Results (T1, actual):**
+
+| Check | Result |
+|---|---|
+| `forge build`, `forge lint`, `forge fmt --check` | exit 0; 0 warnings |
+| `forge test` | **162 passed, 0 failed** (139 earlier + 23 new) |
+| Deep fuzz, 10,000 runs, all `testFuzz_` | 25 passed, 0 failed |
+| Invariants, default 64 × 32 | 4 invariants pass; 2,048 calls, 0 reverts, 0 discards |
+| Invariants, 256 × 64, seeds 11, 22, 33 | pass; 16,384 calls each, 0 reverts |
+| Storage-layout gate and self-test | ok (V1→V2, V1→Malicious); 3 accepted, 8 rejected |
+| `npm test` / typecheck / lint / format | 12/12, ok, ok, ok |
+| Coverage, all suites except `test_Gas_UpgradeMessage` | **100% lines, statements, branches, functions** for all six `src` contracts/libraries with code |
+| Coverage run including that test | 1 failure: 94,344 > 80,000 ceiling **under coverage instrumentation only** (optimizer off); passes in `forge test` |
+| H6 mutation sanity pass, 13 mutants (scratch copy) | **13/13 killed**; the random invariants alone kill 13/13 at 64 × 32; the repeat at 256 × 64 hit a time limit after 11 (11/11 killed), mutants 12–13 not run at that depth |
+
+**Handler statistics (final code; exact and deterministic; 400 actions per campaign; seeds 1 / 2 / 3 / 4):** approved upgrades executed 15 / 18 / 17 / 13; rollbacks 4 / 4 / 4 / 4; init-revert rolled back 14 / 10 / 12 / 6; re-entrancy blocked 7 / 6 / 3 / 8; upgrade after rollback 8 / 10 / 5 / 6; deposits refused 3 / 22 / 11 / 10; unexpired replays 10 / 13 / 10 / 6; fault types hit 17 / 17 / 13 / 17 of 17. `initializeV2` applies exactly once per campaign by design (`reinitializer(2)`). Print the full table with `forge test --match-contract UpgradeLockHandlerActivityTest -vv`.
+
+**Findings (no product defect; no Critical, High or Medium product finding):**
+1. **Test-integrity (found and fixed).** Foundry 1.10 snapshot fuzzing makes invariant runs resume from earlier states (SOURCES X-19). The first non-vacuity design summed ghost counters across runs through environment variables: it double counted, was probabilistic, and failed once at its threshold (which counter was not captured). Replaced by deterministic seeded campaigns.
+2. **Test gap (found by mutation, fixed).** With the key-pin check removed, the stateful suite still passed because its adversary never held a rival key. Added the "rotated key whose holder signs" attack; the mutant is now killed.
+3. **Handler vacuity (found by the new thresholds, fixed).** Large time steps left a campaign with no unexpired replay, and random fault selection under-covered. Smaller steps, newest-approval replay half the time, cycled fault types.
+4. **Test defects (fixed):** a wrong FZ-01 nonce property and an out-of-gas exhaustive loop.
+5. **Info.** The H6 suites alone cover only part of `UpgradeLock` (60% lines); constructor, views and `status()` rely on the unit suites. Everything here is T1: the oracle mock is not ML-DSA verification.
+6. **Info.** The coverage-only gas-ceiling failure should be excluded or made profile-aware before any coverage step is added to CI (CI does not run coverage today; not changed).
+
+**Preserved for K:** equivalent mutants H2 M10, M14 and H4 U01a, U11 (sources unchanged); mutation tables H2 (30), H3 (20), H4 (34), H5 (20), H6 (13). **The final integrated mutation pass over `UpgradeLock` + libraries + demos with the full suite remains mandatory before release;** the H6 pass is a sanity check of the new tests, not that gate.
+
+**Blockers:** none. **Not run:** CI (no remote), Codex review (SG-2 pending), Slither, live tests (T3), genuine signatures (T2).
+
+**Deferred tests:** FZ-01…03 and IV-01…03 are done; the rest of the H5 tracker below is unchanged.
+
+**Changed files (uncommitted):** `contracts/test/helpers/LockFixture.sol`, `contracts/test/fuzz/UpgradeLockFuzz.t.sol`, `contracts/test/invariant/{LockHandler.sol,UpgradeLockInvariants.t.sol}`, `docs/SOURCES.md` (X-19), `docs/TESTING_STRATEGY.md` (IV-04, IV-NV), `.agents/skills/contract-testing/SKILL.md` (pitfall; frontmatter unchanged), `PROGRESS.md`.
 
 ## Session log — 2026-11-26 (Sonnet 5.5): H4 commit, H5 demo contracts
 

@@ -266,6 +266,13 @@ Reserved future actions (same header, not in the MVP unless promoted): `action: 
 
 Golden vectors (milestone H): `test/vectors/approval-v1.json` holds input fields → exact `data` hex → full message hex. It is checked by Foundry (contract output), Node (CLI builder) and, at G0C-17, by a QoreX-produced signature.
 
+**Implemented at H3 (2026-11-26):**
+- `contracts/src/libraries/ApprovalMessage.sol` (struct `Upgrade`, `upgradeData`, `upgradeMessage`, constants `QORESIGN_PREFIX`, `UPGRADE_HEADER`; OZ `Strings` for lowercase fixed-width hex and canonical decimals).
+- `tools/src/approval-message.ts`, written independently, with strict input validation.
+- Vectors generated deterministically by `tools/scripts/gen-approval-vectors.ts` into `contracts/test/vectors/approval-v1.json` (7 edge cases) and `approval-v1-random.json` (200 seeded).
+
+Results: a typical message is 461 bytes, and the maximum possible `data` (all values at their maximum) is well under QoreX's 4,096-byte limit. Build gas is about 74k (measured).
+
 ## 7. Sequence diagrams
 
 ### 7.1 Deployment and migration (existing-protocol path)

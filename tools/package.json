@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format:check": "prettier --check .",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test test/*.test.ts",
+    "vectors": "tsx scripts/gen-approval-vectors.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "0.39.0",

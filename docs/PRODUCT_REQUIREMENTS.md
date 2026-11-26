@@ -133,7 +133,7 @@ The MVP console is **one static page** with three sections (ADR-20, D-11). FR-30
 | NFR-02 | Security | No secrets in the repository, frontend bundle, logs or evidence files. Key files live outside the repo. |
 | NFR-03 | Security | Contracts use audited OZ 5.x components without modification; no custom cryptography and no custom proxy. |
 | NFR-04 | Simplicity | UpgradeLock ≲ 200 lines of Solidity excluding comments; one external mutating function in the MVP. |
-| NFR-05 | Gas | `executeUpgrade` ≤ 600k gas on diana (est. ≈ 300k: calldata of a 4,627-byte signature ≈ 74k, pqcVerify ≈ 90k, upgrade ≈ 30–60k). Measured in G0C-16 and milestone L. |
+| NFR-05 | Gas | `executeUpgrade` ≤ 600k gas on diana. Projection after H3: ≈ 450–480k = `verify` path ≈ 327k incl. calldata (G0C-16 estimate) + message build **74k (measured, H3)** + upgrade ≈ 30–60k + key status ≈ 3k. To be measured at H4 (local) and milestone L (live). |
 | NFR-06 | Reproducibility | Pinned versions and lockfiles; `forge build` reproduces deployed bytecode; compiler settings in the repo (the explorer cannot verify source, S-02). |
 | NFR-07 | Testability | Three explicit test tiers: mocked, genuine offline, live diana (TESTING_STRATEGY.md). |
 | NFR-08 | Accessibility | WCAG 2.2 AA for the console: contrast, keyboard navigation, no colour-only status. |

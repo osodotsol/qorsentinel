@@ -2,9 +2,9 @@
 
 ## Active milestone
 
-**H — Core contracts: units H1 (interfaces + errors) and H2 (PqcPrecompiles) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** G was approved by the owner including its deviations; ADR-17…20 are recorded as Accepted; initial scaffold commit `bbce261` (WSL git); no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
+**H — Core contracts: H1/H2 approved and committed (`5d8d736`); H3 (ApprovalMessage + golden vectors) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** Commits: `bbce261` scaffold, `5d8d736` H1/H2; no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: H3 (ApprovalMessage + FX-1 golden vectors), then H4 (UpgradeLock). Optionally commit H1/H2 first (owner's call).
+Authorised scope for the next session: **none until the owner approves.** Proposed next: H4 (UpgradeLock: pin, constructor checks, check order, shared decoder in `status()`), after an optional H3 commit.
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3.9 days of build time remain.
@@ -22,8 +22,75 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | H1 `IQorePQC`, `IUpgradeLock`; H2 `PqcPrecompiles` (+ mock, harness, live probe, 43 unit/fuzz/regression tests). UpgradeLock, ApprovalMessage, demos: **not started** |
-| Git repository | Local, branch `main`, **1 commit** (`bbce261` scaffold), no remote. H1/H2 files are uncommitted |
+| Code | H1 interfaces, H2 `PqcPrecompiles` (committed); H3 `ApprovalMessage` + TS builder + FX-1 vectors (uncommitted). UpgradeLock (H4), demos (H5): **not started** |
+| Git repository | Local, branch `main`, 2 commits (`bbce261`, `5d8d736`), no remote. H3 files uncommitted |
+
+## Session log — 2026-11-26 (Opus 5.5): H1/H2 commit, H3
+
+**Authorised:** approve H1/H2, verify staged contents and secrets, commit locally; H3 only. Preserve the two H2 mutation survivors for K; track deferred tests. **Not done:** H4, push, deployment.
+
+**Commit `5d8d736`** (H1/H2, 11 files). Pre-commit checks:
+- 0 forbidden paths, 0 CRLF, no submodule change.
+- Staged-blob scan: 11 blobs, **0 hits** against the 8 real secret values and 5 patterns.
+- Same identity method as `bbce261`; trailer `Co-Authored-By: Claude Opus 5.5`.
+
+**H3 delivered (uncommitted):**
+- `contracts/src/libraries/ApprovalMessage.sol`: `Upgrade` struct; `upgradeData`/`upgradeMessage`; `QORESIGN_PREFIX`, `UPGRADE_HEADER`; OZ `Strings` for lowercase fixed-width hex and canonical decimals; built in three steps to avoid stack-too-deep without via-IR.
+- `tools/src/approval-message.ts`: independent builder with strict input validation; mixed-case hex is normalised.
+- `tools/scripts/gen-approval-vectors.ts` (`npm run vectors`, deterministic) → `contracts/test/vectors/approval-v1.json` (7 edge cases: empty calldata, init calldata, all-max, all-zero, leading zeros and mixed case, chain 9801, decimal-width boundaries) and `approval-v1-random.json` (200 seeded vectors covering every decimal width 0–256 bits).
+- `contracts/test/unit/ApprovalMessage.t.sol` (14 tests) and `tools/test/approval-message.test.ts` (9 tests).
+
+**Results (actual):**
+
+| Check | Result |
+|---|---|
+| Byte-exact agreement | **Solidity == TypeScript == independent Python (written from ARCHITECTURE §6 only): 207/207 vectors**; `@qorechain/qoresign` `messagePqSignBytes` equals the message for all 207 (TL-04); hand-written literal matches in both suites (E-20) |
+| `forge build` / `fmt --check` | exit 0, no warnings |
+| `forge test` | **68 passed, 0 failed** (14 ApprovalMessage + 43 PqcPrecompiles + 11 scaffold; regression suite preserved, incl. `test_Regression_QSF05_*`) |
+| Deep fuzz, 10,000 runs | parse-back round trip (injectivity + canonical form), distinct inputs → distinct messages, single-field change → different message: all pass |
+| `npm run typecheck` / `lint` / `format:check` / `npm test` | 0 / 0 / 0 / **12 passed, 0 failed** (incl. no-drift check of both vector files) |
+| Coverage | `ApprovalMessage.sol` **100%** lines (10/10), statements (9/9), functions (4/4) (no branches); `PqcPrecompiles.sol` still 100% |
+| Mutation pass on `ApprovalMessage.sol` | **20/20 valid mutants killed**: labels, LF, CRLF, space, header version, action, prefix (×3), hash width, address width, checksum case, field swaps, field order, trailing LF, decimal→hex, missing prefix. One initial mutant was invalid (it matched a comment) and was re-run against the code |
+| Gas | `upgradeMessage` **74,389 gas** (461-byte message), above the earlier 20–40k estimate. Recorded in ADR-05 and NFR-05; the projected `executeUpgrade` total of about 450–480k is under 600k. Regression ceiling 80k in `test_Gas_UpgradeMessage` |
+
+Tests by ID:
+
+| Area | Test IDs / names |
+|---|---|
+| Golden vectors and random-set agreement | TC-E01, TC-E03 (200 random sets, offline) |
+| Prefix and header | TC-E02 |
+| Builder and cross-library check | TL-01, TL-04 |
+| Empty vs init calldata; decimal widths | TC-B05, TC-B06 |
+| Every bound field | INV-05 |
+| Domain separation | INV-12/T-20: no other reserved QoreChain PQ domain is a prefix (E-19); data carries no envelope; not raw abi-packed |
+| QoreX size limit | data 1…4096 bytes |
+
+**Findings:** no correctness or security defect found. Info items:
+1. The message-build gas estimate was low (see above).
+2. `testFuzz_DistinctApprovals…` rarely samples equal pairs; injectivity is proven more strongly by the parse-back round trip.
+3. The Python cross-check is a scratch tool and is not committed; its result is recorded as E-20.
+
+**Preserved for independent verification at K:** H2 equivalent mutants **M10** (over-bound check in `_staticcallBounded`) and **M14** (`size % 32` check in `decodeKeyStatus`). The code is unchanged; Codex should confirm that they are equivalent and that the redundancy is worth keeping.
+
+**Deferred-test tracker:**
+
+| Test | What | Due |
+|---|---|---|
+| TC-F08 | low gas → revert with nonce unchanged (lock level) | H4 |
+| TC-F14 | `status()` never reverts, same routine as `executeUpgrade` | H4 |
+| TC-G01…G06 | key pin, incl. constructor and `keyMatchesPin` | H4 (G03 A-06 part T3 at L; G05 tool at I) |
+| TC-P/N/B/A/S/R | lock positive, negative, boundary, attack, selector-inventory and reentrancy tests | H4 |
+| FZ-01/02, IV-01…03 | lock fuzz and stateful invariants | H6 |
+| TC-I01…I10, TC-X01, layout | demo contracts and reinit | H5 |
+| TC-P04, N02, N10 | genuine ML-DSA-87 fixtures (FX-2) | I |
+| TC-D01…D05 | arming checks | L (local mutation set at J/L) |
+| Live canonical `true` from `pqcVerify` | needs a genuine signature | I/L |
+| TC-F15 at lock level | live `status()` | L |
+| A-06 | constructor precompile call in a mined deployment | L |
+| E2E-*, FE-* | console | M/O |
+| Mutation table for UpgradeLock; Codex SG-2 incl. M10/M14 | review | K |
+
+**Blockers:** none. **Not run:** CI (no remote), Codex review, Slither.
 
 ## Session log — 2026-11-26 (Opus 5.5): G approval, scaffold commit, H1 + H2
 

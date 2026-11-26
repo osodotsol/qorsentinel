@@ -77,7 +77,7 @@ Options: (A) anyone may submit; (B) a whitelisted submitter. B adds a classical-
 
 **Decision.** A. If G0C-17 shows QoreX produces different bytes or uses a different key, the CLI path (SDK `pqcSign` over the same envelope) stays the canonical signer and the console uses "paste signature". The message format does not change.
 
-**Cost.** Building hex strings on chain costs an estimated 20–40k gas, which is acceptable (NFR-05).
+**Cost.** Building hex strings on chain was estimated at 20–40k gas. **Measured at H3: 74,389 gas** for a typical 461-byte message (OZ `Strings` hex loops dominate). That is higher than estimated but acceptable: the projected `executeUpgrade` total is about 450–480k against the 600k NFR-05 ceiling. A cheaper hex encoder is an optional K-stage optimisation (it would add assembly, so only with tests and review).
 
 ## ADR-06 Replay protection: sequential nonce + timestamp deadline + full domain binding — *Proposed*
 

@@ -2,9 +2,9 @@
 
 ## Active milestone
 
-**H — Core contracts: H1–H3 approved and committed; H4 (UpgradeLock) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** Commits: `bbce261` scaffold, `5d8d736` H1/H2, `7f1ea4b` H3; no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
+**H — Core contracts: H1–H4 approved and committed; H5 (demo contracts + storage-layout CI gate) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** Commits: `bbce261` scaffold, `5d8d736` H1/H2, `7f1ea4b` H3, `cf2be0b` H4; no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: H5 (demo contracts DemoVaultV1/V2/MaliciousV2 + TC-I01…I10, TC-X01, layout check), after an optional H4 commit.
+Authorised scope for the next session: **none until the owner approves.** Proposed next: H6 (lock-level fuzz FZ-01/02/03 and stateful invariants IV-01…03), after an optional H5 commit.
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3.9 days of build time remain.
@@ -22,8 +22,79 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | H1–H3 committed; H4 `UpgradeLock` + tests (uncommitted). Demos (H5), fuzz/invariants (H6): **not started** |
-| Git repository | Local, branch `main`, 3 commits (`bbce261`, `5d8d736`, `7f1ea4b`), no remote. H4 files uncommitted |
+| Code | H1–H4 committed; H5 `DemoVaultV1/V2`, `MaliciousV2`, layout checker, integration tests (uncommitted). Fuzz/invariants (H6): **not started** |
+| Git repository | Local, branch `main`, 4 commits (`bbce261`, `5d8d736`, `7f1ea4b`, `cf2be0b`), no remote. H5 files uncommitted |
+
+## Session log — 2026-11-26 (Sonnet 5.5): H4 commit, H5 demo contracts
+
+**Authorised:** approve H4; verify staged contents, secrets and pins; commit; H5 only. Preserve the four surviving mutants; final integrated mutation testing is required before release; do not weaken the constructor verification to resolve A-06. **Not done:** H6, push, deployment.
+
+**Commit `cf2be0b`** (H4, 9 files): `package-lock.json`, `foundry.lock`, `.gitmodules` unchanged, submodule pins intact, `package.json` untouched; 0 forbidden paths, 0 CRLF, staged-blob scan 9 blobs **0 hits**. Trailer `Co-Authored-By: Claude Sonnet 5.5`.
+
+**H5 delivered (uncommitted):**
+- `contracts/src/demo/DemoVaultV1.sol`: native-token vault; owner, `totalDeposits`, `balanceOf` at slots 0–2; initialiser run once by the proxy constructor; `_disableInitializers()` in the constructor; CEI withdrawals; `version() == "1"`.
+- `DemoVaultV2.sol`: appends `depositCap` at slot 3; `initializeV2` is **`onlyProxyAdmin` + `reinitializer(2)`**; `deposit` fails closed with `NotInitializedV2` until the version is 2.
+- `MaliciousV2.sol`: attack payload (`drain(to)` for anyone), `version()` impersonates "2", **no upgrade path of its own**.
+- `contracts/script/check-storage-layout.mjs` and its self-test `test-storage-layout-check.mjs` (plain Node, no dependencies).
+- CI: new job **`contracts-layout`** (self-test, then the layout diff of the demo pairs).
+- Tests: `test/unit/DemoVaults.t.sol` (18), `test/integration/UpgradeLockVault.t.sol` (10), `test/helpers/ImplementationChecks.sol` (static opcode and selector scan, dynamic state-diff slot-write recorder).
+
+**Results (actual):**
+
+| Check | Result |
+|---|---|
+| `forge build`, `forge lint`, `forge fmt --check` | exit 0; 0 warnings (2 documented lint suppressions in `MaliciousV2`, an intentional vulnerability) |
+| `forge test` | **139 passed, 0 failed** (18 + 10 new; scaffold 11, ApprovalMessage 14, PqcPrecompiles 43, UpgradeLock 43, all preserved incl. `test_Regression_QSF05_*`) |
+| `npm test`, typecheck, lint | 12/12, ok, ok |
+| Deep fuzz, 10,000 runs, all 12 fuzz tests | pass |
+| Coverage | **100% lines, statements, branches, functions** for `DemoVaultV1`, `DemoVaultV2`, `MaliciousV2`, `UpgradeLock`, `ApprovalMessage`, `PqcPrecompiles` |
+| Storage-layout gate (local) | `V1 → V2` ok (5 → 6 variables: `depositCap` appended at slot 3), `V1 → MaliciousV2` ok (5 → 5). Checker self-test: 3 accepted, **8 rejected** (moved, removed, retyped, inserted, offset, dropped or moved Initializable namespace). **Real-compile mutants** of V1 (insert first, reorder, retype, remove): all 4 rejected |
+| Mutation pass on the demo contracts | **20 valid mutants, all killed** (initialiser protection, owner check, balance and CEI, unchecked transfer, V2 guard, version, cap checks, layout, drain). Three initial survivors or invalids led to improvements: D06 and D18 were invalid mutants (unused variable; a harmless append) and were redone as D06b and D18b; D11 (`reinitializer(3)` instead of 2) survived and exposed a missing assertion, now added (the proxy records exactly version 2 after the upgrade) |
+| Protected sources | `UpgradeLock.sol`, `PqcPrecompiles.sol`, `ApprovalMessage.sol` and the interfaces are **unchanged since the H4 commit** (`git diff` empty); the constructor still calls `requireGuardianKey`; A-06 was **not** worked around |
+
+**Compatibility verification (CI-1…CI-7) for the demo implementations:**
+
+| Condition | Evidence |
+|---|---|
+| CI-1 no UUPS surface | static selector scan (`4f1ef286`, `52d1902d`, `3659cfe6` absent in V1/V2/Malicious); the selectors revert through the proxy and on the implementation |
+| CI-2 no ERC-1967 slot writes | state-diff recording across every state-changing demo function (deposit, withdraw, failed init attempts, `initializeV2`, `drain`): **0 protected-slot writes**, with positive control: the recorder does flag a `SlotWriter` fixture |
+| CI-3 no delegatecall; CI-4 no SELFDESTRUCT; no CREATE/CALLCODE | opcode scan of all three runtimes, with positive controls on crafted bytecode (PUSH data skipped) |
+| CI-5 initialisers | TC-I02/I03 (direct and repeated `initialize`; implementations locked, namespaced version = max uint64), TC-I05…I10 (below) |
+| CI-6 layout | layout gate above plus a behavioural bit-for-bit check of slots 0, 1 and balance slots across V1 → V2 and V1 → Malicious |
+| CI-7 no other path | all external functions inventoried and exercised; the only function that can move funds without the owner is `MaliciousV2.drain`, by design and never approvable |
+
+**TC-I05…I10 and X01 (real contracts behind the real lock):** I05 no caller can initialise V2 before the upgrade; I06 after an approved upgrade with calldata, none of 7 roles (attacker, deployer, guardian, relayer, user, lock, ProxyAdmin) can call it again, and the cap stays the approved value; **I07 empty calldata → fails closed (`NotInitializedV2`), withdrawals stay open, and a further approval for the same implementation with the calldata repairs it (nonce 2)**; I08 implementations reject direct initialisation; I09 front-run before and after in the same block; I10 a second initialisation through an approval reverts with nothing consumed. **TC-X01 (`test_Documented_SlotGuaranteeNeedsCompatibleImpl`):** a test-only `BackdoorV2` that the guardian "approves" is installable and then a stranger swaps the implementation without the lock; `nonce` and ProxyAdmin ownership stay intact (path guarantee holds, slot guarantee does not), and both the static scan and the dynamic recorder flag it. Also: end-to-end legitimate upgrade preserving state (bit-for-bit slots, balances, 5 ether), the attack set LV-03…LV-07 with the real payload, and a contrast test showing an unarmed proxy loses all funds to the classical admin plus `MaliciousV2`.
+
+**Findings:**
+1. **Doc correction (Info).** ADR-18 and the V2 comment said the admin cannot repair an uninitialised V2. The precise statement, now tested and recorded: only a further approved upgrade to the same implementation carrying the calldata repairs it.
+2. **Platform fact (Info).** OZ 5.6.1 proxies revert with `ERC1967ProxyUninitialized` when constructed with **empty** init data. DEPLOYMENT D3 already deploys with init data; every deployment script must always pass it.
+3. **Static scan limits (Info).** `ERC1967Utils.upgradeToAndCall` is an internal library function, so a backdoor built on it carries no UUPS selector; the DELEGATECALL opcode is what flags it. Future preflight (FR-26) must scan opcodes as well as selectors, plus the dynamic recorder where possible.
+4. **No new product defect.** No change to `UpgradeLock` or its libraries was needed.
+
+**Preserved for K:** four equivalent mutants (H2 M10, M14; H4 U01a, U11) with their unchanged sources; mutation tables H2 (30), H3 (20), H4 (34), H5 (20). **Gate recorded: a final integrated mutation pass over UpgradeLock + libraries + demos, using the full suite including the integration tests, must run before release (milestone K/R); the H4 table was produced before the integration tests existed.**
+
+**Deferred-test tracker (updated):**
+
+| Test | What | Due |
+|---|---|---|
+| FZ-01/02/03 (full), IV-01…IV-03 | lock-level stateful fuzz and invariants | H6 |
+| TC-P04, N02, N10 (T2); TC-G05; TC-E03 vs real signatures | genuine ML-DSA-87 fixtures and fingerprint tool | I |
+| TC-D01…D05 | arming checks (script and local mutation set) | J/L |
+| A-06 (constructor precompile call in a mined deployment, not weakened); live `status()`; live canonical `true`; live gas | live | L |
+| LV-02b, LV-10 and the live LV set | live evidence with the real demos | L |
+| Layout gate in the real CI | runs only once a remote exists | after D-07 |
+| PF-01…PF-06 preflight (selectors, opcodes, dynamic recorder, installed-implementation scan) | FR-26 | after H/I, before L (ARM-5b) |
+| E2E-*, FE-* | console | M/O |
+| Independent review SG-2; final integrated mutation pass; M10/M14/U01a/U11 | review | K/R |
+
+**Blockers:** none. **Not run:** CI (no remote), Codex review, Slither, live tests.
+
+**Changed files (uncommitted):**
+- `contracts/src/demo/{DemoVaultV1,DemoVaultV2,MaliciousV2}.sol`
+- `contracts/script/{check-storage-layout,test-storage-layout-check}.mjs`
+- `contracts/test/unit/DemoVaults.t.sol`, `contracts/test/integration/UpgradeLockVault.t.sol`, `contracts/test/helpers/ImplementationChecks.sol`
+- `.github/workflows/ci.yml` (`contracts-layout` job)
+- `docs/DECISIONS.md` (ADR-18), `docs/TESTING_STRATEGY.md` (TC-I07), `PROGRESS.md`
 
 ## Session log — 2026-11-26 (Opus 5.5): H3 commit, H4 UpgradeLock
 

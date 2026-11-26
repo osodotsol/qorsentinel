@@ -1,0 +1,23 @@
+{
+  "tier": "T3",
+  "gate": "TC-G05",
+  "method": "fingerprint from the guardian key file vs pqcKeyStatus (eth_call, read-only)",
+  "utc": "2026-11-26T14:17:18.820Z",
+  "rpc": "https://evm-testnet.qore.host",
+  "evmChainId": 9800,
+  "blockAfterRun": "10792877",
+  "note": "Phase 0C scratch guardian account; public data only",
+  "fingerprint": {
+    "schema": "qorsentinel.guardian-fingerprint/v1",
+    "network": "qorechain-diana",
+    "algorithm": "ML-DSA-87",
+    "algorithmId": 1,
+    "guardianEvm": "0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e",
+    "guardianCosmos": "qor1nc4u7muz7ew2ee9x3d02hamyms25hxy7psngkm",
+    "publicKeyBytes": 2592,
+    "publicKeyKeccak256": "0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5",
+    "createdUtc": "2026-11-26T14:15:32.802Z"
+  },
+  "verify": "MATCH: registry key of 0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e equals 0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5",
+  "wrongFingerprintResult": "error: FINGERPRINT MISMATCH: registry 0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5 != fingerprint 0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce0"
+}

@@ -2,9 +2,9 @@
 
 ## Active milestone
 
-**H — Core contracts: H1–H5 approved and committed; H6 (lock-level fuzz and stateful invariants) COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** Commits: `bbce261` scaffold, `5d8d736` H1/H2, `7f1ea4b` H3, `cf2be0b` H4, `bfd9adb` H5; no remote. D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
+**I — PQ signature and authorisation integration: COMPLETE (2026-11-26), uncommitted, awaiting owner approval.** H is approved and committed (H6 = `b929887`). Commits: `bbce261`, `5d8d736`, `7f1ea4b`, `cf2be0b`, `bfd9adb`, `b929887`; no remote. Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: approve H6 (closes milestone H) and commit it, then milestone I (genuine ML-DSA-87 fixtures, `approve` CLI).
+Authorised scope for the next session: **none until the owner approves.** Proposed next: approve and commit I, then milestone J (scoped EVM window script).
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3.9 days of build time remain.
@@ -22,8 +22,58 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | H1–H5 committed; H6 fuzz and invariant tests (uncommitted); no `src/` change in H6 |
-| Git repository | Local, branch `main`, 5 commits (latest `bfd9adb`), no remote. H6 files uncommitted |
+| Code | H1–H6 committed; I: `fingerprint` and `approve` CLI, FX-2 fixtures, fixture verifier, T2 tests (uncommitted); no `contracts/src` change in I |
+| Git repository | Local, branch `main`, 6 commits (latest `b929887`), no remote. I files uncommitted |
+
+## Session log — 2026-11-26 (Sonnet 5.5): H6 commit, milestone I
+
+**Authorised:** approve H6; verify staged contents, secrets and pins; commit; milestone I only; read-only live precompile verification. **Not done:** J, push, deployment, funded or any transaction.
+
+**Commit `b929887`** (H6, 8 files): 0 forbidden paths, 0 CRLF, no dependency file staged, submodules at the pins; staged-blob scan 8 blobs, **0 hits**.
+
+**Delivered (uncommitted):**
+- `tools/src/keyfile.ts` (key file outside the repo, 0600, diana only; fixed error messages; classical key never read; secret bytes zeroed), `chain.ts` (read-only RPC), `fingerprint.ts` + `cli/fingerprint.ts` (FR-29), `approve.ts` + `cli/approve.ts` (FR-23).
+- `approve` refuses unless chain 9800, the lock is bound to the named proxy, the locally built message equals `lock.approvalMessage()` byte for byte, lifetime ≤ 7 days, and the key matches the guardian address and pin; it shows the text, needs `APPROVE` or `--yes`, loads the key only afterwards, signs hedged, self-verifies, prints public data only.
+- FX-2: `tools/fixtures/gen.ts` → `contracts/test/vectors/sigs/upgrade-v1.json` (19 triples: 5 valid, 14 invalid).
+- `contracts/test/mocks/FixturePqcVerifier.sol`, `contracts/test/t2/GenuineSignatures.t.sol` (14), `tools/test/{approve,keyfile,fixtures}.test.ts`, `test/e2e/approve.e2e.ts`, `scripts/live-verify-fixtures.ts`; npm scripts added (**no dependency change**).
+- [docs/evidence/I](docs/evidence/I/README.md); SOURCES E-21…E-23.
+
+**Results by tier (actual):**
+
+| Tier | Check | Result |
+|---|---|---|
+| T1 | Foundry mocked-crypto suites | 162/162 |
+| T2 | Foundry genuine-signature suite (TC-P04, N02, N10, G02, N03, N05, deadline, replay, domain separation, key tamper, exact message agreement) | 14/14 |
+| T2 | TC-E03 (Node builder = contract builder, 200 random sets; counted in the 162 above, in `ApprovalMessage.t.sol`) | pass |
+| T1+T2 | `forge test` total | **176 passed, 0 failed** |
+| T1 | Deep fuzz 10,000 runs (25 properties); invariants 256 × 64 (16,384 calls, 0 reverts) | pass |
+| T2 | `npm test` (36, incl. TL-01…04, TC-G05 offline half; 0 skipped) | **36/36** |
+| T2 | `npm run test:e2e` (local anvil: CLI → SDK verify → contract accepts; replay and tamper rejected) | 1/1 |
+| T3 | Real `pqcVerify` on all 19 triples, block 10,792,752; SDK argument order rejected | **19/19 agree** |
+| T3 | TC-G05: key-file fingerprint = registry (`0x221d7e8f…1b8ce5`); wrong fingerprint aborts | pass |
+| — | build, lint, fmt, typecheck, eslint, prettier, layout gate + self-test | clean |
+| — | `npm ci` from the unchanged lockfile (ext4 copy); `npm audit` and `--omit=dev` | 187 packages; 0 vulnerabilities (the first `--omit=dev` call failed at the audit endpoint; retry clean) |
+| — | Coverage (excluding `test_Gas_UpgradeMessage`) | 100% lines/statements/branches/functions on all `src`; 174 pass, 1 skipped (runtime-match test, skipped under coverage by design) |
+| — | Mutation sanity on the CLI/tool checks, 16 mutants | 16/16 killed (final code) |
+
+**Findings (no contract defect; no Critical or High):**
+1. **Secret-quoting risk in new tooling (Medium if shipped; fixed before commit).** `parseFingerprint` passed `JSON.parse` errors through, and V8 quotes input: pointing `--verify` at a damaged key file could print recovery-code fragments. Now a fixed message; the file is parsed before any network access.
+2. **Test gap (fixed).** The key-loader tests could not detect a leaked parser message (mutant I-10 survived: short quoted fragments). They now require exact fixed messages.
+3. **Info.** `pqcSign` is deterministic by default (E-23); the CLI uses hedged signing. Both are accepted live.
+
+**Secret handling:** test keys were generated in memory (fixtures) or in private temp directories deleted after each test (0 left). The Phase 0C guardian key file was read once by `fingerprint` (public output only; no signature made with it). Scan of all 24 new or changed files against the 10 real secret strings: **0 hits**.
+
+**Limitations / unresolved:**
+- The recovery code is a JavaScript string and cannot be zeroed; sign on a trusted machine. Key-file permissions are not checked on Windows (run in WSL).
+- The CLI takes nonce and implementation code hash from the RPC and shows them; `--expect-codehash` is optional. *Proposed:* require it in the demo and deployment runbooks.
+- `test:e2e` and `live:verify` are not in CI (adding a job needs approval). Gitleaks was **not run** (not installed); its default rules may flag `publicKeyKeccak256` values.
+- TC-G05's "wrong fingerprint aborts the deploy script" is implemented as `assertRegistryMatches`; the deploy script that calls it is milestone L.
+- No lock is deployed on diana: on-chain acceptance of a signature by `UpgradeLock` is L. The Phase 0C guardian account is not recommended for the product (R-33).
+- G0C-17 (QoreX-produced signature) and G0C-15 remain open; A-06 unverified.
+
+**Preserved for K:** equivalent mutants H2 M10, M14 and H4 U01a, U11 (`contracts/src` unchanged); the **incomplete** H6 deep mutation repeat (mutants H6-12 and H6-13 not run at 256 × 64); mutation tables H2 (30), H3 (20), H4 (34), H5 (20), H6 (13), I tooling (16). **The final integrated mutation pass over `UpgradeLock`, libraries and demos with the full suite remains mandatory before release.**
+
+**Blockers:** none. **Not run:** CI (no remote), Codex review (SG-2), Slither, gitleaks.
 
 ## Session log — 2026-11-26 (Sonnet 5.5): H5 commit, H6 fuzz and invariants
 

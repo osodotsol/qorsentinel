@@ -1,0 +1,189 @@
+{
+  "tier": "T3",
+  "method": "eth_call to pqcVerify (read-only; no transaction)",
+  "utc": "2026-11-26T14:14:39.043Z",
+  "rpc": "https://evm-testnet.qore.host",
+  "evmChainId": 9800,
+  "blockNumber": "10792752",
+  "precompile": "0x0000000000000000000000000000000000000a01",
+  "fixtureKeccak256": "0x0d806c7e6223318f74fd19abedcd3a3e1b4aa12a1aec478c010c8b8f66555b95",
+  "triples": 19,
+  "mismatches": 0,
+  "sdkArgumentOrder": {
+    "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "rejected": true
+  },
+  "results": [
+    {
+      "name": "upgrade",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0x82d6cd0d8b4189838695eec18c234db22734f2d04406cdb4a4950d33f1618dab",
+      "sdkVerdict": true,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "agrees": true
+    },
+    {
+      "name": "upgradeDeterministic",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0x26fe03a46ab0d656e2a856edd0c5e1b73c30570de20696604cea3d8a734dae01",
+      "sdkVerdict": true,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "agrees": true
+    },
+    {
+      "name": "rollback",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0xa7050951b9b775257cf6a017f8c0eb1028fb4066405ef0b2230657eb212ec594",
+      "signatureKeccak256": "0x2b6579d33570804cc9a02062919a317414efdffe323caf088e6a8b32ed76f98b",
+      "sdkVerdict": true,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "agrees": true
+    },
+    {
+      "name": "attackerUnderAttackerKey",
+      "publicKeyKeccak256": "0x3e7ece6bb70be4f8e36de25c6ee5fff9f2fbb9d4bcab56cbc738212143222147",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0xa5aaf82d9bcb08bc57eca314a851284fafb3957c4165a0d06655a7df64fa2041",
+      "sdkVerdict": true,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "agrees": true
+    },
+    {
+      "name": "rawBytesUnderRawMessage",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0xf1c2c0361a81ae7a79752e38ca96f740de64f487ea067391691cbf8aa4003cf5",
+      "signatureKeccak256": "0x24d2566555afcb64f46dd0ca8cccd2c6ac301cea6dfd3c65f0878f7208cef802",
+      "sdkVerdict": true,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "agrees": true
+    },
+    {
+      "name": "attackerSignatureUnderGuardianKey",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0xa5aaf82d9bcb08bc57eca314a851284fafb3957c4165a0d06655a7df64fa2041",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "guardianSignatureUnderAttackerKey",
+      "publicKeyKeccak256": "0x3e7ece6bb70be4f8e36de25c6ee5fff9f2fbb9d4bcab56cbc738212143222147",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0x82d6cd0d8b4189838695eec18c234db22734f2d04406cdb4a4950d33f1618dab",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "sigFlipFirstByte",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0xe926cb3c3e8c04c31b2778fed4000f935636e0f3039aaa813f54440763e55d11",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "sigFlipResponse",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0xfaf75613c202ef8085f920d47efbd16f5861ed9e2625480c730cecb0384111cf",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "sigFlipLastByte",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0x07aa6e7e6f2eeca1e21ec4d11a90d801fb8ecc566dbbf9a789530d4880244362",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "keyFlipFirstByte",
+      "publicKeyKeccak256": "0xd4461301229c5c28fbbe04a9f02c997f04315af5a4c778ae3da2a8bf2acad996",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0x82d6cd0d8b4189838695eec18c234db22734f2d04406cdb4a4950d33f1618dab",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "keyFlipLastByte",
+      "publicKeyKeccak256": "0xf2c5d62096cf41c38682b96fe99a4d82bad2a153cf313c7c404be3ff63e57e44",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0x82d6cd0d8b4189838695eec18c234db22734f2d04406cdb4a4950d33f1618dab",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "messageBitFlip",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0xd8b9fc5cf76b47b6968823231c8f42ac135be46ac32c0589f07d0b589d015d5d",
+      "signatureKeccak256": "0x82d6cd0d8b4189838695eec18c234db22734f2d04406cdb4a4950d33f1618dab",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "otherImplementation",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0xe917bfc0970eeba8bc69410f86b58a45cadbfe4e4dbe3fe478e0669bce08542c",
+      "signatureKeccak256": "0x82d6cd0d8b4189838695eec18c234db22734f2d04406cdb4a4950d33f1618dab",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "otherCalldata",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x1dff686d54c1f921fafe3c73be07ba77e0548904576d0890455413a3ed6d13ad",
+      "signatureKeccak256": "0x82d6cd0d8b4189838695eec18c234db22734f2d04406cdb4a4950d33f1618dab",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "otherNonce",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x697a93dc9713aa1e29b01c764ccdf7cd409bd5a709fa42c151afc9a20767f5e3",
+      "signatureKeccak256": "0x82d6cd0d8b4189838695eec18c234db22734f2d04406cdb4a4950d33f1618dab",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "otherDeadline",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0xd8b9fc5cf76b47b6968823231c8f42ac135be46ac32c0589f07d0b589d015d5d",
+      "signatureKeccak256": "0x82d6cd0d8b4189838695eec18c234db22734f2d04406cdb4a4950d33f1618dab",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "rawSignatureUnderEnvelope",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0x24d2566555afcb64f46dd0ca8cccd2c6ac301cea6dfd3c65f0878f7208cef802",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    },
+    {
+      "name": "wrongChainEnvelope",
+      "publicKeyKeccak256": "0xdaf9300667d55d816989be58f8d00be2b51738491b38bcc901b74ffc48c1a5d2",
+      "messageKeccak256": "0x08a48e1022ad647986a88df782b17dc5b74fc10e2610b9667eee21d9351e84bf",
+      "signatureKeccak256": "0xb9604493b56a321612679872f3131ff824091dd05f9e8be329e8fc86a655976c",
+      "sdkVerdict": false,
+      "liveReturn": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "agrees": true
+    }
+  ]
+}

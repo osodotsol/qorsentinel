@@ -1,0 +1,232 @@
+// Core of the `approve` CLI (FR-23). Two separate steps, so that the secret key is only loaded after the guardian has
+// seen and confirmed exactly what will be signed:
+//   prepareApproval  - read-only chain access, builds and cross-checks the message; no key involved
+//   signApproval     - checks the key is the pinned guardian key, signs, self-verifies
+//
+// Trust: the RPC is untrusted. The guardian states the lock, proxy and implementation they intend; the message is
+// built locally from those values and must equal the lock's own approvalMessage() byte for byte. The bytes signed
+// are the locally built ones.
+import { pqcSign, pqcVerify } from "@qorechain/sdk";
+import {
+  decodeFunctionResult,
+  encodeFunctionData,
+  getAddress,
+  hexToBytes,
+  isAddress,
+  isHex,
+  keccak256,
+  parseAbi,
+  type Address,
+  type Hex,
+} from "viem";
+import {
+  type UpgradeApproval,
+  toHexBytes,
+  upgradeDataText,
+  upgradeMessage,
+} from "./approval-message.js";
+import { type ChainReader, DIANA_EVM_CHAIN_ID } from "./chain.js";
+import { type GuardianKey } from "./keyfile.js";
+
+export const APPROVAL_SCHEMA = "qorsentinel.upgrade-approval/v1";
+/** Longest approval lifetime the CLI will sign. Short-lived approvals limit late use (INV-04). */
+export const MAX_TTL_SECONDS = 7n * 24n * 3600n;
+
+export const LOCK_ABI = parseAbi([
+  "function guardian() view returns (address)",
+  "function guardianKeyHash() view returns (bytes32)",
+  "function proxy() view returns (address)",
+  "function expectedChainId() view returns (uint256)",
+  "function nonce() view returns (uint256)",
+  "function approvalMessage(address implementation, bytes data, uint256 nonce_, uint256 deadline) view returns (bytes)",
+]);
+
+export class ApprovalError extends Error {
+  override name = "ApprovalError";
+}
+
+export interface ApprovalRequest {
+  lock: string;
+  /** The proxy the guardian intends to upgrade (from the deployment record, not from the chain). */
+  proxy: string;
+  implementation: string;
+  /** Initialiser calldata; "0x" for none. */
+  calldata: string;
+  /** Lifetime in seconds from the latest block, or an absolute unix deadline. Exactly one. */
+  ttlSeconds?: bigint;
+  deadline?: bigint;
+  /** Optional: refuse unless the implementation's code hash equals this (from a local build or review). */
+  expectedCodehash?: string;
+}
+
+export interface PreparedApproval {
+  fields: UpgradeApproval;
+  calldata: Hex;
+  guardian: Address;
+  guardianKeyHash: Hex;
+  message: Uint8Array;
+  text: string;
+}
+
+export interface SignedApproval {
+  schema: typeof APPROVAL_SCHEMA;
+  evmChainId: string;
+  lock: Address;
+  proxy: Address;
+  implementation: Address;
+  implementationCodehash: Hex;
+  calldata: Hex;
+  calldataHash: Hex;
+  nonce: string;
+  deadline: string;
+  guardian: Address;
+  guardianKeyHash: Hex;
+  message: Hex;
+  signature: Hex;
+}
+
+function address(name: string, value: string): Address {
+  // viem rejects a mixed-case address with a wrong EIP-55 checksum.
+  if (!isAddress(value))
+    throw new ApprovalError(`${name}: not a valid address (check the checksum)`);
+  return getAddress(value);
+}
+
+type LockView = "guardian" | "guardianKeyHash" | "proxy" | "expectedChainId" | "nonce";
+
+async function view<T>(reader: ChainReader, lock: Address, functionName: LockView): Promise<T> {
+  const data = encodeFunctionData({ abi: LOCK_ABI, functionName });
+  const raw = await reader.call(lock, data);
+  if (raw === "0x") throw new ApprovalError(`lock.${functionName}() returned no data`);
+  return decodeFunctionResult({ abi: LOCK_ABI, functionName, data: raw }) as T;
+}
+
+export async function prepareApproval(
+  reader: ChainReader,
+  request: ApprovalRequest,
+): Promise<PreparedApproval> {
+  const lock = address("lock", request.lock);
+  const proxy = address("proxy", request.proxy);
+  const implementation = address("implementation", request.implementation);
+  const calldata = request.calldata;
+  if (!isHex(calldata, { strict: true }) || calldata.length % 2 !== 0) {
+    throw new ApprovalError("calldata: expected 0x followed by whole bytes of hex");
+  }
+
+  const chainId = await reader.chainId();
+  if (chainId !== DIANA_EVM_CHAIN_ID) {
+    throw new ApprovalError(`RPC is on chain ${chainId}; only diana testnet (9800) is supported`);
+  }
+  if ((await reader.code(lock)) === "0x") throw new ApprovalError("lock: no contract code");
+
+  if ((await view<bigint>(reader, lock, "expectedChainId")) !== DIANA_EVM_CHAIN_ID) {
+    throw new ApprovalError("lock was deployed for a different chain id");
+  }
+  const boundProxy = getAddress(await view<Address>(reader, lock, "proxy"));
+  if (boundProxy !== proxy) {
+    throw new ApprovalError(`lock is bound to proxy ${boundProxy}, not the proxy you named`);
+  }
+  const guardian = getAddress(await view<Address>(reader, lock, "guardian"));
+  const guardianKeyHash = await view<Hex>(reader, lock, "guardianKeyHash");
+  const nonce = await view<bigint>(reader, lock, "nonce");
+
+  const code = await reader.code(implementation);
+  if (code === "0x") throw new ApprovalError("implementation: no contract code");
+  const implementationCodehash = keccak256(code);
+  if (
+    request.expectedCodehash !== undefined &&
+    request.expectedCodehash.toLowerCase() !== implementationCodehash
+  ) {
+    throw new ApprovalError(
+      `implementation code hash ${implementationCodehash} differs from the expected one`,
+    );
+  }
+
+  const now = await reader.latestTimestamp();
+  if ((request.ttlSeconds === undefined) === (request.deadline === undefined)) {
+    throw new ApprovalError("give exactly one of a lifetime (ttl) or an absolute deadline");
+  }
+  const deadline = request.deadline ?? now + (request.ttlSeconds ?? 0n);
+  if (deadline <= now) throw new ApprovalError("deadline is not in the future");
+  if (deadline - now > MAX_TTL_SECONDS) {
+    throw new ApprovalError(`deadline is more than ${MAX_TTL_SECONDS} seconds ahead`);
+  }
+
+  const fields: UpgradeApproval = {
+    evmChainId: chainId,
+    lock,
+    proxy,
+    implementation,
+    implementationCodehash,
+    calldataHash: keccak256(calldata),
+    nonce,
+    deadline,
+  };
+  const message = upgradeMessage(fields);
+
+  // The lock's own view of the same approval must be byte-identical (INV-12).
+  const data = encodeFunctionData({
+    abi: LOCK_ABI,
+    functionName: "approvalMessage",
+    args: [implementation, calldata, nonce, deadline],
+  });
+  const raw = await reader.call(lock, data);
+  if (raw === "0x") throw new ApprovalError("lock.approvalMessage() returned no data");
+  const onChain = decodeFunctionResult({
+    abi: LOCK_ABI,
+    functionName: "approvalMessage",
+    data: raw,
+  });
+  if (onChain.toLowerCase() !== toHexBytes(message)) {
+    throw new ApprovalError(
+      "the lock's approvalMessage() differs from the message built from your inputs; refusing to sign",
+    );
+  }
+
+  return {
+    fields,
+    calldata,
+    guardian,
+    guardianKeyHash,
+    message,
+    text: upgradeDataText(fields),
+  };
+}
+
+export function signApproval(prepared: PreparedApproval, key: GuardianKey): SignedApproval {
+  if (key.evmAddress !== prepared.guardian) {
+    throw new ApprovalError(
+      `key belongs to ${key.evmAddress}, but the guardian is ${prepared.guardian}`,
+    );
+  }
+  if (key.publicKeyHash !== prepared.guardianKeyHash.toLowerCase()) {
+    throw new ApprovalError("key does not match the lock's pinned guardian key hash");
+  }
+  // Hedged (randomised) signing: FIPS 204's recommended variant; the chain accepts it (Phase 0C G0C-08).
+  const signature = pqcSign(key.secretKey, prepared.message, { hedged: true });
+  if (!pqcVerify(key.publicKey, prepared.message, signature)) {
+    throw new ApprovalError("self-verification of the new signature failed");
+  }
+  const f = prepared.fields;
+  return {
+    schema: APPROVAL_SCHEMA,
+    evmChainId: f.evmChainId.toString(),
+    lock: f.lock as Address,
+    proxy: f.proxy as Address,
+    implementation: f.implementation as Address,
+    implementationCodehash: f.implementationCodehash as Hex,
+    calldata: prepared.calldata,
+    calldataHash: f.calldataHash as Hex,
+    nonce: f.nonce.toString(),
+    deadline: f.deadline.toString(),
+    guardian: prepared.guardian,
+    guardianKeyHash: prepared.guardianKeyHash,
+    message: toHexBytes(prepared.message) as Hex,
+    signature: toHexBytes(signature) as Hex,
+  };
+}
+
+/** Re-verifies a signed approval record against a public key, with the SDK. */
+export function verifySignedApproval(record: SignedApproval, publicKey: Uint8Array): boolean {
+  return pqcVerify(publicKey, hexToBytes(record.message), hexToBytes(record.signature));
+}

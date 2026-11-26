@@ -2,7 +2,7 @@
   "name": "qorsentinel-tools",
   "version": "0.0.0",
   "private": true,
-  "description": "QorSentinel UpgradeLock command-line tooling (fingerprint, approve, submit, window, arm, demo, evidence). Milestone G scaffold: no product code yet.",
+  "description": "QorSentinel UpgradeLock command-line tooling: guardian fingerprint and approval signing (milestone I).",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
@@ -13,7 +13,12 @@
     "lint": "eslint .",
     "format:check": "prettier --check .",
     "test": "tsx --test test/*.test.ts",
-    "vectors": "tsx scripts/gen-approval-vectors.ts"
+    "vectors": "tsx scripts/gen-approval-vectors.ts",
+    "fixtures": "tsx fixtures/gen.ts",
+    "fingerprint": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/cli/fingerprint.ts",
+    "approve": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/cli/approve.ts",
+    "test:e2e": "tsx --test test/e2e/*.e2e.ts",
+    "live:verify": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx scripts/live-verify-fixtures.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "0.39.0",

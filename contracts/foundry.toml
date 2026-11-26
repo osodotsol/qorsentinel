@@ -1,0 +1,41 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+
+# Exact compiler settings are part of the release evidence (NFR-06): the explorer cannot verify source,
+# so deployed bytecode is compared with a local build (DEPLOYMENT D7).
+solc_version = "0.8.28"
+evm_version = "cancun"          # G0C-12/19: cancun-compiled code deployed and ran on diana
+optimizer = true
+optimizer_runs = 200
+via_ir = false
+bytecode_hash = "none"          # no metadata hash: reproducible runtime bytecode
+cbor_metadata = false
+deny = "warnings"               # ENGINEERING_STANDARDS §3: no compiler warnings
+ffi = false                     # ADR-11: ffi stays disabled unless an ADR enables it
+
+# Test fixtures (golden vectors, genuine ML-DSA-87 signatures) are read-only public data.
+fs_permissions = [{ access = "read", path = "./test/vectors" }]
+
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+
+# 3.7 GB WSL: modest defaults (TESTING_STRATEGY). Raise explicitly and record any change.
+[fuzz]
+runs = 256
+
+[invariant]
+runs = 64
+depth = 32
+fail_on_revert = false
+
+[fmt]
+line_length = 120
+tab_width = 4
+bracket_spacing = false
+int_types = "long"

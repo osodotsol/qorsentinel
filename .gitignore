@@ -1,0 +1,39 @@
+# --- secrets (never commit) ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*mnemonic*
+*secret*
+*.keystore
+keys/
+qorsentinel-keys/
+**/guardian*.json
+**/deployer*.json
+!docs/**/*.md
+# Public evidence records (verified free of secrets, INV-16) named after accounts must stay tracked:
+!docs/evidence/**/*.json
+
+# --- foundry ---
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/dry-run/
+contracts/broadcast/**/run-latest.json
+
+# --- node ---
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# --- os / editor ---
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# --- claude code local settings ---
+.claude/settings.local.json

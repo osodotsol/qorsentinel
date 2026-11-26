@@ -1,0 +1,36 @@
+# Secret-scan configuration (ENGINEERING_STANDARDS §4, §7; INV-16).
+# Extends the default gitleaks ruleset and adds project-specific rules. Public chain data (addresses, tx hashes,
+# public keys) is intentionally allowed; secret material is not.
+title = "QorSentinel gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "qorechain-recovery-code"
+description = "QoreChain PQC recovery code (QRC1-...)"
+regex = '''QRC1-[A-Za-z0-9]{4}'''
+tags = ["qorechain", "recovery"]
+
+[[rules]]
+id = "assigned-evm-private-key"
+description = "Assigned 32-byte hex private key"
+regex = '''(?i)(private[_-]?key|PRIVATE_KEY)["']?\s*[:=]\s*["']?(0x)?[0-9a-f]{64}\b'''
+tags = ["evm", "key"]
+
+[[rules]]
+id = "assigned-mnemonic"
+description = "Assigned mnemonic / seed phrase of 12+ words"
+regex = '''(?i)(mnemonic|seed[ _-]?phrase|QORE_MNEMONIC)["']?\s*[:=]\s*["']?[a-z]+( [a-z]+){11,}'''
+tags = ["mnemonic"]
+
+[[rules]]
+id = "assigned-recovery-env"
+description = "Assigned recovery code environment variable"
+regex = '''QORE_PQC_RECOVERY_CODE\s*=\s*\S{8,}'''
+tags = ["qorechain", "recovery"]
+
+[allowlist]
+description = "Documentation placeholders"
+regexes = ['''0x0{40}''', '''<user>''']
+paths = ['''^\.env\.example$''']

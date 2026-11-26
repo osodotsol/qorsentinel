@@ -1,0 +1,8 @@
+# Normalise line endings so hashes, bytecode comparisons and diffs are identical on Windows and WSL.
+* text=auto eol=lf
+*.sol text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.png binary
+*.pdf binary

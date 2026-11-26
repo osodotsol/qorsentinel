@@ -1,0 +1,105 @@
+# Deployment and Release Strategy (testnet only)
+
+Status: **PROPOSED**; executed in milestones L and R. Every funded step needs owner approval at execution time. **Never mainnet** (ADR-14).
+
+## 1. Prerequisites
+
+| ID | Prerequisite | Verified by |
+|---|---|---|
+| PR-1 | Phase 0C passed (FEASIBILITY §4) | evidence/0C |
+| PR-2 | Accounts: **ACC-G** guardian (ML-DSA-87 registered + PoP), **ACC-D** deployer/relayer (PQ key registered so it can open windows), both funded | `pqcKeyStatus`, balances |
+| PR-3 | Reviewed commit tagged; K/Q tests green; Codex SG-2 done | CI run link |
+| PR-4 | `.env` (outside git) with RPC URLs, key file paths, `EXPECTED_CHAIN_ID=9800` | script preflight |
+| PR-5 | `docs/evidence/` writable; git working tree clean (evidence records the commit) | script |
+
+Endpoints (S-07): EVM `https://evm-testnet.qore.host`, REST `https://api-testnet.qore.host`, RPC `https://rpc-testnet.qore.host`, explorer `https://explore.qore.network` (Testnet).
+
+## 2. Environment configuration (`.env.example`, placeholders only)
+
+```
+QORE_EVM_RPC=https://evm-testnet.qore.host
+QORE_REST=https://api-testnet.qore.host
+QORE_RPC=https://rpc-testnet.qore.host
+QORE_CHAIN_ID=qorechain-diana
+EXPECTED_EVM_CHAIN_ID=9800
+DEPLOYER_KEY_FILE=/home/<user>/qorsentinel-keys/deployer.json   # outside the repo
+GUARDIAN_KEY_FILE=/home/<user>/qorsentinel-keys/guardian.json   # outside the repo
+GUARDIAN_ADDRESS=0x0000000000000000000000000000000000000000
+```
+
+## 3. Deployment order
+
+| Step | Action | Window | Check (abort if it fails) |
+|---|---|---|---|
+| D0 | Script preflight: `eth_chainId == 9800`; precompiles listed; ACC-G key `(true,1,len 2592,true)`; **`keccak256(pubkey)` equals the fingerprint file the guardian computed from its own key file (`tools fingerprint`, INV-19e, FR-29)**; balances; **guardian hygiene attestation (ADR-16, T-37/T-38): registered by its owner before any exposure of its classical key; PQ secret independent of the classical secret; ACC-G ≠ ACC-D; no outside social-recovery guardians** | none (reads) | all true; attestation and `guardianKeyHash` written to `deployments.json` |
+| D1 | ACC-D opens a **short unscoped** window (contract creation is refused under `allowed_targets`, S-02): about 300 blocks, `maxTxs` = 8, value cap sized to fees | open | `fetchEvmWindow.live` |
+| D2 | Deploy `DemoVaultV1`, `DemoVaultV2`, `MaliciousV2` implementations | — | code present; `_disableInitializers` (TC-I02 behaviour live via `eth_call`) |
+| D3 | Deploy `TransparentUpgradeableProxy(V1, initialOwner = ACC-D, initData)`; read the ProxyAdmin from the ERC-1967 admin slot | — | admin slot ≠ 0; `PA.owner()==ACC-D` |
+| D4 | Deploy `UpgradeLock(ACC-G, guardianKeyHash, proxy, PA, 9800)` | — | getters match the **plan** (not only each other) |
+| **D4a** | **Arming checks ARM-1…ARM-9** (ARCHITECTURE §5.3, INV-20): real proxy admin slot, implementation slot and code hash, initialisation state (`_initialized == 1` in the proxy, max in the implementation), `PA.owner()` == ACC-D, key pin, `status()`, `eth_call` rehearsal. Includes the preflight scan of the **current** implementation (ARM-5b). Block numbers recorded | — | **any failure aborts; do not run D5**; redeploy the lock (cheap before D5) |
+| D5 | `PA.transferOwnership(UpgradeLock)` (**migration**; closes the deployment gap T-29; irreversible, single-step `Ownable`). The lock address is read from the script's deployment record, never typed | — | ARM-10: `PA.owner()==lock`; slots unchanged; `lock.status()` all green |
+| D6 | Close the window (or let it expire); record the addresses to `docs/evidence/deployments.json` and `app/src/config/diana.json` | close | `found:false` or `live:false` |
+| D7 | Bytecode match: `cast code` vs local `deployedBytecode` for each contract | — | match (immutables masked) |
+| D8 | Open the **scoped operations window** just in time for the demos: `allowed_targets=[UpgradeLock, ProxyAdmin, Proxy]` (the realistic "operator window" a leaked key could abuse), small `maxTxs`, capped value | open | read-back shows the scope |
+
+D5 runs immediately after D4 in the same session. Until D5, ACC-D (a classical key) can upgrade; the docs say so plainly.
+
+## 4. Smoke and security acceptance tests (milestone L)
+
+Run by `tools/demo` scripts; each writes `docs/evidence/<date>-<id>.json` (tx hash, block, status, gasUsed, implementation slot before/after, RPC, commit).
+
+| ID | Scenario | Expected |
+|---|---|---|
+| LV-01 | `eth_call pqcVerify` with a valid prefixed message | `true` |
+| LV-03 | ACC-D (simulating the leaked classical admin key) → `PA.upgradeAndCall(proxy, MaliciousV2, 0x)` | mined, status 0 (`OwnableUnauthorizedAccount`); implementation unchanged |
+| LV-04 | ACC-D → `lock.executeUpgrade(MaliciousV2, 0x, d, randomSig)` | status 0 `InvalidPqcSignature` |
+| LV-05 | Genuine guardian approval for V2, submitted with MaliciousV2 | status 0 |
+| LV-06 | Genuine approval for V2 + `initializeV2(42)`, submitted with modified calldata | status 0 |
+| LV-02 | Genuine approval submitted correctly (by ACC-D as relayer). This is a **permitted submission** by an account that is not the guardian (QS-F06); the evidence states the submitter and the guardian separately | status 1; implementation == V2; `version()=="2"` (reinitialiser ran through the approved calldata); nonce 1 |
+| LV-10 | In the D8 window, ACC-D calls `initializeV2` directly through the proxy after LV-02 | mined, status 0 (`NotProxyAdmin`/`InvalidInitialization`); state unchanged (ADR-18) |
+| LV-07 | Same approval resubmitted | status 0 |
+| LV-08 | Switch to a window scoped to `[UpgradeLock]` only; ACC-D sends 1 wei to another address | refused by the chain (RPC error recorded) |
+| LV-09 | Final `lock.status()`, slots, owner | all green |
+
+If a reverting tx cannot be mined (G0C-14 fallback), record the `eth_call` revert at the current block plus the explanation, and label it as a simulation.
+
+## 5. Frontend configuration and hosting
+
+`app/src/config/diana.json` (generated by D6, committed: public addresses only). Build with `npm run build`. Deploy to GitHub Pages from CI on tag (D-06). Verify the hosted page reads the same addresses as the evidence.
+
+## 6. Verifying that the deployment matches reviewed code
+
+1. The release tag points to the commit that was reviewed (CI + Codex).
+2. `forge build` at that tag, with the committed `foundry.toml`, reproduces `deployedBytecode` and equals `cast code` (immutables masked), recorded in evidence (D7).
+3. The constructor arguments recorded in evidence equal the getters.
+4. README lists the addresses, tag and evidence links. QCAI Stage 2 ran on the same source (flattened at the tag).
+
+## 7. Failure handling and redeployment
+
+| Failure | Action |
+|---|---|
+| Any D-step check fails | Stop; do not continue to the next step; record it; diagnose (2 attempts max) |
+| Window refused | Parse the RPC error text (the SDK class mislabels scope refusals, X-15); re-open with corrected bounds |
+| Guardian key rotated, lost or mis-pinned after D5 | The lock is permanently inert; there is no in-MVP recovery (ARCHITECTURE §5.4, D-12). Redeploy the whole demo set with a new guardian and mark the old set **superseded** |
+| Wrong binding in the lock | Deploy a new lock **before** D5 (cheap; D4a exists to catch it). After D5 the lock owns PA; recovery needs a PQ-approved exit (FR-15, Could) → otherwise redeploy the whole demo set and mark the old set **superseded** in deployments.json |
+| Remediation after L changes contracts | Redeploy the full set (D0–D8), rerun the LV scripts, mark the old addresses superseded; README shows only the current set + history |
+
+## 8. Evidence collection
+
+`docs/evidence/` holds `deployments.json`, `<date>-<scenario>.json`, `0C/*.md`, and screenshots without secrets. Every file includes `commit`, `rpc`, `chainId`, `blockNumber`, and `timestamp`. Agents may only write values returned by the chain or tools in the same run (INV-18).
+
+## 9. Not production readiness
+
+A successful testnet demonstration does not imply production readiness: no independent audit, no multi-guardian recovery, no exit path (FR-15), precompiles inactive on mainnet. SECURITY.md lists these.
+
+## 10. Phase 0C live lessons that change this procedure (2026-11-25)
+
+Source: [evidence/0C/G0C-09-16-accounts-and-transactions.md](evidence/0C/G0C-09-16-accounts-and-transactions.md).
+
+1. **Evidence for refusals.** The chain refuses out-of-scope and no-window EVM txs *at broadcast*; no tx hash exists. A **mined** refusal exists only for an in-scope call that reverts. Therefore the classical-key attack scenarios (LV-03…LV-07) must target addresses that are in `allowed_targets` (the D8 operations window already lists UpgradeLock, ProxyAdmin and Proxy); they are mined with status 0 and carry a hash. LV-08 (off-target) is evidenced by the RPC error text, the window read-back and an unchanged state read.
+2. **Gas limits.** Receipts show `gasUsed` = 50% of the gas limit. Set tight explicit limits from `eth_estimateGas` (+ ~20% margin) for every tx; never use generous round numbers.
+3. **Window budget.** `maxValue` must cover Σ(gasLimit × maxFeePerGas) of every planned tx (≈ 255 gwei fee cap observed from viem). Rejected txs do not consume budget; mined reverts do (and count towards `maxTxs`).
+4. **Nonce discipline.** Native sequence = EVM nonce. Every window open/close and registration advances it; read the pending nonce after each native tx.
+5. **Replacing windows.** D1 (unscoped, for creation) must be replaced by D8 (scoped); the unscoped window must not be left open.
+6. **Account hygiene.** The Phase 0C accounts were scratch accounts. Product accounts are created fresh, with the ADR-16 attestation recorded in `deployments.json` (INV-19 proposal pending owner review).
+7. **Rejection parsing.** Parse the chain's message text; the SDK class `exhausted` also covers scope refusals.

@@ -1,0 +1,169 @@
+# PROGRESS — current state (update at every session end)
+
+## Active milestone
+
+**G — Repository and engineering scaffold: COMPLETE and APPROVED by the owner (2026-11-26), including its reported deviations. ADR-17…20 recorded as Accepted. Initial local scaffold commit authorised (WSL git); no remote.** H1/H2 authorised next (see the H1/H2 session log when present). D/E/F were approved by the owner on 2026-11-26 (SG-1 conditionally passed). Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing; neither blocks H).
+
+Authorised scope for the next session: **none until the owner approves.** Proposed next: milestone H (core contracts), starting with unit H1/H2.
+
+## Key dates (UTC)
+Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3.9 days of build time remain.
+
+## Status summary
+
+| Area | State |
+|---|---|
+| Environment (0A/0B) | PASS |
+| Phase 0C read-only gates (G0C-00…08, 18, 19, 20) | PASS (2026-11-25, 21:00) |
+| **Phase 0C account/tx gates (G0C-09…14, 16)** | **PASS (2026-11-25, 22:15)** — [evidence](docs/evidence/0C/G0C-09-16-accounts-and-transactions.md) |
+| G0C-15 QCAI access, G0C-17 QoreX `signArbitrary` | **Not run** (owner deferred) |
+| Hard-stop gates triggered | None |
+| Skill discovery | Claude Code verified; Codex unverified |
+| Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
+| Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
+| Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
+| Code | None (scaffold-only test files: `contracts/test/scaffold/`, `tools/test/scaffold.test.ts`) |
+| Git repository | **Initialised locally (branch `main`, 0 commits, no remote).** Owner commits and creates the GitHub remote (D-07) |
+
+## Session log — 2026-11-26 (Sonnet 5.5): milestone G, repository scaffold
+
+**Authorised by the owner:** local git init; Apache-2.0 LICENSE; pinned dependencies and Foundry scaffold; AI_USAGE.md; G engineering and acceptance checks. **Not authorised and not done:** product implementation, commits, pushes, deployments, funded transactions, key generation.
+
+**Decisions recorded by the owner this session:** D/E/F approved; SG-1 conditionally passed; ADR-17…20, INV-19/20, D-10/11 accepted; **D-12: exit mechanism deferred, so disclose permanent key-loss and rotation limits** (already in README, SECURITY, INVARIANTS "does not claim", ARCHITECTURE §5.4; ADR statuses in DECISIONS.md are to be flipped by the owner, I did not edit them).
+
+**Delivered:**
+- `git init -b main` (WSL git 2.53, local config only: `core.autocrlf=false`, `core.filemode=false`; global config untouched). `.gitattributes` forces LF. **0 commits, 0 remotes.**
+- `LICENSE`: Apache-2.0 text from apache.org (SHA-256 `cfc7749b…c523d30`, 202 lines, 11,358 bytes).
+- `contracts/`: `foundry.toml` (solc 0.8.28, cancun, optimizer 200, `bytecode_hash=none`, `cbor_metadata=false`, `deny = "warnings"`, `ffi=false`, read-only `fs_permissions` for `test/vectors`, fuzz 256, invariant 64/32), submodules pinned: forge-std **v1.17.0** (`f3dae6e6…`) and OpenZeppelin **v5.6.1** (`5fd1781b…`); `src/` and `script/` empty.
+- `tools/`: exact-pinned `package.json`, `package-lock.json` (187 packages), `.npmrc` (`save-exact`, `ignore-scripts`), strict `tsconfig`, ESLint (no-explicit-any = error), Prettier.
+- `.github/workflows/ci.yml` (actions pinned by commit SHA; Foundry v1.10.0), `.gitleaks.toml` (default rules + QoreChain recovery-code, key, mnemonic rules), `AI_USAGE.md`, `.gitignore` fix (evidence JSON named `*deployer*`/`*guardian*` would have been ignored; now `!docs/evidence/**/*.json`), TECH_STACK §5a.
+
+**Verification (real outputs, WSL, this session):**
+
+| Check | Result |
+|---|---|
+| `forge build --sizes` | exit 0; compiled 34 files; only OZ proxies and test mocks (no product contracts exist) |
+| `forge fmt --check` | exit 0 (after `forge fmt` on the one scaffold test) |
+| `forge test -vv` | **11 passed, 0 failed** (T1, `ScaffoldAssumptions`) |
+| warnings-as-errors | probe file with an unused variable → build **failed** (exit 1); probe removed |
+| `npm ci` (clean ext4 copy, lockfile only) | exit 0, 187 packages, 49 s |
+| `npm run typecheck` / `lint` / `format:check` | exit 0 / 0 / 0 |
+| `npm test` | **3 passed, 0 failed** |
+| `npm audit --omit=dev --audit-level=high` and full `npm audit` | **0 vulnerabilities** |
+| CI YAML | parses; jobs `contracts`, `tools`, `deps`, `secrets` |
+| skill stubs vs canonical frontmatter | 0 mismatches (10 skills) |
+| `git check-ignore` | `.env`, `.env.*`, `*.key`, `*.pem`, `keys/`, `qorsentinel-keys/`, `**/guardian*.json`, `node_modules`, `out`, `cache` ignored; `.env.example`, evidence JSON, `contracts/lib/*`, `LICENSE`, `package-lock.json` trackable |
+| repository secret scan (88 files, excludes `node_modules`/`lib`/`.git`/build output) | **0 hits** against the 8 real secret values and 7 patterns |
+| submodule pins | index entries equal checked-out commits and tags (`v1.17.0`, `v5.6.1`); re-staged after `forge install` had recorded the default-branch commits |
+
+**Useful by-product (T1, local):** the scaffold tests empirically confirm OZ facts the design relies on: ERC-1967 slot constants and the ERC-7201 Initializable slot match the docs; the proxy creates its own `ProxyAdmin` owned by `initialOwner`; `ProxyAdmin` ownership transfer is single-step; an unguarded `reinitializer` is callable by anyone after an empty-data upgrade; the admin cannot call implementation functions (`ProxyDeniedAdminAccess`); an `onlyProxyAdmin` reinitialiser runs only through `upgradeAndCall` and stays uninitialised with empty data. These are mocks (not milestone H tests).
+
+**Dependency justifications (TECH_STACK §4.1):** `@qorechain/sdk` (ML-DSA-87 sign/verify, windows, registration; E-05/06), `@qorechain/qoresign` (envelope cross-check, ADR-05), `viem` (EVM client/hex helpers), `@cosmjs/stargate` (native broadcast transport, as in the workshop and Phase 0C); dev: `typescript`, `tsx`, `@types/node`, `eslint` + `@eslint/js` + `typescript-eslint`, `prettier` (ENGINEERING_STANDARDS §3).
+
+**Deviations / notes (proposed):**
+1. `@openzeppelin/contracts-upgradeable` **not installed** (TECH_STACK listed it; the demos need only `Initializable`/`ERC1967Utils` from the main package). Add later with a justification if needed.
+2. TypeScript pinned to **5.9.3**, not the registry latest 7.0.2, because `typescript-eslint` 8.74 supports `<6.1`.
+3. `@qorechain/sdk` pulls `@qorechain/evm` 0.14.0 **transitively** (ADR-15 forbids using it, not installing it); never import it; review at K.
+4. The `contracts-layout` CI job is deferred to H5 (needs V1/V2 demos); the `app` job to M.
+5. `forge install` also cloned OZ's nested submodules (about 3 min on the Windows mount); CI uses non-recursive submodule checkout.
+6. `deny_warnings` is deprecated in Foundry 1.10; `deny = "warnings"` is used.
+7. Windows/WSL: the repo lives on the Windows drive. Always run git for this repo from one side per session (WSL git was used for init and the submodules); `npm install` on `/mnt/c` took about 10 min, so verify `npm ci` on an ext4 copy (`~/scratchG`, outside the repo) as done here.
+
+**Not run / blockers:** CI itself (no remote); gitleaks (binary not installed locally; config untested until CI or an approved install); a clean-clone build of the submodules (needs a commit); Slither (optional); `forge coverage`. **No blockers for H.**
+
+**Preserved open gates:** G0C-15, G0C-17, A-06, A-07, real `executeUpgrade` gas, Codex SG-2 review, QCAI Stages 1 and 2, live rotation refusal.
+
+**Effort:** not timed precisely; roughly 25 min was waiting on installs (`forge install` about 3.6 min, first `npm install` about 10 min on the Windows mount). SDLC §2a is unchanged.
+
+## Session log — 2026-11-26 (Sonnet 5.5): milestones D/E/F, review remediation
+
+**Authorised by the owner:** resolve QS-F01…QS-F07 in the documents, single-page MVP with optional browser signing, record proposed decisions, update invariants/ADRs/requirements/skills/tests/traceability, recalculate effort. **No product code, no transactions, no installs, no keys.**
+
+**Research / verification performed (evidence in [docs/evidence/0D](docs/evidence/0D/README.md)):**
+- **E-16 (source read):** OZ v5.6.1 `ProxyAdmin`, `TransparentUpgradeableProxy`, `ERC1967Utils`, `Initializable`, `Ownable`. Confirmed: `ProxyAdmin` is single-step `Ownable`; admin immutable and created by the proxy; admin can only call `upgradeToAndCall`; `reinitializer` has **no caller check**; implementation runs with `msg.sender` = ProxyAdmin during `upgradeToAndCall`.
+- **E-17 (local T2-class experiment, scratch, nothing installed):** solc 0.8.28 `abi.decode` **accepts** trailing bytes, non-canonical offsets and dirty padding (and rejects bool 2, uint8 256, truncation). This falsified the earlier ADR-08 claim ("abi.decode reverts on malformed input"): QS-F05 is real.
+
+**Resolutions (all as *Proposed* unless the owner directed them; details in the linked docs):**
+
+| Finding | Resolution | Where |
+|---|---|---|
+| QS-F01 | INV-19 **accepted by owner directive** with the immutable `guardianKeyHash` pin (D-10); constructor, `executeUpgrade` step 5, `GuardianKeyMismatch`, `status().keyMatchesPin`; fingerprint computed by the guardian from its key file (INV-19e, FR-29). Rotation/availability limits documented: rotation, loss or mis-pin ⇒ permanently inert lock, `PA` stranded; exit path FR-15 is **open decision D-12** | INVARIANTS, ARCH §5.4, ADR-03/16, SECURITY, README |
+| QS-F02 | INV-01 split: (a) path guarantee unconditional, (b) slot guarantee and INV-02 conditional on compatibility CI-1…CI-7; scoped wording everywhere; current implementation scanned before arming (ARM-5b); ADR-17; TC-X01 documents the limit | INVARIANTS, ARCH §5.1, ADR-17, T-40 |
+| QS-F03 | `initializeV2` is `onlyProxyAdmin` + `reinitializer(2)`; V2 state functions fail closed (`NotInitializedV2`); empty-data upgrade leaves V2 un-initialisable (the admin cannot call implementation functions) so approvals must carry the calldata; ADR-18; TC-I05…I10, LV-10 | INV-14, ADR-18, T-41 |
+| QS-F04 | Arming checks ARM-1…ARM-10 (real proxy admin slot, implementation slot + code hash, initialisation state in both proxy and implementation, `PA.owner()`, getters vs plan, key pin, `status()`, `eth_call` rehearsal) before the irreversible single-step transfer; lock address from the record; ADR-19; proposed **INV-20**; TC-D01…D05; new DEPLOYMENT step D4a | ARCH §5.3, DEPLOYMENT, ADR-19, T-42 |
+| QS-F05 | One bounded, canonical-only decoder for `pqcVerify`/`pqcKeyStatus` shared by `executeUpgrade` and `status()`; round-trip property; INV-08 rewritten; TC-F10…F15 | ARCH §5.2, ADR-08, T-43 |
+| QS-F06 | Terms table (authorisation / submission / unauthorised upgrade / permitted submission); permissionless submission is not a bypass; wording rule in UI, tests, video; TC-P05, TC-N12, FE-03, LV-02b | INVARIANTS Terms, ADR-04, T-09, T-44 |
+| QS-F07 | Stale items reconciled, list below | various |
+
+**MVP shape (ADR-20, D-11):** one static page (Overview, Attack lab, Evidence); browser signing/submission is an optional Could add-on; CLI is the canonical signer and the video does not depend on QoreX.
+
+**QS-F07 reconciliation (what was stale and is now fixed):**
+1. ADR-03 header said "G0C-09/10 need accounts" → they passed; ADR-03 now documents the pin.
+2. ADR-08 said `abi.decode` suffices → corrected (E-17).
+3. ARCHITECTURE: ⚠ intro (only G0C-15/17 and A-06/A-07 remain); "`@qorechain/evm` not yet evaluated" → evaluated, not used (ADR-15); `qoresign` "evaluate" → G0C-08 PASS; solc "⚠ evm_version" → cancun ran live; §7.4 "refused by the chain (evidence)" → broadcast error, no hash; §10/§11 `classifyEvmWindowRejection` → parse error text (X-15); `status()` "never reverts" now consistent with the shared decoder.
+4. TECH_STACK: same `@qorechain/evm`/`qoresign` rows; wallet row marked optional.
+5. Evidence 0C README: G0C-19 row said "deploy by tx not yet tried" → superseded by G0C-12; G0C-16 reclassified "T3 `eth_estimateGas` estimate, not measured"; FEASIBILITY G0C-16 row likewise.
+6. Skills (canonical): `qorechain-integration` (⚠ workflow line, window-refusal handling), `solidity-upgrades` (abi.decode/precompile rule, pin, reinit, scope), `frontend-ux` (one page, no REST in browser, wording), `testnet-deployment` (D0 fingerprint, D4a), `security-review` (INV-20, new checks), `contract-testing` (new test families). Claude stubs unchanged (frontmatter unchanged, so still in sync).
+7. SUBMISSION_PLAN, UX_DESIGN, ROADMAP aligned (CLI signing, permitted submission, one page, exit path).
+8. SOURCES: E-16, E-17, X-17 added.
+
+**Assumptions added:** A-06 (a precompile call inside a constructor in a deployment tx works; **not observed**; fallback documented), A-07 (SELFDESTRUCT semantics on diana unknown; treated as a hazard).
+
+**Not done / not claimed:** no product code; the decoder, pin, reinit guard and arming script are specified, **not built or tested**; A-06/A-07, G0C-15, G0C-17, live rotation refusal, real `executeUpgrade` gas remain unverified; INV-20, ADR-17…20, D-11/D-12 await owner acceptance; Codex review of the revised design not run.
+
+**Effort (SDLC §2a):** remaining ≈ 32 / **54** / 93 h (optimistic / realistic / pessimistic) vs about 44–54 h capacity to 30 Nov; remediation +6.5 h of security work, single page −7 h; net about 6 h below the original ≈ 60 h. **Tight, not comfortable.** R-39 added.
+
+**Remaining concerns:**
+1. **D-12 / pinned key:** without FR-15 a rotated, lost or mis-pinned key strands the proxy permanently. Accepted for the testnet demo by the owner's directive; must be stated in the README and video. Raising FR-15 costs about +4 h and edits INV-09/10.
+2. **Schedule:** pre-freeze work ≈ 45 h realistic vs 36–44 h capacity (SDLC §2a). Needs same-day approval and the ladder.
+3. **A-06:** if constructor-time precompile calls fail, the constructor key check is dropped; ARM-7/8 still guard (documented fallback).
+4. **Unbuilt assembly decoder** is the highest-risk new component (R-38): Codex SG-2 should focus on it.
+5. The compatibility condition makes the headline claim narrower than "no classical key can upgrade"; the video and README now say so (R-35).
+6. G0C-17 (QoreX bytes) and G0C-15 (QCAI sign-in) still need the owner; the MVP no longer depends on G0C-17.
+
+**Milestone G readiness: READY once the owner (a) approves D/E/F, SG-1 and accepts or edits ADR-17…20, INV-20, D-11; (b) decides D-12 (recommended: keep FR-15 Could for the submission, document the limit); (c) authorises `git init`, LICENSE (Apache-2.0), Foundry scaffold, pinned `forge install`, AI_USAGE.md (D-07).** Nothing else blocks G.
+
+## Session log — 2026-11-25 (Sonnet 5.5): account and transaction gates
+
+**Authorised by the owner (this session):** generate two testnet-only accounts; owner-funded faucet claim; the listed broadcasts only. QoreX and QCAI checks deferred.
+
+**Done (all live on diana, T3):**
+- Guardian and deployer accounts created with the official `QRC1` recovery-code workflow (independent PQ secret, no mnemonic); secrets only in `~/qorsentinel-keys/` (700/600). Faucet receipt verified: 100 QOR.
+- Both PQ keys registered with proof of possession; `pqcKeyStatus` = `(true,1,2592 B,true)`; **registered key keccak equals the locally derived key's** for both.
+- First hybrid-signed tx (5 QOR transfer) accepted. Two windows opened (unscoped, then scoped to the probe; the second replaced the first); window read-back correct; closed.
+- `Probe0C` deployed (`0x55368af1c12589083a036d8f9b85d7b89da369bf`), runtime equals the local build.
+- Scoped window: permitted `ping()` mined (the contract read `pqcKeyStatus` inside a mined tx); deliberate `boom()` **mined with status reverted (A-05 confirmed)**; out-of-scope transfer and contract creation **refused by the chain** with explicit reasons; after closing, a call was refused ("no open EVM authorisation window").
+- Deployed contract's `verify()` via `eth_call`: valid → true, altered signature → false.
+- Cost ≈ 0.71 QOR of free faucet funds; 10 hashes recorded; secrets scan of the evidence: 11 files, 0 leaks.
+
+**Not done / not claimed:** QoreX-produced signature; QCAI access; a live refusal of classical-only key rotation (no broadcast approved for it); recovery-domain semantics; real `executeUpgrade` gas; mainnet anything.
+
+**Findings that change the plan (details in the evidence file, §5):**
+1. Receipts show **gasUsed = 50% of the gas limit** (min-gas multiplier): set tight limits from `eth_estimateGas`.
+2. The window value cap is charged at **gasLimit × feeCap** per admitted tx (not the actual fee).
+3. SDK `classifyEvmWindowRejection` returns `exhausted` for scope rejections; parse the message text.
+4. **Scope and no-window refusals are broadcast errors with no tx hash.** Mined refusal evidence needs *in-scope* reverting calls: the attack demos run in the D8 operations window that lists UpgradeLock, ProxyAdmin and Proxy. DEPLOYMENT §10 and TESTING_STRATEGY updated.
+5. Native sequence = EVM nonce (confirmed: 0 register, 1 fund, 2 open, 3 deploy, 4 open, 5 ping, 6 boom).
+6. Planning gas for `executeUpgrade` ≈ 400–450k (estimate; verify ≈ 327k incl. calldata) — under the 600k ceiling.
+
+**Assumptions:** A-01 ✔ A-03 ✔ (documentation) A-04 ✔ A-05 ✔. **Open:** A-02 (QoreX bytes).
+
+## INV-19 (superseded by acceptance)
+
+**2026-11-26: accepted by the owner with the immutable key-hash pin; the current text is in [INVARIANTS.md](docs/INVARIANTS.md) (clauses a–e). The text below is the earlier proposal, kept for history.**
+
+## For owner review (historical): INV-19 as proposed on 2026-11-25
+
+> **INV-19 (operational, deployment-time).** A deployment of UpgradeLock is valid only if its guardian account's ML-DSA-87 key (a) was registered on chain with a verified proof of possession by the guardian's legitimate holder **before** the lock is deployed or relied on; (b) is derived from a secret independent of the guardian's classical key (no shared mnemonic; independent recovery code or PQC secret); (c) belongs to an account that is not the deployer, relayer or administrator of any other part of the system; and (d) the guardian account has no social-recovery guardians other than parties trusted with full upgrade authority. The deployment script MUST refuse unless `pqcKeyStatus(guardian) == (true, 1, 2592-byte key, true)` and MUST record the (b)–(d) attestation in `deployments.json`.
+
+Why: first registration can be classical-only, `possessionProven` proves only that the registrant holds the new key (T-37), and mnemonic-derived PQ keys share the secret with the classical key (T-38). Evidence: Phase 0C created and verified an independent-secret guardian; tooling to check exact registered-key match works. Only clause (a)'s on-chain half is mechanically checkable; (b)–(d) are attestations.
+
+Owner options: **accept as written (recommended)**; accept (a) only; reject; or additionally pin `keccak256(guardianPubkey)` immutably in the lock (stronger against hijack, loses on-chain rotation).
+
+## Open owner decisions
+D-01, D-03, D-05, D-08, D-09 recorded as owner-proposed (accept formally at milestone D). D-10 (key pin, INV-19) and D-11 (single page) owner-directed 2026-11-26. **New for the owner: accept/edit ADR-17…20 and INV-20; decide D-12 (exit path FR-15).** Still open: D-02 (signing path; the MVP uses the CLI, so it is no longer blocking), D-04, D-06, D-07 (git init + GitHub repo). Confirmation of eligibility/registration HR-01…05 is still missing. Decide whether the Phase 0C scratch accounts may be reused for the product (not recommended, R-33).
+
+## Next proposed action
+1. Owner reviews the 2026-11-26 remediation (this file's session log), accepts or edits ADR-17…20, INV-20, D-11, decides D-12, and approves milestones D/E/F (SG-1). Optional: Codex review of the revised ARCHITECTURE §5 and INVARIANTS before H.
+2. Owner runs the two deferred gates when convenient (G0C-17 is no longer on the MVP critical path): **G0C-15** (QCAI sign-in, free daily audit of `Probe0C.sol` or the workshop vault with the EVM setting, export PDF) and **G0C-17** (QoreX `signArbitrary`; I will prepare a test page and fixed message — importing a key into QoreX should use a *new* throwaway wallet, not the guardian above).
+3. Then authorise milestone G (git init, Apache-2.0 LICENSE, Foundry scaffold, AI_USAGE.md).

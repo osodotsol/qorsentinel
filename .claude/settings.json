@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.production)",
+      "Edit(./.env)",
+      "Bash(git push:*)",
+      "Bash(git config --global:*)",
+      "Bash(git config --system:*)"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(forge script:*)",
+      "Bash(cast send:*)",
+      "Bash(forge create:*)",
+      "Bash(npm install:*)",
+      "Bash(npm i:*)",
+      "Bash(forge install:*)"
+    ]
+  }
+}

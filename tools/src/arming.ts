@@ -140,6 +140,7 @@ export function rpcArmingReader(rpcUrl: string, timeoutMs = 60_000): ArmingReade
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params }),
+      redirect: "error", // a redirect could silently turn one source into another
     });
     if (!res.ok) throw new Error(`${method}: HTTP ${res.status}`);
     return (await res.json()) as { result?: unknown; error?: unknown };

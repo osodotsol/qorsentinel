@@ -53,6 +53,10 @@ Optional add-on (Could): Prepare → Review & sign → Submit, shown only when w
 | SC-07 | Submit | **C** (optional add-on) | recorded window snapshot, simulation | WindowStatus, SimulateButton, TxStepper |
 | SC-08 | History (inside Evidence) | S | `UpgradeExecuted` logs | Timeline |
 
+### Security & Evidence (FR-37, owner requirement 2026-11-27)
+
+The third section (SC-03, "Evidence") is titled **Security & Evidence**; the page keeps its three sections (ADR-20). Order: (1) guarantee and conditions; (2) verification status by tier, with "not run" shown plainly; (3) reviews (who, scope, independence, report, dispositions); (4) deployment record: arming and K2 gate results, or "not deployed"; (5) known limits and open items; (6) addresses, transactions and evidence links (FR-32). No badge, score or wording that implies an audit. Source: the committed evidence files, as for SC-03; not built.
+
 ## 5. Wireframes (low fidelity)
 
 **SC-01 Overview**

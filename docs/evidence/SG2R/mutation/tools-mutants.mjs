@@ -1,5 +1,5 @@
 // Mutation definitions for the command-line tools. Run by run.sh inside a throwaway copy of tools/ (cwd).
-//   node tools-mutants.mjs signing|window|arming [name-filter-regex]
+//   node tools-mutants.mjs signing|window|arming|k2 [name-filter-regex]
 // Verdicts are strict (runner.mjs): a mutant is KILLED only when a named test fails for an assertion. Each pattern
 // must match exactly once. The 24 signing and 40 window definitions are those of K1R, with the K1-F01 patterns updated
 // to the SG2-M01 rewrite of send(); S-, G-, R- and A- definitions are new at SG2R.
@@ -158,10 +158,67 @@ const ARMING = [
   ["A-21 twin may use another guardian", ARM, "  if (!same(twin.guardian, real.guardian) || !same(twin.guardianKeyHash, real.guardianKeyHash)) {", "  if (false) {"],
 ];
 
+// K2 pre-transfer gates (TC-D07): unit tests plus the local-node run
+const G = "src/k2/gate.ts";
+const RD = "src/k2/reader.ts";
+const PF = "src/k2/preflight.ts";
+const RC = "src/k2/record.ts";
+const OR = "src/k2/orchestrate.ts";
+const AR = "src/k2/artifacts.ts";
+const EV = "src/k2/evidence.ts";
+const K2 = [
+  ["K-01 no second source accepted", G, "  if (!sources.second) fail(", "  if (!sources.primary) fail("],
+  ["K-02 pins not checked", G, "  assertPinned(build, input.probeText, pins);\n", ""],
+  ["K-03 factory creation accepted", G, "  if (tx.to !== null) fail(", "  if (false) fail("],
+  ["K-04 other sender accepted", G, "  if (!same(tx.from, deployer))\n", "  if (false)\n"],
+  ["K-05 failed creation accepted", G, "  if (receipt.status !== 1n) fail(\"K2-3\"", "  if (false) fail(\"K2-3\""],
+  ["K-06 creation block unchecked", G, "  if (receipt.blockNumber !== tx.blockNumber || receipt.blockNumber > gateBlock) {", "  if (false) {"],
+  ["K-07 creation bytecode unchecked", G, "  if (!tx.input.startsWith(bytecode.toLowerCase())) {", "  if (false) {"],
+  ["K-08 constructor args unchecked", G, "  if (tx.input !== `${bytecode}${args.slice(2)}`.toLowerCase()) {", "  if (false) {"],
+  ["K-09 AdminChanged unchecked", G, "  if (changed.length !== 1 || ", "  if (false && "],
+  ["K-10 upgrade history unchecked", G, "  if (got.join(\";\") !== want.join(\";\")) {", "  if (false) {"],
+  ["K-11 V1 snapshot values unchecked", G, "    fail(\"K2-4\", \"the recorded V1 snapshot is not the planned initial state\");\n", ""],
+  ["K-12 snapshot timing unchecked", G, "    fail(\"K2-4\", \"the V1 snapshot was not taken after the twin existed and before the rehearsal\");\n", ""],
+  ["K-13 registry key unchecked", G, "  if (!registered || alg !== 1 || !proven || !same(keccak256(key), keyHash)) {", "  if (false) {"],
+  ["K-14 approval signature unchecked", G, "  if (problem !== undefined) fail(\"K2-5\"", "  if (false) fail(\"K2-5\""],
+  ["K-15 approval fields unchecked", G, "  if (wrong.length)\n", "  if (false)\n"],
+  ["K-16 rehearsal status unchecked", G, "  if (rehearsalReceipt.status !== 1n) fail(", "  if (false) fail("],
+  ["K-17 rehearsal recipient unchecked", G, "  if (rehearsalTx.to === null || !same(rehearsalTx.to, R)) {", "  if (false) {"],
+  ["K-18 rehearsal calldata unchecked", G, "  if (!same(rehearsalTx.input, call)) {", "  if (false) {"],
+  ["K-19 events unchecked", G, "  if ([...gotLogs].sort().join(\";\") !== [...wantLogs].sort().join(\";\")) {", "  if (false) {"],
+  ["K-20 resulting state unchecked", G, "  if (broken.length) fail(", "  if (false) fail("],
+  ["K-21 Initializable unchecked", G, "  if ((await slot(Pt, INITIALIZABLE_SLOT)) !== 2n) fail(", "  if (false) fail("],
+  ["K-22 live probes unchecked", G, "    if (got !== (t.valid ? TRUE_WORD : FALSE_WORD)) {", "    if (false) {"],
+  ["K-23 head freshness unchecked", G, "  if (skew > MAX_HEAD_SKEW_SECONDS) {", "  if (false) {"],
+  ["K-24 session age unchecked", G, "  if (head.timestamp - (await r.block(oldest)).timestamp > MAX_SESSION_SECONDS) {", "  if (false) {"],
+  ["K-25 rehearsal age unchecked", G, "  if (head.timestamp - ranAt > MAX_REHEARSAL_AGE_SECONDS) {", "  if (false) {"],
+  ["K-26 stale result accepted", G, "  if (now - gateBlockTime > MAX_GATE_AGE_SECONDS) {", "  if (false) {"],
+  ["K-27 transfer not rechecked", G, "  await checkBeforeTransfer(r, realPlan, build, head.number);\n", ""],
+  ["K-28 source disagreement ignored", RD, "    if (canonical(a) !== canonical(b)) {", "    if (false) {"],
+  ["K-29 preflight result ignored", PF, "  return {\n    codeKeccak256: keccak256(runtime),\n    passed: findings.size === 0,", "  return {\n    codeKeccak256: keccak256(runtime),\n    passed: true,"],
+  ["K-31 same-provider sources accepted", RD, "  if (x.key === y.key) return `same provider domain (${x.key})`;\n", ""],
+  ["K-32 independence result ignored", RD, "  if (problem !== undefined) {\n    throw new K2Error(\"K2-X\", `the two sources are not independent", "  if (false) {\n    throw new K2Error(\"K2-X\", `the two sources are not independent"],
+  ["K-33 source lag unbounded", RD, "    if (gap > MAX_SOURCE_LAG_BLOCKS) {", "    if (false) {"],
+  ["K-34 transaction not authenticated", RD, "      await authenticateTransaction(t);\n", ""],
+  ["K-35 altered transaction hash accepted", RD, "  if (keccak256(raw) !== hash) {", "  if (false) {"],
+  ["K-36 redirect followed", RD, "      redirect: \"error\", // K2-R6\n", ""],
+  ["K-37 canonical block unchecked", G, "  if (!same(tx.blockHash, block.hash) || !same(receipt.blockHash, block.hash)) {", "  if (false) {"],
+  ["K-38 snapshot not verified on chain", G, "  if (differs.length) {\n", "  if (false) {\n"],
+  ["K-39 gate block re-check skipped", G, "  if (!same((await r.block(gateBlock)).hash, head.hash)) {", "  if (false) {"],
+  ["K-40 orchestrator chain unchecked", OR, "  await requireDiana(reader);\n  assertContractsPinned(build, pins);\n", "  assertContractsPinned(build, pins);\n"],
+  ["K-41 orchestrator pins unchecked", OR, "  await requireDiana(reader);\n  assertContractsPinned(build, pins);\n", "  await requireDiana(reader);\n"],
+  ["K-42 immutable positions not pinned", AR, '      "runtimeKeccak256",\n      "immutableReferencesKeccak256",\n', '      "runtimeKeccak256",\n'],
+  ["K-43 mixed run labelled local", EV, "  return urls.every(local) ? \"T1\" : \"T3\";", "  return urls.some(local) ? \"T1\" : \"T3\";"],
+  ["K-44 anchor block hash ignored", G, "  if (!same(hash, DIANA_ANCHOR.hash))", "  if (false)"],
+  ["K-45 signature words parsed as fixed-width bytes", RD, '  const r = word("tx.r", t["r"]);', '  const r = hexOf("tx.r", t["r"]);'],
+  ["K-30 plan may carry extra fields", RC, "  if (got !== [...keys].sort().join()) {", "  if (false) {"],
+];
+
 const SETS = {
   signing: [SIGNING, ["test/approve.test.ts", "test/keyfile.test.ts", "test/fixtures.test.ts"]],
   window: [WINDOW, ["test/window.test.ts", "test/reads.test.ts"]],
   arming: [ARMING, ["test/arming.test.ts", "test/e2e/arming.e2e.ts"]],
+  k2: [K2, ["test/k2.test.ts", "test/k2-review.test.ts", "test/e2e/k2.e2e.ts"]],
 };
 // `node tools-mutants.mjs check`: every definition must still match its source exactly once (run before a campaign).
 if (process.argv[2] === "check") {
@@ -181,7 +238,7 @@ if (process.argv[2] === "check") {
   process.exit(bad === 0 ? 0 : 1);
 }
 const chosen = SETS[process.argv[2]];
-if (!chosen) throw new Error("usage: node tools-mutants.mjs signing|window|arming [name-filter-regex]");
+if (!chosen) throw new Error("usage: node tools-mutants.mjs signing|window|arming|k2 [name-filter-regex]");
 const [mutants, tests] = chosen;
 const limit = timeoutMs(600_000);
 const only = process.argv[3] ? new RegExp(process.argv[3]) : undefined;

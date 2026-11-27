@@ -17,6 +17,7 @@
     "fixtures": "tsx fixtures/gen.ts",
     "fingerprint": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/cli/fingerprint.ts",
     "approve": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/cli/approve.ts",
+    "k2": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/cli/k2.ts",
     "test:e2e": "tsx --test test/e2e/*.e2e.ts",
     "live:verify": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx scripts/live-verify-fixtures.ts",
     "window": "node --dns-result-order=ipv4first --no-network-family-autoselection --import tsx src/cli/window.ts"

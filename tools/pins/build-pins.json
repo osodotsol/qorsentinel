@@ -1,0 +1,31 @@
+{
+  "schema": "qorsentinel.build-pins/v1",
+  "contracts": {
+    "lock": {
+      "creationKeccak256": "0x8f6ec769f21e1c73184f24fcfbe039b98850cce3672a5917b47d2b652c02537b",
+      "runtimeKeccak256": "0x751ecde907836ead9b2f1871883c25b76e170169bc878f9bf07015fdd36ac568",
+      "immutableReferencesKeccak256": "0x574dd897b13453b4213673af880190ed12cc46297216ff72a77d0cfc4ce29a35"
+    },
+    "proxy": {
+      "creationKeccak256": "0x0f2e4784b85ea59fe475935ca01f7e755b56b9b99e00a4ca47cab1cafd51504c",
+      "runtimeKeccak256": "0x68addcab1b49655f98583b87e2bf3dccbf1dad7c907ee483c0e4e610f5987c37",
+      "immutableReferencesKeccak256": "0xea7a8b4b24380e7583917d3fe46d12f5a50967147fb2d98b58c5d3c22318727c"
+    },
+    "proxyAdmin": {
+      "creationKeccak256": "0x50687540c4e247fa17a2e8c8938b6119750227914172313371bb09a68d9d75aa",
+      "runtimeKeccak256": "0x1c0014dfdff2581358463ea447cb051ef13e13882a1d39b8ff5a97babad5ad68",
+      "immutableReferencesKeccak256": "0x518674ab2b227e5f11e9084f615d57663cde47bce1ba168b4c19c7ee22a73d70"
+    },
+    "v1": {
+      "creationKeccak256": "0xe8b5ff9ed02043e093fd1c1b7b29f0f0e6d85577d13a860ca77c5cb964ec9c3f",
+      "runtimeKeccak256": "0x844bc1f669debe07e4009018cfccaecf09e3b731fa318b5d4fb766c09f10e539",
+      "immutableReferencesKeccak256": "0x518674ab2b227e5f11e9084f615d57663cde47bce1ba168b4c19c7ee22a73d70"
+    },
+    "v2": {
+      "creationKeccak256": "0xd403b2dbd9f6acfd168541f32ce131690bf30bca3ecf50f16510b5b9b658a22e",
+      "runtimeKeccak256": "0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8",
+      "immutableReferencesKeccak256": "0x518674ab2b227e5f11e9084f615d57663cde47bce1ba168b4c19c7ee22a73d70"
+    }
+  },
+  "probeFixtureKeccak256": "0x0d806c7e6223318f74fd19abedcd3a3e1b4aa12a1aec478c010c8b8f66555b95"
+}

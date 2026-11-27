@@ -2,11 +2,9 @@
 
 ## Active milestone
 
-**SG-2: closed in a limited scope for the testnet MVP (owner, 2026-11-27), committed locally; no remote.** The ADR-19 amendment is accepted for the testnet MVP. Closure terms and qualifications: [dispositions, last section](docs/reviews/2026-11-27-SG2R-ChatGPT-dispositions.md). Not an audit, not a release or deployment clearance. Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing).
+**K2: implemented, adversarially self-reviewed and fixed (2026-11-27); uncommitted; awaiting the owner. Not independently reviewed; never run on diana.** Evidence: [K2](docs/evidence/K2/README.md), [K2 review](docs/evidence/K2-review/README.md). Report: [K2 adversarial self-review](docs/reviews/2026-11-27-K2-adversarial.md). SG-2 is closed in a limited scope (committed at `cf8330d`). Phase 0C is complete except G0C-15 (QCAI access) and G0C-17 (QoreX signing).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: owner authorises K2 (deployment script, preflight, the K2 gates with their negative tests); QCAI Stage 1.
-
-**Mandatory K2 pre-transfer gates, none built (ARCHITECTURE §5.3):** K2-1 creation bytecode; K2-2 constructor arguments; K2-3 deployment provenance; K2-4 initial V1 state; K2-5 genuine V1→V2 approval; K2-6 receipt; K2-7 events; K2-8 resulting V2 state; K2-9 ARM-5b preflight bound to the artefact and ARM-9d in the same session. Negative tests: TC-D07. No `transferOwnership` is authorised until they pass.
+Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) the submission path, recommended: live deployment and live rehearsal on the twin, **no real ProxyAdmin transfer**; (2) whether to pursue [ADR-21](docs/DECISIONS.md) (testnet single-operator mode, Proposed, not implemented) or a self-run node; (3) an independent review of K2; (4) commit. **No `transferOwnership` of the real ProxyAdmin is authorised.**
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3 days remain to the feature freeze.
@@ -21,11 +19,73 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | G0C-15 QCAI access, G0C-17 QoreX `signArbitrary` | **Not run** (owner deferred) |
 | Hard-stop gates triggered | None |
 | Skill discovery | Claude Code verified; Codex unverified |
-| Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
+| Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20 accepted 2026-11-26 and extended with the K2 gates 2026-11-27 (owner directive); ADR statuses: see DECISIONS |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | SG-2 remediation and SG-2R external-review fixes committed on top of `f83b521` (tools, tests, mocks, layout script, arming checks, mutation runners); no `contracts/src` change since H5 |
+| Code | K2 (`tools/src/k2`, uncommitted) on `cf8330d`; SG-2 remediation and SG-2R external-review fixes committed on top of `f83b521` (tools, tests, mocks, layout script, arming checks, mutation runners); no `contracts/src` change since H5 |
 | Git repository | Local, branch `main`, 10 commits, no remote |
+
+## Owner decisions — 2026-11-27
+
+Proceed with the **disposable live demonstration stack** (ADR-22, Accepted); preserve all K2 gates; **defer** ADR-21 and independent-node deployment; commit the K2 remediation; implement a scoped demo sender in dry-run mode. **Open to confirm:** INV-20 is read as applying to the real deployment, not to a throwaway demonstration stack (wording unchanged).
+
+## Session log — 2026-11-27 (Claude Code, Opus 5.5): K2 adversarial self-review
+
+**Authorised (owner):** a skeptical review of K2; reproduce before accepting; minimal fixes with regression tests; research a testnet-only single-provider mode without implementing a weaker trust policy; update docs and evidence. **Not done:** key access, broadcast, ownership transfer, commit, push, weaker RPC policy, contract change.
+
+**Findings** ([report](docs/reviews/2026-11-27-K2-adversarial.md)): no Critical or High.
+- **Medium (4):** K2-R1 source independence was a string check; R2 a lagging source could hide about 90 blocks; R4 the orchestrator sent a transaction before checking chain id and pins (reproduced: it sent to a chain-1 endpoint); R8 the V1 snapshot was attested, not verified.
+- **Low (10):** R3 block-hash binding; R13 gate-block re-check; R5 immutable positions unpinned; R6 redirects followed; R7 mixed live run labelled T1 (my earlier test asserted it); R9 mutable stored evidence; R10 unsigned call without chain binding or expiry; R12 transaction authentication (hardening); R14 chain id is not chain identity (diana anchor block added); **R16 introduced by this review's own R12 fix** (r/s parsed as fixed-width; would have failed about one transaction in four), caught by a failing mutation baseline.
+- **Info (2):** R11 untested UpgradeExecuted counts; R15 preflight misses arbitrary SSTORE and caller-chosen CALL (claims corrected).
+
+All Medium and Low items are fixed. Eleven were reproduced on the unchanged code before fixing ([before-fix.txt](docs/evidence/K2-review/before-fix.txt)).
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| K2 tests on the finished tree | T1/T2 | 46/46 |
+| `npm test`; `test:e2e` | T1/T2 | 129/129; 23/23 |
+| K2 mutation (45); arming mutation (24) | T1 | all killed (3 survivors on the way were test gaps, fixed); 24/24 |
+| Typecheck, lint, format, pins | static | clean; match |
+| diana header and endpoint probes (E-32, E-33) | T3 read-only | EVM hash = CometBFT hash; stateRoot = app_hash; one operator everywhere |
+
+**Single-provider research:** a testnet-only single-operator mode is defensible only as explicitly labelled, with owner-accepted residual risk, and preferably with a CometBFT light client; written as [ADR-21 (Proposed)](docs/DECISIONS.md), **not implemented**. Recommended for the submission: keep the two-source gate; live deployment and rehearsal on the twin; no real transfer.
+
+**Blockers:** no independent second source; no live sender (must enforce `chainId`, `gateBlockHash`, `notAfter`); diana receipt, log and historical-state behaviour unverified against the gate; A-06; no independent K2 review; QCAI; CI; D5 risk acceptance. **Stopped at the approval gate.**
+
+## Session log — 2026-11-27 (Claude Code, Sonnet 5.5): K2 review package and endpoint investigation
+
+**Authorised (owner):** a compact independent K2 review export; read-only investigation of diana's documented endpoints; record the SG-2R follow-up review. **Not done:** implementation change, expensive reruns, key access, commit, broadcast. One `web-fetch` subagent call was attempted and blocked by the permission classifier (subagents were not authorised); the documentation was then read with plain GETs.
+
+**Follow-up review (reported by the owner; report not in the repository):** scoped remediation accepted, R-M04-B mandatory K2 gate, mutation limitations retained, no live clearance. Recorded in [the review record](docs/reviews/README.md).
+
+**Endpoints (SOURCES E-32, T3 read-only):** diana's receipt, creation-transaction and log shapes match what the gate expects (one public creation); no independent second public source exists; a self-run node is the documented route and does not fit this machine.
+
+**Weaknesses found in my K2 code by reading it (not fixed; for the reviewer):** independence is only a URL-origin string check; blocks are compared by number and time, not hash; the lower of two heads can hide up to 120 s; the orchestrator sends without checking chain id or pins; immutable-reference positions are not pinned; `prepareTransfer` re-checks a subset and its result has no expiry once returned; the stored evidence object is mutable in-process; the `UpgradeExecuted` count checks have no negative test. **Suggested hardening:** authenticate transactions by rebuilding them from their fields (works on diana).
+
+**Export:** `QorSentinel-K2-review.md` in the owner's Downloads. **Stopped.**
+
+## Session log — 2026-11-27 (Claude Code, Sonnet 5.5): K2 orchestration and gates
+
+**Authorised (owner):** implement K2-1…K2-9, TC-D07 negative tests, preflight, freshness and evidence collection; update INV-20; verify provenance against pinned builds; fail closed; test locally; document the independent review; consolidated README "Security & Verification"; record the frontend Security & Evidence requirement. **Not done:** real-key access, live broadcast or read, real ownership transfer, commit, push, dependency install, contract change, subagents.
+
+**Built:** `tools/src/k2/` (pins, preflight, two-source reader, gate, orchestrator, record parsing, evidence), `tools/src/cli/k2.ts` (`npm run k2`), `tools/pins/build-pins.json`, tests `tools/test/k2.test.ts` and `test/e2e/k2.e2e.ts`, a `k2` mutation suite. Docs: INV-20, ARCHITECTURE §5.3, DEPLOYMENT D4a and §3c, TESTING_STRATEGY (TC-D04/D07), PRODUCT_REQUIREMENTS (FR-28, new **FR-37 Security & Evidence**), UX_DESIGN, THREAT_MODEL, SECURITY, README, AI_USAGE, new [review record](docs/reviews/README.md).
+
+| Check (actual, fresh copy) | Tier | Result |
+|---|---|---|
+| `forge test`; build, fmt, lint; layout gate and self-test | T1+T2 | 193/193; clean; 7 accepted / 24 rejected |
+| Pins against a second fresh build | static | match |
+| `npm test`; `test:e2e`; typecheck, ESLint, Prettier | T1+T2 | 117/117; 16/16; clean |
+| K2 mutation set | T1 | 30/30 killed (first run: 2 survivors, test gaps, fixed); usual R-M03 limits |
+| Fuzz, invariants, coverage, other mutation sets, Slither, audit | — | not rerun (inputs unchanged) |
+| Live diana | T3 | **not run** |
+
+**Found and fixed during the work (mine, before reporting):** the command line labelled any run T3, including a local one; a failure after the passing evidence was written would have been masked by a "file exists" error; arming failures were recorded as unclassified.
+
+**Decisions taken in implementation (Proposed, for owner review):** two agreeing RPC sources are mandatory; freshness limits 120 s head skew, 4 h deployment, 2 h rehearsal, 300 s result; the real proxy's history since creation is also checked; the V1 snapshot is the orchestrator's record, not a historical read; `prepareTransfer` returns an unsigned call and nothing sends it; INV-20's new wording (owner-directed, please confirm the text).
+
+**Blockers before any live use:** no live deployment sender; no second diana EVM RPC identified; diana's receipt, log, transaction and revert shapes unverified against the gate; A-06 unproven live; K2 and the pins not independently reviewed; QCAI not run; CI never run; the owner has not accepted the D5 residual risks.
+
+**Note:** the [SG2R manifest](docs/evidence/SG2R/remediation-manifest.txt) describes commit `cf8330d`; K2 has [its own manifest](docs/evidence/K2/manifest.txt). **Stopped at the approval gate.**
 
 ## Session log — 2026-11-27 (Claude Code, Sonnet 5.5): SG-2 scoped closure and commit
 

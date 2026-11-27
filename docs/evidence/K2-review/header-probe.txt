@@ -1,0 +1,30 @@
+EVM block {
+  hash: '0x422f29e96ffa0571cea889ec71e197bfdbb4472f9720f3129b9d98dabc27bf30',
+  stateRoot: '0xb34168c2a5cffb9a8dbb8c0da725795bfb65a068000f3a06e0b1ab560a78e1e8',
+  receiptsRoot: '0xc0b1376ef66141bb9de0ba4ab35c58dc8f8a8dd0b0d6be804eb1819eda8f0739',
+  transactionsRoot: '0x90fd4ee2da62a8a42258f0602ff398e193217ea68ada7db9e77ecf02a82ea9f5',
+  logsBloomZero: true
+}
+receiptsRoot is the empty-trie root: false ; transactionsRoot is the empty-trie root: false
+Comet header 10752329 {
+  app_hash: 'B34168C2A5CFFB9A8DBB8C0DA725795BFB65A068000F3A06E0B1AB560A78E1E8',
+  last_results_hash: 'E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855',
+  data_hash: 'EC4C6B77639C21E71201B2FC8C580D0FC053E018DEE8DB9DBFC3A62BC5B19AF0',
+  validators_hash: 'E7138BCDBD5E1E4039315FF5EAE2D1863EBD95903356E23650B04FD9E4E2D721',
+  proposer: '55AD184F125A302AA77EAA84F514B06B6603CFB9'
+}
+  EVM stateRoot == app_hash(10752329): true
+Comet header 10752330 {
+  app_hash: '12A83574B470D10D4CED087A50F22DEDBECB43CFB507ED71B5CE7956BED74CD5',
+  last_results_hash: '9322C7B0FB77030282D5FBE6934B5E0E843C909EB3864A03C787CA3F0E5899F8',
+  data_hash: 'E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855',
+  validators_hash: 'E7138BCDBD5E1E4039315FF5EAE2D1863EBD95903356E23650B04FD9E4E2D721',
+  proposer: 'FE4C8DB92AB1EA49C3BB0828A9442ECB8A864E4F'
+}
+  EVM stateRoot == app_hash(10752330): false
+block_results tx {
+  code: 0,
+  dataBytes: 1971,
+  events: 'coin_spent,coin_received,transfer,message,fractional_balance_change,fractional_balance_change,tx,ethereum_tx,pqc_evm_window_used,ai_anomaly_check,message,coin_spent,coin_received,transfer,message,fractional_balance_change,fractional_balance_change,ethereum_tx,message'
+}
+bonded validators 200 graviton | lepton | quark | planck

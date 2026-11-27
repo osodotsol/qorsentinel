@@ -37,7 +37,7 @@ GUARDIAN_ADDRESS=0x0000000000000000000000000000000000000000
 | D3 | Deploy `TransparentUpgradeableProxy(V1, initialOwner = ACC-D, initData)`; read the ProxyAdmin from the ERC-1967 admin slot | — | admin slot ≠ 0; `PA.owner()==ACC-D` |
 | D4 | Deploy `UpgradeLock(ACC-G, guardianKeyHash, proxy, PA, 9800)`. Its constructor reads the registry (A-06: the first mined use is the twin below; if the twin's deployment fails, stop) | — | getters match the **plan** (not only each other) |
 | **D4r** | **Rehearsal twin (SG2-M04, ARM-9):** deploy a **throwaway** `TransparentUpgradeableProxy(V1, ACC-D, initData)` (`P_t`, its admin `PA_t`) and `R = UpgradeLock(ACC-G, guardianKeyHash, P_t, PA_t, 9800)` from the same build. In a **scoped** window `[PA_t, R, PA]` (three calls): `PA_t.transferOwnership(R)` (irreversible, but only for the throwaway); the guardian signs a rehearsal approval **for R** (`npm run approve -- --lock R --proxy P_t --implementation V2 --data initializeV2(…) --expect-nonce 0 …`) and ACC-D submits it to `R` | open (scoped) | the twin is armed and `R.nonce() == 1`; never use the real proxy or ProxyAdmin. **Record for K2:** every creation transaction hash (D2–D4r), the V1 state of `P_t` and `R.nonce() == 0` **before** submitting, the signed record, the rehearsal transaction hash, receipt and logs, and the V2 state after |
-| **D4a** | **Arming gate ARM-1…ARM-9** (ARCHITECTURE §5.3, INV-20), `tools/src/arming.ts` `armingGate`: for the real lock ARM-1…ARM-8 and **ARM-8b** (it is unarmed and stops at its owner pre-check), for the twin ARM-1…ARM-8 armed, **ARM-9** (a junk approval reaches `pqcVerify` and is refused) and **ARM-9c** (the genuine approval ran). Both at **one pinned block**. Includes the preflight scan of the **current** implementation (ARM-5b; preflight is not built yet, so the gate cannot pass today). Also run `npm run live:verify` (19 public triples against the live `pqcVerify`, ARM-9d) in the same session. Block numbers recorded. **Then the K2 pre-transfer gates K2-1…K2-9 (ARCHITECTURE §5.3) must pass: creation bytecode, constructor arguments, deployment provenance, initial V1 state, genuine V1→V2 approval, receipt, events, resulting V2 state. They are not built, so D5 is not authorised yet** | — | **any failure aborts; do not run D5**; redeploy the lock (cheap before D5) |
+| **D4a** | **Arming gate ARM-1…ARM-9** (ARCHITECTURE §5.3, INV-20), `tools/src/arming.ts` `armingGate`: for the real lock ARM-1…ARM-8 and **ARM-8b** (it is unarmed and stops at its owner pre-check), for the twin ARM-1…ARM-8 armed, **ARM-9** (a junk approval reaches `pqcVerify` and is refused) and **ARM-9c** (the genuine approval ran). Both at **one pinned block**. Includes the preflight scan of the **current** implementation (ARM-5b; preflight is not built yet, so the gate cannot pass today). Also run `npm run live:verify` (19 public triples against the live `pqcVerify`, ARM-9d) in the same session. Block numbers recorded. **All of D4a is run by `npm run k2 -- gate` (§3c), which also enforces K2-1…K2-9 (ARCHITECTURE §5.3). Implemented and tested locally; not yet run on diana** | — | **any failure aborts; do not run D5**; redeploy the lock (cheap before D5) |
 | D5 | `PA.transferOwnership(UpgradeLock)` (**migration**; closes the deployment gap T-29; irreversible, single-step `Ownable`), sent in the D4r scoped window. The lock address is read from the script's deployment record, never typed | — | ARM-10: `PA.owner()==lock`; slots unchanged; `lock.status()` all green and armed. **ARM-11:** a junk approval to the real lock is refused by `pqcVerify` (`InvalidPqcSignature`). A failure here is after the irreversible step: see ARCHITECTURE §5.3 *Residual risks* |
 | D6 | Close the window (or let it expire); record the addresses to `docs/evidence/deployments.json` and `app/src/config/diana.json` | close | `found:false` or `live:false` |
 | D7 | Bytecode match: `cast code` vs local `deployedBytecode` for each contract | — | match (immutables masked) |
@@ -89,6 +89,28 @@ Rules the tool enforces: diana only; no empty recipient list without `--unscoped
 | `applied-unconfirmed` | **3** | Success was reported for our hash, but reading it back failed or did not match | Same as `outcome-unknown` |
 
 All reads are bounded (60 s; SG-2): a stalled endpoint ends the command with an error instead of hanging it. After a failed broadcast the process can still wait up to 60 s for an upstream poll timer before exiting; the report is printed first.
+
+### 3c. K2 orchestration and gate (`tools/src/k2`)
+
+**Orchestration** (`orchestrate.ts`): `deployStack` runs D2…D4 and D4r with an injected sender, journals each hash before waiting, and sends exactly one ownership transfer, that of the **throwaway** twin's ProxyAdmin. `snapshotTwinV1` records the twin's V1 state; the guardian signs the rehearsal approval out of band (§3a, `--lock` = twin); `submitRehearsal` checks that record before sending it. **A live diana sender (deployer key file, scoped window) is not built.**
+
+**Gate** (read-only; no key, nothing sent; there is no `--lock` option):
+
+```
+cd tools
+npm run k2 -- pins                       # the local build must equal the committed pins
+npm run k2 -- preflight --rpc <url> --address <implementation>
+npm run k2 -- gate --plan plan.json --record record.json --fingerprint guardian.json \
+    --rpc <url> --second-rpc <independent url> --out docs/evidence/<date>-k2.json
+```
+
+`plan.json` is the owner's intent (`qorsentinel.k2-plan/v1`: deployer, guardian, vaultOwner, depositCap); `record.json` is the orchestrator's output (`qorsentinel.k2-record/v1`). The gate refuses a dirty working tree, writes an evidence file for a pass or a failure (never overwriting one) and prints the unsigned transfer call without sending it. A run whose sources are all local is recorded as T1; a live (T3) run must also find the pinned diana anchor block (K2-R14).
+
+**Duties of the D5 sender (not built).** Send the printed call only if: its own endpoint reports chain 9800 **and** `gateBlockHash` at `gateBlock`; its clock and the chain head are before `notAfter`; `from` is the deployer key and its pending nonce is the next one; `to` and `data` are sent byte for byte with value 0. Otherwise run the gate again. After sending: ARM-10/11 (`checkAfterTransfer`).
+
+**Disposable demonstration stack (ADR-22):** deployed by the scoped demo sender, not by the K2 flow above (§3d). It is not K2-gated and the K2 gate rejects its record.
+
+**Single-operator mode of K2:** not available. Proposed only ([ADR-21](DECISIONS.md)); it needs owner approval, and same-operator endpoints are never treated as independent.
 
 ## 4. Smoke and security acceptance tests (milestone L)
 

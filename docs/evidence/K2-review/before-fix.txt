@@ -1,0 +1,83 @@
+# Adversarial K2 review: reproductions BEFORE any fix (2026-11-27). tools/test/k2-review.test.ts and the new block of tools/test/e2e/k2.e2e.ts, run on a WSL copy of the reviewed tree (local anvil, T1).
+
+exit 1
+  ✔ K2-1: a twin whose creation code preset `nonce` passes the arming checks but not the gate (164.744281ms)
+  ✔ K2-1 and K2-2: other bytecode or other constructor arguments abort (244.741873ms)
+  ✔ K2-3: factory, other sender, failure, wrong address or missing ProxyAdmin birth abort (723.510119ms)
+  ✔ K2-4: a false V1 snapshot, or a real proxy upgraded and put back, aborts (775.661313ms)
+  ✔ K2-5: an approval for another upgrade, a bad signature or a rotated key aborts (494.697544ms)
+  ✔ K2-6: another calldata, recipient, status or block aborts (463.032649ms)
+  ✔ K2-7: a missing, extra, altered or foreign event aborts (659.004026ms)
+  ✔ K2-8: a resulting state that is not the signed V2 state aborts (285.280768ms)
+  ✔ K2-9: a live verifier that disagrees with the SDK aborts (340.100062ms)
+  ✖ K2-R3: a receipt from another block than the canonical one aborts (269.80417ms)
+  ✖ K2-R8: a recorded V1 snapshot that the chain contradicts aborts, even if the end state agrees with it (287.780167ms)
+  ✖ K2-R9: the stored gate time cannot be changed to revive a stale result (301.048767ms)
+  ✖ K2-R10: the unsigned call is bound to the gated chain and expires (295.572266ms)
+  ✔ K2-R11: an extra UpgradeExecuted of either lock aborts (both sources agreeing) (199.397278ms)
+✖ adversarial K2 review regressions (1354.281648ms)
+  ✖ same registrable domain, trailing dot, other port or other path is refused (1.882301ms)
+  ✖ different providers, or a self-run local node, are accepted; a source without an endpoint is not (0.4366ms)
+✖ K2-R1 sources must not be one provider under two names (3.310901ms)
+  ✖ heads further apart than the limit abort; close heads give the lower one (0.5262ms)
+✖ K2-R2 a lagging source cannot hide recent blocks (0.6378ms)
+  ✖ another chain, or an unpinned build, sends nothing (7.196403ms)
+✖ K2-R4 the orchestrator checks the chain and the pins before it sends anything (7.322503ms)
+  ✖ changed immutable references abort (0.9841ms)
+✖ K2-R5 the masks used for runtime comparison are pinned (1.3529ms)
+  ✖ a redirected request is an error, not an answer (61.540419ms)
+✖ K2-R6 an endpoint cannot redirect to another one (73.156224ms)
+  ✖ T1 only when every source is local (0.7663ms)
+✖ K2-R7 a live run with one local source is not labelled local (0.9568ms)
+ℹ tests 26
+ℹ pass 15
+ℹ fail 11
+✖ failing tests:
+✖ K2-R3: a receipt from another block than the canonical one aborts (269.80417ms)
+✖ K2-R8: a recorded V1 snapshot that the chain contradicts aborts, even if the end state agrees with it (287.780167ms)
+✖ K2-R9: the stored gate time cannot be changed to revive a stale result (301.048767ms)
+✖ K2-R10: the unsigned call is bound to the gated chain and expires (295.572266ms)
+✖ same registrable domain, trailing dot, other port or other path is refused (1.882301ms)
+✖ different providers, or a self-run local node, are accepted; a source without an endpoint is not (0.4366ms)
+✖ heads further apart than the limit abort; close heads give the lower one (0.5262ms)
+✖ another chain, or an unpinned build, sends nothing (7.196403ms)
+✖ changed immutable references abort (0.9841ms)
+✖ a redirected request is an error, not an answer (61.540419ms)
+✖ T1 only when every source is local (0.7663ms)
+
+## failure reasons
+✖ adversarial K2 review regressions (1354.281648ms)
+✖ K2-R1 sources must not be one provider under two names (3.310901ms)
+✖ K2-R2 a lagging source cannot hide recent blocks (0.6378ms)
+✖ K2-R4 the orchestrator checks the chain and the pins before it sends anything (7.322503ms)
+✖ K2-R5 the masks used for runtime comparison are pinned (1.3529ms)
+✖ K2-R6 an endpoint cannot redirect to another one (73.156224ms)
+✖ K2-R7 a live run with one local source is not labelled local (0.9568ms)
+✖ failing tests:
+✖ K2-R3: a receipt from another block than the canonical one aborts (269.80417ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+✖ K2-R8: a recorded V1 snapshot that the chain contradicts aborts, even if the end state agrees with it (287.780167ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+✖ K2-R9: the stored gate time cannot be changed to revive a stale result (301.048767ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+✖ K2-R10: the unsigned call is bound to the gated chain and expires (295.572266ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ same registrable domain, trailing dot, other port or other path is refused (1.882301ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: https://evm-testnet.qore.host + https://evm-ws-testnet.qore.host
+✖ different providers, or a self-run local node, are accepted; a source without an endpoint is not (0.4366ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+✖ heads further apart than the limit abort; close heads give the lower one (0.5262ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+✖ another chain, or an unpinned build, sends nothing (7.196403ms)
+  AssertionError [ERR_ASSERTION]: TypeError: journal is not a function
+✖ changed immutable references abort (0.9841ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+✖ a redirected request is an error, not an answer (61.540419ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+✖ T1 only when every source is local (0.7663ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+Note K2-R4: 'journal is not a function' is raised by the orchestrator AFTER its first transaction was sent to an endpoint reporting chain 1; the old signature had no pins parameter.
+
+## K2-R16 (found later in the review, in the review's own fix)
+A mutation baseline failed on "K2-3: factory, other sender…": "K2-X: tx.s: missing or malformed" for a genuine anvil transaction whose s had a leading zero nibble (returned as a shortened quantity). Regression test "signature values are quantities: stripped leading zeros are accepted" (tools/test/k2-review.test.ts) run with the old fixed-width parsing restored: 1 failed (11 passed); with the fix: pass.

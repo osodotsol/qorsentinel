@@ -167,7 +167,27 @@ The precompiles are inactive on mainnet, so a lock there would be inert (fail cl
 
 **Amendment — *Accepted for the testnet MVP* (owner, 2026-11-27; SG2-M04, as amended after the SG-2R review).** The original ARM-9 (a pre-transfer `eth_call` of the real lock returning `InvalidPqcSignature`) cannot pass: the lock's owner pre-check answers `AdminNotOwnedByLock` first, and that pre-check and the constructor key check are kept (owner instruction). Replaced by: ARM-8b (the real lock, unarmed, answers exactly `AdminNotOwnedByLock`), ARM-9/9c (a rehearsal twin with the same build, guardian and key pin on a throwaway proxy, armed, refuses a junk approval at `pqcVerify` and executes a genuine guardian approval), ARM-9d (live public-fixture verification), and ARM-11 after the transfer (the real lock refuses a junk approval at `pqcVerify`). What this does not prove before the transfer and the residual risks are listed in ARCHITECTURE §5.3. Rejected alternatives: state-override simulation (X-07: precompiles are not dispatched); moving the owner pre-check behind the signature check (a contract change against the owner instruction); removing the constructor check. ADR-19's status is unchanged; INV-20's wording ("ARM-1…ARM-9 all pass") is unchanged and now refers to the revised checks.
 
-As accepted, the amendment also includes: ARM-4 requires the proxy's **immutable** admin, as well as the admin slot, to be the bound ProxyAdmin; ARM-8b, ARM-9 and ARM-11 require the **exact** argument-free error; and the **K2 pre-transfer gates K2-1…K2-9** (ARCHITECTURE §5.3: creation bytecode, constructor arguments, deployment provenance, initial V1 state, genuine V1→V2 approval, receipt, events, resulting V2 state, plus ARM-5b and ARM-9d) are mandatory. `armingGate` alone does not authorise the transfer: the K2 gates are not built. The acceptance is limited to the testnet MVP. It is not a release clearance, and the residual risks of the irreversible transfer (§5.3) still need the owner's acceptance before D5. INV-20 was not edited; the K2 gates are requirements in addition to it.
+As accepted, the amendment also includes: ARM-4 requires the proxy's **immutable** admin, as well as the admin slot, to be the bound ProxyAdmin; ARM-8b, ARM-9 and ARM-11 require the **exact** argument-free error; and the **K2 pre-transfer gates K2-1…K2-9** (ARCHITECTURE §5.3: creation bytecode, constructor arguments, deployment provenance, initial V1 state, genuine V1→V2 approval, receipt, events, resulting V2 state, plus ARM-5b and ARM-9d) are mandatory. `armingGate` alone does not authorise the transfer: the K2 gates are not built. The acceptance is limited to the testnet MVP. It is not a release clearance, and the residual risks of the irreversible transfer (§5.3) still need the owner's acceptance before D5. INV-20 was not edited at that time; the K2 gates were requirements in addition to it. *Note (agent, 2026-11-27, owner-directed):* the gates are now implemented in `tools/src/k2` (local tests only) and INV-20 includes them.
+
+## ADR-21 Testnet single-operator verification for K2 — *Deferred (owner, 2026-11-27); not implemented*
+
+**Context.** INV-20 requires two independent sources. Every public diana interface is one operator (SOURCES E-32/E-33); a self-run node is the documented independent route and needs 4 cores, 16 GB RAM and 500 GB disk.
+
+**Proposal.** An explicit, testnet-only mode that is **never** described as independent, recorded as `T3-single-operator`. It uses (a) local transaction authentication (implemented for both modes), (b) consistency between the operator's EVM JSON-RPC and its CometBFT RPC/REST stack (block hash = CometBFT block hash, `stateRoot` = `app_hash`, transaction result, code, storage), and (c) preferably a CometBFT light client (≥ 2/3 validator signatures; transaction inclusion, results and logs via `data_hash` and `last_results_hash`; storage via ICS23 proofs). Calls (`eth_call`) cannot be cross-checked this way.
+
+**Residual risk the owner would accept.** Without (c): a compromised edge or node that answers consistently on both stacks. With (c): the validator set, which here is probably the operator itself, already a platform-trust assumption. Not usable on mainnet.
+
+**Alternative (recommended for the submission).** Keep the two-source gate. Deploy live and rehearse live on the twin; do not transfer the real ProxyAdmin. Analysis: [K2 adversarial self-review](reviews/2026-11-27-K2-adversarial.md).
+
+
+## ADR-22 Disposable demonstration stack for the submission — *Accepted (owner, 2026-11-27)*
+
+**Context.** A K2-gated real deployment needs two independent sources; diana offers one operator (SOURCES E-32/E-33). The submission needs a live demonstration.
+
+**Decision.** Deploy a **disposable demonstration stack** (own proxy, ProxyAdmin and lock, demo vaults, no user funds) with a scoped, single-operator sender; demonstrate on it. Do **not** transfer a real ProxyAdmin. All K2 gates are preserved unchanged. ADR-21 (single-operator K2 mode) and running an independent node are **deferred**.
+
+**Consequences.** Every live claim is about the demonstration stack and states the single-operator trust assumption (ARCHITECTURE §5.3). The record schema differs from K2's and the K2 gate rejects it. **Open interpretation to confirm:** INV-20 speaks of `PA.transferOwnership(L)`, the notation for the real deployment; this decision treats the demonstration stack's throwaway transfer, like the K2 twin's, as outside it. INV-20 was not edited.
+
 
 ## ADR-20 MVP console: one page, optional browser signing — *Accepted (owner, 2026-11-26)*
 

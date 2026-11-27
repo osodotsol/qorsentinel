@@ -1,0 +1,1 @@
+layout checker self-test: 7 accepted, 24 rejected as expected (CLI exit codes checked)

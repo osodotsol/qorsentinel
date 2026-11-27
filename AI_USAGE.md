@@ -10,7 +10,7 @@ QorSentinel UpgradeLock is developed by one human owner with AI agents working u
 |---|---|---|---|
 | Owner (human) | — | Decisions, approvals, accounts and funding, wallet and sign-in steps, submission | — |
 | Implementation agent | Claude Code (Sonnet by default; Opus for architecture, cryptography and hard security reasoning, per `docs/AGENT_GOVERNANCE.md`) | Research, documentation, contracts, tests, tooling, evidence capture | Push, deploy, spend funds, generate keys, install dependencies, accept ADRs or change invariants without explicit owner authorisation |
-| Independent reviewer | Codex (planned; **not yet run**) | Security review against `docs/INVARIANTS.md` and `docs/THREAT_MODEL.md` | Fix findings unless authorised |
+| Independent reviewer | Codex (SG-2 run 2026-11-27: [review record](docs/reviews/README.md); later changes not yet reviewed) | Security review against `docs/INVARIANTS.md` and `docs/THREAT_MODEL.md` | Fix findings unless authorised |
 | Planning / challenge | ChatGPT | Independent challenge of requirements and architecture; the 2026-11-26 foundation review (QS-F01…F07) | — |
 | AI auditor | QoreChain Contract Auditor (QCAI), two stages (**not yet run**, G0C-15 pending) | Hackathon-mandated audit | — |
 
@@ -34,7 +34,10 @@ The owner decided the product direction and positioning (D-01), licence (D-03), 
 | C | Live feasibility gates on diana testnet (owner-approved transactions) | `docs/evidence/0C/` |
 | D/E/F | Review remediation (QS-F01…F07) | `PROGRESS.md` 2026-11-26, `docs/evidence/0D/` |
 | G | Repository scaffold (no product code) | `PROGRESS.md` 2026-11-26 milestone G |
-| H onward | **Not started** | — |
+| H, I, J | Contracts and tests; approval tooling; scoped-window tooling (one owner-approved live window check) | `PROGRESS.md`, `docs/evidence/{I,J}/` |
+| K, SG-2, SG-2R | Integrated verification; independent review; remediation; external AI challenge of the remediation | `docs/evidence/{K1,K1R,SG2R,SG2R-ChatGPT}/`, `docs/reviews/` |
+| K2 | Deployment gates and orchestration, local tests only (**not independently reviewed**) | `docs/evidence/K2/` |
+| L onward | **Not started** (nothing is deployed) | — |
 
 ## 5. Limits and honesty statement
 

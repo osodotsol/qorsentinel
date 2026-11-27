@@ -1,0 +1,884 @@
+
+> qorsentinel-tools@0.0.0 test
+> tsx --test test/*.test.ts
+
+TAP version 13
+# Subtest: TL-01: hand-written expected text for the basic vector (independent of both builders)
+ok 1 - TL-01: hand-written expected text for the basic vector (independent of both builders)
+  ---
+  duration_ms: 4.816
+  type: 'test'
+  ...
+# Subtest: FX-1: committed vector files are exactly what the generator produces (no drift)
+ok 2 - FX-1: committed vector files are exactly what the generator produces (no drift)
+  ---
+  duration_ms: 515.906692
+  type: 'test'
+  ...
+# Subtest: TL-01: builder reproduces every vector (data, message, message keccak)
+ok 3 - TL-01: builder reproduces every vector (data, message, message keccak)
+  ---
+  duration_ms: 91.132599
+  type: 'test'
+  ...
+# Subtest: TL-04: official @qorechain/qoresign envelope equals our message for every vector
+ok 4 - TL-04: official @qorechain/qoresign envelope equals our message for every vector
+  ---
+  duration_ms: 28.530099
+  type: 'test'
+  ...
+# Subtest: canonical form: ASCII only, 9 LFs, no trailing LF, one space after each colon, parse-back round trip
+ok 5 - canonical form: ASCII only, 9 LFs, no trailing LF, one space after each colon, parse-back round trip
+  ---
+  duration_ms: 21.9939
+  type: 'test'
+  ...
+# Subtest: domain separation: prefix, product header, reserved QoreSign domains, size limit
+ok 6 - domain separation: prefix, product header, reserved QoreSign domains, size limit
+  ---
+  duration_ms: 5.023
+  type: 'test'
+  ...
+# Subtest: every bound field changes the signed bytes (mutation sensitivity of inputs)
+ok 7 - every bound field changes the signed bytes (mutation sensitivity of inputs)
+  ---
+  duration_ms: 1.4137
+  type: 'test'
+  ...
+# Subtest: mixed-case hex input is normalised to lowercase (same bytes)
+ok 8 - mixed-case hex input is normalised to lowercase (same bytes)
+  ---
+  duration_ms: 0.6056
+  type: 'test'
+  ...
+# Subtest: invalid inputs are rejected, never silently encoded
+ok 9 - invalid inputs are rejected, never silently encoded
+  ---
+  duration_ms: 3.1872
+  type: 'test'
+  ...
+# Subtest: approve: preparation
+    # Subtest: builds the canonical message from the stated inputs and the chain's nonce
+    ok 1 - builds the canonical message from the stated inputs and the chain's nonce
+      ---
+      duration_ms: 30.1469
+      type: 'test'
+      ...
+    # Subtest: TL-02: refuses when the lock's approvalMessage differs from the inputs
+    ok 2 - TL-02: refuses when the lock's approvalMessage differs from the inputs
+      ---
+      duration_ms: 6.4734
+      type: 'test'
+      ...
+    # Subtest: refuses wrong chain, wrong proxy, missing code, bad inputs and bad deadlines
+    ok 3 - refuses wrong chain, wrong proxy, missing code, bad inputs and bad deadlines
+      ---
+      duration_ms: 19.175299
+      type: 'test'
+      ...
+    1..3
+ok 10 - approve: preparation
+  ---
+  duration_ms: 58.075899
+  type: 'suite'
+  ...
+# Subtest: K1-F02 regression: time comes from this machine, not the RPC
+    # Subtest: an RPC far in the future or the past is refused
+    ok 1 - an RPC far in the future or the past is refused
+      ---
+      duration_ms: 6.3523
+      type: 'test'
+      ...
+    # Subtest: skew boundary, in both directions
+    ok 2 - skew boundary, in both directions
+      ---
+      duration_ms: 8.8996
+      type: 'test'
+      ...
+    # Subtest: the deadline is local time plus the lifetime, and the cap is measured locally
+    ok 3 - the deadline is local time plus the lifetime, and the cap is measured locally
+      ---
+      duration_ms: 9.4457
+      type: 'test'
+      ...
+    1..3
+ok 11 - K1-F02 regression: time comes from this machine, not the RPC
+  ---
+  duration_ms: 25.9133
+  type: 'suite'
+  ...
+# Subtest: K1-F03 regression: the guardian states the nonce
+    # Subtest: a lock reporting another nonce gets no signature
+    ok 1 - a lock reporting another nonce gets no signature
+      ---
+      duration_ms: 5.2486
+      type: 'test'
+      ...
+    # Subtest: a missing or malformed expected nonce is refused
+    ok 2 - a missing or malformed expected nonce is refused
+      ---
+      duration_ms: 3.3842
+      type: 'test'
+      ...
+    # Subtest: command line: --expect-nonce is mandatory and a mismatch never reaches the key
+    ok 3 - command line: --expect-nonce is mandatory and a mismatch never reaches the key
+      ---
+      duration_ms: 5727.39341
+      type: 'test'
+      ...
+    1..3
+ok 12 - K1-F03 regression: the guardian states the nonce
+  ---
+  duration_ms: 5737.00501
+  type: 'suite'
+  ...
+# Subtest: approve: signing
+    # Subtest: signs, self-verifies and the record verifies under the SDK; altered bytes do not
+    ok 1 - signs, self-verifies and the record verifies under the SDK; altered bytes do not
+      ---
+      duration_ms: 68.341108
+      type: 'test'
+      ...
+    # Subtest: refuses a key that is not the guardian's pinned key
+    ok 2 - refuses a key that is not the guardian's pinned key
+      ---
+      duration_ms: 16.488502
+      type: 'test'
+      ...
+    1..2
+ok 13 - approve: signing
+  ---
+  duration_ms: 85.19951
+  type: 'suite'
+  ...
+# Subtest: approve: command line (TL-02, TL-03)
+    # Subtest: signs end to end, shows the text, writes only public data, sends only read calls
+    ok 1 - signs end to end, shows the text, writes only public data, sends only read calls
+      ---
+      duration_ms: 2235.856453
+      type: 'test'
+      ...
+    # Subtest: signs nothing without confirmation when not on a terminal
+    ok 2 - signs nothing without confirmation when not on a terminal
+      ---
+      duration_ms: 2220.071087
+      type: 'test'
+      ...
+    # Subtest: TL-02: a lock reporting a different message gets no signature
+    ok 3 - TL-02: a lock reporting a different message gets no signature
+      ---
+      duration_ms: 1968.51805
+      type: 'test'
+      ...
+    # Subtest: never overwrites an existing file (including the key file)
+    ok 4 - never overwrites an existing file (including the key file)
+      ---
+      duration_ms: 1916.547251
+      type: 'test'
+      ...
+    # Subtest: signs nothing without --expect-codehash
+    ok 5 - signs nothing without --expect-codehash
+      ---
+      duration_ms: 1831.337453
+      type: 'test'
+      ...
+    # Subtest: refuses unknown options and a plain-http remote RPC
+    ok 6 - refuses unknown options and a plain-http remote RPC
+      ---
+      duration_ms: 3285.624421
+      type: 'test'
+      ...
+    1..6
+ok 14 - approve: command line (TL-02, TL-03)
+  ---
+  duration_ms: 13458.743215
+  type: 'suite'
+  ...
+# Subtest: arming: masked runtime comparison (ARM-3)
+    # Subtest: equal outside immutables, any value inside
+    ok 1 - equal outside immutables, any value inside
+      ---
+      duration_ms: 5.6978
+      type: 'test'
+      ...
+    # Subtest: refuses any other difference, length change or malformed reference
+    ok 2 - refuses any other difference, length change or malformed reference
+      ---
+      duration_ms: 0.621
+      type: 'test'
+      ...
+    1..2
+ok 15 - arming: masked runtime comparison (ARM-3)
+  ---
+  duration_ms: 9.0102
+  type: 'suite'
+  ...
+# Subtest: arming: RPC reader fails closed
+    # Subtest: a revert keeps its data; a revert without data is reported as such
+    ok 1 - a revert keeps its data; a revert without data is reported as such
+      ---
+      duration_ms: 114.444498
+      type: 'test'
+      ...
+    # Subtest: malformed results are refused, not interpreted
+    ok 2 - malformed results are refused, not interpreted
+      ---
+      duration_ms: 54.652499
+      type: 'test'
+      ...
+    # Subtest: only https, or http to localhost
+    ok 3 - only https, or http to localhost
+      ---
+      duration_ms: 0.5479
+      type: 'test'
+      ...
+    1..3
+ok 16 - arming: RPC reader fails closed
+  ---
+  duration_ms: 192.070197
+  type: 'suite'
+  ...
+# Subtest: arming: immutable values (ARM-4, SG2R R-M04-A)
+    # Subtest: reads each immutable once all of its references agree
+    ok 1 - reads each immutable once all of its references agree
+      ---
+      duration_ms: 0.7161
+      type: 'test'
+      ...
+    # Subtest: fails closed on disagreement, wrong length, out-of-range or non-word references
+    ok 2 - fails closed on disagreement, wrong length, out-of-range or non-word references
+      ---
+      duration_ms: 0.9676
+      type: 'test'
+      ...
+    1..2
+ok 17 - arming: immutable values (ARM-4, SG2R R-M04-A)
+  ---
+  duration_ms: 2.5049
+  type: 'suite'
+  ...
+# Subtest: arming: exact probe errors (ARM-8b, ARM-9, ARM-11; SG2R R-M04-C)
+    # Subtest: only the bare selector of the argument-free error matches
+    ok 1 - only the bare selector of the argument-free error matches
+      ---
+      duration_ms: 0.7808
+      type: 'test'
+      ...
+    1..1
+ok 18 - arming: exact probe errors (ARM-8b, ARM-9, ARM-11; SG2R R-M04-C)
+  ---
+  duration_ms: 1.3322
+  type: 'suite'
+  ...
+# Subtest: fixture: shape, addresses and the set of expected verdicts
+ok 19 - fixture: shape, addresses and the set of expected verdicts
+  ---
+  duration_ms: 12.2493
+  type: 'test'
+  ...
+# Subtest: fixture: the SDK returns the recorded verdict for every triple
+ok 20 - fixture: the SDK returns the recorded verdict for every triple
+  ---
+  duration_ms: 212.667997
+  type: 'test'
+  ...
+# Subtest: fixture: signed messages equal the TypeScript builder and the qoresign envelope
+ok 21 - fixture: signed messages equal the TypeScript builder and the qoresign envelope
+  ---
+  duration_ms: 19.407799
+  type: 'test'
+  ...
+# Subtest: fixture: tampered variants differ from the genuine triple in exactly the intended part
+ok 22 - fixture: tampered variants differ from the genuine triple in exactly the intended part
+  ---
+  duration_ms: 2.6222
+  type: 'test'
+  ...
+# Subtest: fixture: only public fields are present
+ok 23 - fixture: only public fields are present
+  ---
+  duration_ms: 5.2473
+  type: 'test'
+  ...
+# Subtest: SG2-L02: a record built from the public FX-2 triple passes; changing any signed field or the key hash fails
+ok 24 - SG2-L02: a record built from the public FX-2 triple passes; changing any signed field or the key hash fails
+  ---
+  duration_ms: 179.825197
+  type: 'test'
+  ...
+# Subtest: K2 preflight (ARM-5b)
+    # Subtest: clean code passes; each hazard opcode, selector and slot constant fails
+    ok 1 - clean code passes; each hazard opcode, selector and slot constant fails
+      ---
+      duration_ms: 13.032
+      type: 'test'
+      ...
+    # Subtest: PUSH data is not code; the admin slot (a read) is allowed; empty or odd input fails
+    ok 2 - PUSH data is not code; the admin slot (a read) is allowed; empty or odd input fails
+      ---
+      duration_ms: 0.5188
+      type: 'test'
+      ...
+    1..2
+ok 25 - K2 preflight (ARM-5b)
+  ---
+  duration_ms: 14.9318
+  type: 'suite'
+  ...
+# Subtest: K2 strict inputs (TC-D04)
+    # Subtest: the plan cannot name a lock, and unknown or missing fields abort
+    ok 1 - the plan cannot name a lock, and unknown or missing fields abort
+      ---
+      duration_ms: 2.0508
+      type: 'test'
+      ...
+    # Subtest: an incomplete or ambiguous deployment record aborts
+    ok 2 - an incomplete or ambiguous deployment record aborts
+      ---
+      duration_ms: 2.6934
+      type: 'test'
+      ...
+    1..2
+ok 26 - K2 strict inputs (TC-D04)
+  ---
+  duration_ms: 4.9703
+  type: 'suite'
+  ...
+# Subtest: K2 build pins
+    # Subtest: any changed bytecode, probe file or missing pin aborts; line endings do not matter
+    ok 1 - any changed bytecode, probe file or missing pin aborts; line endings do not matter
+      ---
+      duration_ms: 4.4935
+      type: 'test'
+      ...
+    # Subtest: the committed pin file is complete
+    ok 2 - the committed pin file is complete
+      ---
+      duration_ms: 0.5912
+      type: 'test'
+      ...
+    1..2
+ok 27 - K2 build pins
+  ---
+  duration_ms: 5.456
+  type: 'suite'
+  ...
+# Subtest: K2 two sources (T-31)
+    # Subtest: agreement passes (case-insensitive); any difference or the same object aborts
+    ok 1 - agreement passes (case-insensitive); any difference or the same object aborts
+      ---
+      duration_ms: 1.0017
+      type: 'test'
+      ...
+    # Subtest: the lower head is used, and a source that cannot answer aborts
+    ok 2 - the lower head is used, and a source that cannot answer aborts
+      ---
+      duration_ms: 7.0306
+      type: 'test'
+      ...
+    1..2
+ok 28 - K2 two sources (T-31)
+  ---
+  duration_ms: 8.3216
+  type: 'suite'
+  ...
+# Subtest: K2 command line and results
+    # Subtest: there is no --lock option, and the gate needs an independent second endpoint
+    ok 1 - there is no --lock option, and the gate needs an independent second endpoint
+      ---
+      duration_ms: 10038.879868
+      type: 'test'
+      ...
+    # Subtest: a hand-built result cannot prepare a transfer
+    ok 2 - a hand-built result cannot prepare a transfer
+      ---
+      duration_ms: 0.9112
+      type: 'test'
+      ...
+    # Subtest: a local node is never recorded as live evidence
+    ok 3 - a local node is never recorded as live evidence
+      ---
+      duration_ms: 0.3375
+      type: 'test'
+      ...
+    # Subtest: a failed run is recorded as not authorised, and evidence is never overwritten
+    ok 4 - a failed run is recorded as not authorised, and evidence is never overwritten
+      ---
+      duration_ms: 1.9963
+      type: 'test'
+      ...
+    1..4
+ok 29 - K2 command line and results
+  ---
+  duration_ms: 10042.541568
+  type: 'suite'
+  ...
+# Subtest: key file
+    # Subtest: derives the same public key the account was created with
+    ok 1 - derives the same public key the account was created with
+      ---
+      duration_ms: 41.770299
+      type: 'test'
+      ...
+    # Subtest: refuses, without echoing secrets: malformed JSON, bad code, wrong network, wrong address
+    ok 2 - refuses, without echoing secrets: malformed JSON, bad code, wrong network, wrong address
+      ---
+      duration_ms: 19.5581
+      type: 'test'
+      ...
+    # Subtest: refuses a key file inside the forbidden root, also through a symlink
+    ok 3 - refuses a key file inside the forbidden root, also through a symlink
+      ---
+      duration_ms: 4.1896
+      type: 'test'
+      ...
+    # Subtest: refuses a group- or world-readable key file
+    ok 4 - refuses a group- or world-readable key file
+      ---
+      duration_ms: 1.347
+      type: 'test'
+      ...
+    1..4
+ok 30 - key file
+  ---
+  duration_ms: 68.456699
+  type: 'suite'
+  ...
+# Subtest: fingerprint
+    # Subtest: contains exactly the allow-listed public fields
+    ok 1 - contains exactly the allow-listed public fields
+      ---
+      duration_ms: 11.7531
+      type: 'test'
+      ...
+    # Subtest: TC-G05: registry match passes; every mismatch or bad status aborts
+    ok 2 - TC-G05: registry match passes; every mismatch or bad status aborts
+      ---
+      duration_ms: 45.013499
+      type: 'test'
+      ...
+    # Subtest: TL-03: the command writes and prints public data only; --verify matches and aborts
+    ok 3 - TL-03: the command writes and prints public data only; --verify matches and aborts
+      ---
+      duration_ms: 11495.062228
+      type: 'test'
+      ...
+    # Subtest: TL-03: --verify given a key file or a damaged file reveals nothing
+    ok 4 - TL-03: --verify given a key file or a damaged file reveals nothing
+      ---
+      duration_ms: 3525.76361
+      type: 'test'
+      ...
+    # Subtest: TL-03: a broken key file produces no secret output from the command
+    ok 5 - TL-03: a broken key file produces no secret output from the command
+      ---
+      duration_ms: 1845.415353
+      type: 'test'
+      ...
+    1..5
+ok 31 - fingerprint
+  ---
+  duration_ms: 16924.04119
+  type: 'suite'
+  ...
+# Subtest: bounded reads
+    # Subtest: the SDK window read fails within its deadline when the endpoint stalls
+    ok 1 - the SDK window read fails within its deadline when the endpoint stalls
+      ---
+      duration_ms: 346.856295
+      type: 'test'
+      ...
+    # Subtest: the reader's own REST queries are bounded too
+    ok 2 - the reader's own REST queries are bounded too
+      ---
+      duration_ms: 960.108085
+      type: 'test'
+      ...
+    # Subtest: boundedFetch aborts a stalled request, keeps a caller's signal and refuses a bad timeout
+    ok 3 - boundedFetch aborts a stalled request, keeps a caller's signal and refuses a bad timeout
+      ---
+      duration_ms: 347.787926
+      type: 'test'
+      ...
+    # Subtest: SG2R R-L02: a Request's own abort signal is kept by both wrappers, together with the deadline
+    ok 4 - SG2R R-L02: a Request's own abort signal is kept by both wrappers, together with the deadline
+      ---
+      duration_ms: 624.81727
+      type: 'test'
+      ...
+    # Subtest: the read deadline can only be shortened from the environment
+    ok 5 - the read deadline can only be shortened from the environment
+      ---
+      duration_ms: 0.591401
+      type: 'test'
+      ...
+    # Subtest: boundGlobalFetch bounds libraries that call the global fetch without a deadline
+    ok 6 - boundGlobalFetch bounds libraries that call the global fetch without a deadline
+      ---
+      duration_ms: 304.492234
+      type: 'test'
+      ...
+    1..6
+ok 32 - bounded reads
+  ---
+  duration_ms: 2618.103611
+  type: 'suite'
+  ...
+# Subtest: scaffold: @qorechain/sdk exports the PQ and window helpers the design needs
+ok 33 - scaffold: @qorechain/sdk exports the PQ and window helpers the design needs
+  ---
+  duration_ms: 3.9869
+  type: 'test'
+  ...
+# Subtest: scaffold: @qorechain/qoresign resolves (cross-check only, ADR-05)
+ok 34 - scaffold: @qorechain/qoresign resolves (cross-check only, ADR-05)
+  ---
+  duration_ms: 1.4655
+  type: 'test'
+  ...
+# Subtest: scaffold: viem keccak256 of the empty byte string is the known constant
+ok 35 - scaffold: viem keccak256 of the empty byte string is the known constant
+  ---
+  duration_ms: 2.4846
+  type: 'test'
+  ...
+# Subtest: budget
+    # Subtest: matches the amounts the chain actually consumed in Phase 0C (F-2) and the SDK's example
+    ok 1 - matches the amounts the chain actually consumed in Phase 0C (F-2) and the SDK's example
+      ---
+      duration_ms: 2.3132
+      type: 'test'
+      ...
+    # Subtest: rounds up, per transaction
+    ok 2 - rounds up, per transaction
+      ---
+      duration_ms: 0.9586
+      type: 'test'
+      ...
+    # Subtest: slots equal the planned transactions plus explicit spares priced at the largest
+    ok 3 - slots equal the planned transactions plus explicit spares priced at the largest
+      ---
+      duration_ms: 0.3745
+      type: 'test'
+      ...
+    # Subtest: boundaries: gas limit, fee, value, spare, empty plan
+    ok 4 - boundaries: gas limit, fee, value, spare, empty plan
+      ---
+      duration_ms: 0.8457
+      type: 'test'
+      ...
+    1..4
+ok 36 - budget
+  ---
+  duration_ms: 8.469999
+  type: 'suite'
+  ...
+# Subtest: scope policy
+    # Subtest: accepts a scoped window and keeps the exact list
+    ok 1 - accepts a scoped window and keeps the exact list
+      ---
+      duration_ms: 4.9561
+      type: 'test'
+      ...
+    # Subtest: never opens an unscoped window by omission
+    ok 2 - never opens an unscoped window by omission
+      ---
+      duration_ms: 0.4804
+      type: 'test'
+      ...
+    # Subtest: rejects suspicious targets
+    ok 3 - rejects suspicious targets
+      ---
+      duration_ms: 13.2468
+      type: 'test'
+      ...
+    # Subtest: block, transaction and value boundaries, scoped and unscoped
+    ok 4 - block, transaction and value boundaries, scoped and unscoped
+      ---
+      duration_ms: 2.0905
+      type: 'test'
+      ...
+    1..4
+ok 37 - scope policy
+  ---
+  duration_ms: 21.4143
+  type: 'suite'
+  ...
+# Subtest: window state
+    # Subtest: names each state
+    ok 1 - names each state
+      ---
+      duration_ms: 0.7098
+      type: 'test'
+      ...
+    # Subtest: ready only when scope, slots, value and remaining blocks all fit
+    ok 2 - ready only when scope, slots, value and remaining blocks all fit
+      ---
+      duration_ms: 1.8898
+      type: 'test'
+      ...
+    1..2
+ok 38 - window state
+  ---
+  duration_ms: 2.9155
+  type: 'suite'
+  ...
+# Subtest: rejection classification
+    # Subtest: the live scope refusals are told apart, where the SDK says only 'exhausted' (F-3)
+    ok 1 - the live scope refusals are told apart, where the SDK says only 'exhausted' (F-3)
+      ---
+      duration_ms: 2.8924
+      type: 'test'
+      ...
+    # Subtest: the live post-close refusal, also wrapped the way viem reports it
+    ok 2 - the live post-close refusal, also wrapped the way viem reports it
+      ---
+      duration_ms: 1.6923
+      type: 'test'
+      ...
+    # Subtest: other refusal classes and unrelated errors
+    ok 3 - other refusal classes and unrelated errors
+      ---
+      duration_ms: 1.5531
+      type: 'test'
+      ...
+    # Subtest: a contract revert reason that imitates the chain is not a window rejection
+    ok 4 - a contract revert reason that imitates the chain is not a window rejection
+      ---
+      duration_ms: 0.3328
+      type: 'test'
+      ...
+    # Subtest: every class has a remedy
+    ok 5 - every class has a remedy
+      ---
+      duration_ms: 0.3271
+      type: 'test'
+      ...
+    1..5
+ok 39 - rejection classification
+  ---
+  duration_ms: 7.6308
+  type: 'suite'
+  ...
+# Subtest: lifecycle
+    # Subtest: plan is read-only; open sends one message with the exact scope and advances the nonce
+    ok 1 - plan is read-only; open sends one message with the exact scope and advances the nonce
+      ---
+      duration_ms: 5.9929
+      type: 'test'
+      ...
+    # Subtest: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee
+    ok 2 - refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee
+      ---
+      duration_ms: 5.1717
+      type: 'test'
+      ...
+    # Subtest: refuses to send if the nonce moved after the plan, or the key is not the sender
+    ok 3 - refuses to send if the nonce moved after the plan, or the key is not the sender
+      ---
+      duration_ms: 3.4824
+      type: 'test'
+      ...
+    # Subtest: a broadcast endpoint on another network is refused before signing, for open and close
+    ok 4 - a broadcast endpoint on another network is refused before signing, for open and close
+      ---
+      duration_ms: 3.1586
+      type: 'test'
+      ...
+    # Subtest: the endpoint is checked before the signer is called
+    ok 5 - the endpoint is checked before the signer is called
+      ---
+      duration_ms: 1.4545
+      type: 'test'
+      ...
+    # Subtest: an unknown broadcast outcome keeps the hash, is reported and never resent
+    ok 6 - an unknown broadcast outcome keeps the hash, is reported and never resent
+      ---
+      duration_ms: 1.6954
+      type: 'test'
+      ...
+    # Subtest: a CheckTx refusal is reported as the endpoint's claim, not as proof, and is not retried
+    ok 7 - a CheckTx refusal is reported as the endpoint's claim, not as proof, and is not retried
+      ---
+      duration_ms: 1.3106
+      type: 'test'
+      ...
+    # Subtest: a failed execution reported for exactly our hash is a rejection (SG2-M01 control)
+    ok 8 - a failed execution reported for exactly our hash is a rejection (SG2-M01 control)
+      ---
+      duration_ms: 1.5066
+      type: 'test'
+      ...
+    # Subtest: SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection
+    ok 9 - SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection
+      ---
+      duration_ms: 9.804899
+      type: 'test'
+      ...
+    # Subtest: SG2-M01: an endpoint reporting success for another hash is unknown too
+    ok 10 - SG2-M01: an endpoint reporting success for another hash is unknown too
+      ---
+      duration_ms: 0.8474
+      type: 'test'
+      ...
+    # Subtest: SG2R R-M01: a malformed answer after the hand-over is unknown (exit 3), never a crash, rejection or success
+    ok 11 - SG2R R-M01: a malformed answer after the hand-over is unknown (exit 3), never a crash, rejection or success
+      ---
+      duration_ms: 4.6417
+      type: 'test'
+      ...
+    # Subtest: SG2R R-M01 control: well-formed failure and success answers for our hash are still classified
+    ok 12 - SG2R R-M01 control: well-formed failure and success answers for our hash are still classified
+      ---
+      duration_ms: 0.9096
+      type: 'test'
+      ...
+    # Subtest: SG2-M01: thrown errors and odd answers are never taken as proof
+    ok 13 - SG2-M01: thrown errors and odd answers are never taken as proof
+      ---
+      duration_ms: 5.2109
+      type: 'test'
+      ...
+    # Subtest: read-back must match the requested window exactly
+    ok 14 - read-back must match the requested window exactly
+      ---
+      duration_ms: 253.526396
+      type: 'test'
+      ...
+    # Subtest: an unexpected extra nonce means someone else is sending from the account
+    ok 15 - an unexpected extra nonce means someone else is sending from the account
+      ---
+      duration_ms: 0.6837
+      type: 'test'
+      ...
+    # Subtest: K1-F01: a read failure after sending keeps the hash and says it was sent
+    ok 16 - K1-F01: a read failure after sending keeps the hash and says it was sent
+      ---
+      duration_ms: 50.0649
+      type: 'test'
+      ...
+    # Subtest: K1-F01: transient read failures are retried (reads only), the send is not
+    ok 17 - K1-F01: transient read failures are retried (reads only), the send is not
+      ---
+      duration_ms: 4.6139
+      type: 'test'
+      ...
+    # Subtest: K1-F01: a failure before the hand-over says nothing was sent
+    ok 18 - K1-F01: a failure before the hand-over says nothing was sent
+      ---
+      duration_ms: 0.4712
+      type: 'test'
+      ...
+    # Subtest: K1-F01: the hash is announced before the node is contacted, and a failing reporter changes nothing
+    ok 19 - K1-F01: the hash is announced before the node is contacted, and a failing reporter changes nothing
+      ---
+      duration_ms: 0.4831
+      type: 'test'
+      ...
+    # Subtest: K1-F01: a signer can never hand over a second transaction
+    ok 20 - K1-F01: a signer can never hand over a second transaction
+      ---
+      duration_ms: 0.3999
+      type: 'test'
+      ...
+    # Subtest: close sends nothing when there is no window; otherwise closes and advances the nonce
+    ok 21 - close sends nothing when there is no window; otherwise closes and advances the nonce
+      ---
+      duration_ms: 24.759799
+      type: 'test'
+      ...
+    1..21
+ok 40 - lifecycle
+  ---
+  duration_ms: 381.950094
+  type: 'suite'
+  ...
+# Subtest: relayer key and real SDK signing (offline)
+    # Subtest: loads the account; refuses a guardian key file and bad contents with fixed messages
+    ok 1 - loads the account; refuses a guardian key file and bad contents with fixed messages
+      ---
+      duration_ms: 30.514699
+      type: 'test'
+      ...
+    # Subtest: with a pinned sign-bytes form the SDK broadcasts once, even when rejected
+    ok 2 - with a pinned sign-bytes form the SDK broadcasts once, even when rejected
+      ---
+      duration_ms: 42.929199
+      type: 'test'
+      ...
+    # Subtest: K1-F01 with the real SDK signer: the reported hash is SHA-256 of exactly what was handed over
+    ok 3 - K1-F01 with the real SDK signer: the reported hash is SHA-256 of exactly what was handed over
+      ---
+      duration_ms: 21.8028
+      type: 'test'
+      ...
+    # Subtest: the SDK hybrid-signs the open message; the bytes carry the scope and no secret
+    ok 4 - the SDK hybrid-signs the open message; the bytes carry the scope and no secret
+      ---
+      duration_ms: 27.5285
+      type: 'test'
+      ...
+    1..4
+ok 41 - relayer key and real SDK signing (offline)
+  ---
+  duration_ms: 233.391797
+  type: 'suite'
+  ...
+# Subtest: window command line
+    # Subtest: open is a dry run: shows the exact message and budget, reads only, needs no key
+    ok 1 - open is a dry run: shows the exact message and budget, reads only, needs no key
+      ---
+      duration_ms: 2638.365739
+      type: 'test'
+      ...
+    # Subtest: SG-2 bounded reads: a stalled broadcast endpoint ends the command; nothing is signed or sent
+    ok 2 - SG-2 bounded reads: a stalled broadcast endpoint ends the command; nothing is signed or sent
+      ---
+      duration_ms: 3476.040594
+      type: 'test'
+      ...
+    # Subtest: broadcasting needs --broadcast, a key file and confirmation
+    ok 3 - broadcasting needs --broadcast, a key file and confirmation
+      ---
+      duration_ms: 7897.397826
+      type: 'test'
+      ...
+    # Subtest: --broadcast refuses a wrong-network --rpc before confirmation, key and signing
+    ok 4 - --broadcast refuses a wrong-network --rpc before confirmation, key and signing
+      ---
+      duration_ms: 7030.39793
+      type: 'test'
+      ...
+    # Subtest: K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers
+    ok 5 - K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers
+      ---
+      duration_ms: 131563.745999
+      type: 'test'
+      ...
+    # Subtest: check exits 2 when not ready and 0 when ready
+    ok 6 - check exits 2 when not ready and 0 when ready
+      ---
+      duration_ms: 3442.414875
+      type: 'test'
+      ...
+    # Subtest: close is a dry run; classify explains a message
+    ok 7 - close is a dry run; classify explains a message
+      ---
+      duration_ms: 3324.166265
+      type: 'test'
+      ...
+    1..7
+ok 42 - window command line
+  ---
+  duration_ms: 159389.742826
+  type: 'suite'
+  ...
+1..42
+# tests 117
+# suites 24
+# pass 117
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 165261.842934

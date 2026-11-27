@@ -1,0 +1,4 @@
+BASELINE | 46 tests passed
+K-11 V1 snapshot values unchecked | KILLED by 1 test(s), first: K2-4: a snapshot that is not the planned V1 state aborts even if both sources confirm it [19s]
+K-36 redirect followed | KILLED by 1 test(s), first: a redirected request is an error, not an answer [19s]
+TOTAL 2: killed 2, survived 0, invalid 0, timeout 0, broken 0

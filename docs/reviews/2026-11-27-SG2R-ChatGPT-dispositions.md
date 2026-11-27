@@ -83,6 +83,10 @@ The reviewer's conditional acceptance is kept: native systematic results are reu
 
 No T3 run of any changed tooling. A-06 is still unproven live. The orchestrator gates (ARM-5b preflight, ARM-9d, receipt evidence, freshness) are not built. CI has never run. QCAI and QoreX are not run. The K2 gates (ARCHITECTURE §5.3) are not built.
 
+## Follow-up review (reported by the owner, 2026-11-27)
+
+ChatGPT reviewed the follow-up fixes: scoped remediation accepted; R-M04-B remains a mandatory K2 gate; the mutation limitations are retained; no live clearance. Its written report is not in this repository ([review record](README.md)). The closure text below was written before this.
+
 ## SG-2 closure (owner, 2026-11-27)
 
 The owner approved a **scoped closure of SG-2 for the testnet MVP** and the amended ADR-19. Scope: SG2-M01, M02, M03, L01, L02 and the SG-2R follow-up fixes are closed as implemented and locally tested (T1/T2); SG2-M04 is closed as a design, with its enforcement open as the K2 gates. Qualifications: no T3 run; the mutation limitations above; the follow-up fixes and these dispositions have no independent verification recorded in this repository; it is not an audit (QCAI has not run) and not a release or deployment clearance.

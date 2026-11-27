@@ -1,0 +1,14 @@
+build exit 0
+fmt exit 0
+lint exit 0
+forge-test exit 0
+layout-selftest exit 0
+layout exit 0
+pins exit 0
+typecheck exit 0
+eslint exit 0
+prettier exit 0
+npmtest exit 0
+e2e exit 0
+patterns exit 0
+k2-mutants exit 0

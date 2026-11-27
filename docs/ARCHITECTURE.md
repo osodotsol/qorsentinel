@@ -234,7 +234,7 @@ ARM-1…ARM-9 (with 9c) for both `L` and `R` run at **one pinned block** (`armin
 
 **What the pre-transfer checks prove, and what they do not.** Proven before the transfer: `L`'s bindings equal the plan (ARM-2), its code is the reviewed build (ARM-3), the proxy's real admin is the bound ProxyAdmin and both are the pinned OZ build (ARM-4), the installed implementation and its initialisation state are as planned (ARM-5/6), the registry holds exactly the fingerprinted key (ARM-7), `L`'s diagnostics are green and it is unarmed (ARM-8/8b), and the same code with the same guardian and pin, once armed, reaches `pqcVerify` and refuses a junk approval (ARM-9), and shows `nonce() == 1` (ARM-9c; this proves that a genuine approval executed **only together with the K2 gates below**), with the live verifier agreeing with the SDK (ARM-9d). **Not proven before the transfer:** that `L` itself, armed, reaches `pqcVerify`. `L` and `R` differ only in their address and in the `proxy` / `proxyAdmin` immutables, which the signature path reads only to build the message and to check ownership. ARM-11 closes that gap, but only after the irreversible step.
 
-**K2 pre-transfer gates (mandatory; owner, 2026-11-27; not built).** `armingGate` compares runtime code and reads current state. It does not check how the contracts were created, nor which operation produced `nonce() == 1`: creation code can write any storage (including `nonce`) and still return the genuine runtime code, and the gate accepts whatever implementation the `twin` plan names (SG2R R-M04-B). Therefore `transferOwnership` on the real ProxyAdmin is **not authorised** until all of the following are implemented, have negative tests, and pass:
+**K2 pre-transfer gates (mandatory; owner, 2026-11-27; implemented in `tools/src/k2/`, tested on a local node only; never run on diana).** `armingGate` compares runtime code and reads current state. It does not check how the contracts were created, nor which operation produced `nonce() == 1`: creation code can write any storage (including `nonce`) and still return the genuine runtime code, and the gate accepts whatever implementation the `twin` plan names (SG2R R-M04-B). Therefore `transferOwnership` on the real ProxyAdmin is **not authorised** until all of the following are implemented, have negative tests, and pass:
 
 | Gate | Requirement (every comparison against the deployment plan and the local build; any missing or mismatching item aborts) |
 |---|---|
@@ -248,7 +248,18 @@ ARM-1…ARM-9 (with 9c) for both `L` and `R` run at **one pinned block** (`armin
 | K2-8 Resulting V2 state | `P_t`'s implementation slot is V2, `version() == "2"`, `Initializable` 2, `depositCap` equals the signed cap, owner and balances preserved, `R.nonce() == 1` |
 | K2-9 Previously stated obligations | ARM-5b preflight bound to the exact artefact (a hand-supplied pass defeats INV-20); ARM-9d in the same session |
 
-The creation inputs, receipts and logs come from the same untrusted RPC (T-31): record them and cross-check them against a second source (the explorer) before the transfer. After the transfer, ARM-10/11 and the first genuine approval on the real lock are recorded.
+**How the gate enforces them (`runK2Gate`, `tools/src/k2/gate.ts`).**
+- **Pinned artifacts:** the local build must equal `tools/pins/build-pins.json` (creation and runtime bytecode of the lock, proxy, ProxyAdmin, V1, V2, and the probe file). The pin file is reviewed with the commit.
+- **Two sources (T-31):** every chain fact, including transactions, receipts and logs, is read from two RPC endpoints and must be identical; a missing answer or any difference aborts. The pinned block is the lower head, and heads more than 10 blocks apart abort. Refused as not independent: the same URL, and two remote endpoints under one registrable domain (K2-R1). **That rule is necessary, not sufficient:** two domains can lead to one backend; real independence is the operator's attestation, and two endpoints of one operator are never independent.
+- **Provenance (K2-1…K2-3), beyond the table:** each created address must equal `CREATE(sender, nonce)`; the ProxyAdmin must equal `CREATE(proxy, 1)`, be set by that creation's single `AdminChanged` and be born owned by the deployer.
+- **History (K2-4), beyond the table:** the **real** proxy's only `Upgraded` event and only `AdminChanged` must be its creation's, so an upgrade-and-revert by the classical key before the transfer is detected; the real lock has executed nothing.
+- **Integrity of what is read (K2-R3, R8, R12, R13, R14):** every transaction is rebuilt from its fields and must hash to its hash and recover its sender; transactions and receipts must carry the canonical block's hash; the gate block's hash is re-checked at the end and before the transfer; the V1 snapshot is re-read at its own block; a run recorded as live must find a pinned diana block hash. Receipts, logs, state and call results are **not** authenticated (they rest on the two sources).
+- **Preflight (ARM-5b, K2-9):** run by the gate on the code read from chain, which must be the pinned code; a hand-supplied "passed" is not accepted. It covers CI-1, CI-3, CI-4, contract creation and a CI-2 constant heuristic; **not** CI-5, CI-6 or CI-7, nor runtime-computed or caller-chosen storage keys and call targets (known false negatives are pinned by tests, K2-R15). The assurance for V1 and V2 is their pinned, reviewed bytecode, not the preflight.
+- **Live probes (ARM-9d):** run by the gate at the pinned block over the 19 public triples, with the argument-order control.
+- **Freshness (K2-F):** head time within 120 s of the local clock; deployment at most 4 h old; rehearsal at most 2 h old; a result is usable for 300 s, in the process that produced it.
+- **No sending:** `prepareTransfer` re-checks freshness, the real lock (ARM-1…ARM-8b) and the real proxy's history at a new head, and returns the **unsigned** `transferOwnership` call. Sending it (D5) is the owner's separate act. The call carries `chainId`, `gateBlockHash` and `notAfter` (gate time + 300 s); the sender must enforce them (DEPLOYMENT §3c).
+
+The V1 snapshot of K2-4 is recorded by the orchestrator **and re-read from both sources at its block** (K2-R8); this needs historical state on both sources (worked 100,000 blocks back on 2026-11-27). After the transfer, ARM-10/11 and the first genuine approval on the real lock are recorded. Review: [adversarial self-review](reviews/2026-11-27-K2-adversarial.md).
 
 **Residual risks of the irreversible transfer** (accepted only by the owner, before D5):
 - **ARM-11 or the first real upgrade fails after the transfer** for a reason the twin could not show (an `L`-specific deployment defect not caught by ARM-2/3/4, or a platform change between the gate and D5). Then `P` can never be upgraded again: the lock has no exit (FR-15, D-12). For the demo, redeploy a new stack and mark the old one inert in the evidence; for a real protocol this is a permanent loss of upgradeability.
@@ -256,7 +267,23 @@ The creation inputs, receipts and logs come from the same untrusted RPC (T-31): 
 - **One untrusted RPC** (T-31): a lying endpoint could make every read look correct. Mitigation: the explorer cross-check of the recorded blocks; no automated second source yet.
 - **The twin's own transfer** of `PA_t` is irreversible too; `P_t` is throwaway and holds no value.
 - **The guardian signs one extra approval** (for `R`). It is bound to `R`'s address, so it cannot authorise anything on `L`; the guardian must still read it before signing.
-- **Preflight (ARM-5b) is not built**, so the gate cannot pass today; supplying a passing preflight record by hand would defeat INV-20.
+- **Preflight is a bytecode heuristic** (see above): a clean result is not proof of compatibility (CI-5…CI-7 are not covered). Only the K2 gate may supply its result; a hand-written one would defeat INV-20.
+
+#### Disposable demonstration stack vs K2-gated deployment (ADR-22, owner, 2026-11-27)
+
+| | **Disposable demonstration stack** | **K2-gated deployment** |
+|---|---|---|
+| Purpose | live demonstration of PQ-approved and refused upgrades on diana | protecting a proxy that matters |
+| Contracts | its own throwaway `TransparentUpgradeableProxy`, `ProxyAdmin` and lock; demo vaults; no user funds | the real `P`, `PA`, `L`, plus the rehearsal twin |
+| Ownership transfer | the throwaway `ProxyAdmin` to its lock, after ARM-1…ARM-8b | only after ARM-1…ARM-9 **and** K2-1…K2-9 (INV-20), through two agreeing independent sources |
+| Rehearsal | none beyond the demonstration itself | the twin, exercised by a genuine approval |
+| Chain facts | **single operator** (see below), never "independent" or "verified" | two independent sources |
+| Claim allowed | "a lock on a demonstration stack on diana, deployed by this tool" | none today: **not performed** (no independent second source) |
+
+A demonstration deployment is **not** a K2 rehearsal and **not** a K2-gated deployment: it has its own record schema (`qorsentinel.demo-record/v1`) that the K2 gate rejects.
+
+**Single-operator trust assumption.** Every public diana interface (EVM RPC, consensus RPC, REST, explorer) is run by one operator behind one edge (SOURCES E-32, E-33). For the demonstration stack, every fact read before or after a transaction (network identity, nonce, window, code, receipts) is **that operator's claim**; the tools verify their own transactions' contents and hashes locally, and nothing else independently. If the operator, its edge or its node lied, the demonstration evidence could be wrong. Consequences are limited to the disposable stack and test funds. The same assumption applies to the chain itself (platform trust). The assumption is **not** extended to INV-20's real transfer, whose two-source rule is unchanged.
+
 
 ### 5.4 Rotation and availability limits of the pinned key *[QS-F01]*
 

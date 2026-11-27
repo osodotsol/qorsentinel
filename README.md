@@ -2,7 +2,7 @@
 
 **Protect the code behind the contract.**
 
-> **Status (2026-11-27): contracts and command-line tools implemented and tested locally; nothing of the product is deployed.** `UpgradeLock`, its libraries and the demo vaults are in `contracts/`; the guardian fingerprint, approval-signing, window and arming-check tools are in `tools/`. There is **no deployment script and no frontend yet**, and **no `UpgradeLock` exists on any chain**. Review SG-2 found no Critical or High issue; the owner closed its findings for the testnet MVP only (2026-11-27), with deployment gates still open. It is not an audit and not a release clearance. Built for *Build Before Q-Day: The QoreChain Developer Fest*, category **Post-Quantum dApp**, on the QoreChain **diana testnet** only.
+> **Status (2026-11-27): contracts and command-line tools implemented and tested locally; nothing of the product is deployed.** `UpgradeLock`, its libraries and the demo vaults are in `contracts/`; the guardian fingerprint, approval-signing, window, arming-check and deployment-gate (K2) tools are in `tools/`. There is **no live deployment sender and no frontend yet**, and **no `UpgradeLock` exists on any chain**. Review SG-2 found no Critical or High issue; the owner closed its findings for the testnet MVP only (2026-11-27), with deployment gates still open. It is not an audit and not a release clearance. Built for *Build Before Q-Day: The QoreChain Developer Fest*, category **Post-Quantum dApp**, on the QoreChain **diana testnet** only.
 
 ## The problem
 
@@ -24,13 +24,29 @@ Intended to be demonstrated live on diana (not yet run):
 
 **Scope of the guarantee:** these hold for implementations without alternate upgrade paths (no UUPS surface, no writes to the proxy's admin or implementation slots, no caller-steerable `delegatecall`, no reachable `SELFDESTRUCT`) and for a proxy that was verified before the lock was armed. The lock controls the `ProxyAdmin` path; it cannot inspect code. Details: [docs/INVARIANTS.md](docs/INVARIANTS.md).
 
+## Security & Verification
+
+**Not audited. Not deployed. Every result below is local: T1 (mocked precompiles, local node) or T2 (real ML-DSA-87, verified offline). No product component has run live on diana (T3).**
+
+| Topic | Summary | Evidence |
+|---|---|---|
+| What is enforced | Upgrades through the `ProxyAdmin` need an ML-DSA-87 approval of the exact upgrade, under the pinned guardian key; conditions apply | [Invariants](docs/INVARIANTS.md), [threat model](docs/THREAT_MODEL.md), [security policy](SECURITY.md) |
+| Reviews | An independent review of the contracts and tools (Codex, SG-2): no Critical or High, four Medium, two Low; remediated. An external AI review of that remediation (static): further fixes. A follow-up of those fixes accepted the scoped remediation, with no live clearance (as reported by the owner). **The K2 code has no independent review**; an adversarial self-review found and fixed 14 defects ([report](docs/reviews/2026-11-27-K2-adversarial.md)) | [Review record](docs/reviews/README.md) |
+| Contract tests | 193 tests; fuzz and invariants; 100% coverage of the six `src` units; no contract source change since those runs | [SG-2R evidence](docs/evidence/SG2R/README.md) |
+| Tool tests | Unit and local-node tests, with negative cases for every K2 gate (not for every check inside them) | [K2 evidence](docs/evidence/K2/README.md), [K2 review evidence](docs/evidence/K2-review/README.md) |
+| Mutation testing | Retained **with two limits**: a transient failure can count as a kill, and a failed run's size is not compared with the baseline. Surviving mutants are classified by the implementer | [Dispositions](docs/reviews/2026-11-27-SG2R-ChatGPT-dispositions.md), [survivors](docs/evidence/SG2R/systematic-mutation.md) |
+| Arming and deployment gates | Before the irreversible ownership transfer: ARM-1…ARM-9 and K2-1…K2-9, from two agreeing sources; the tools never send the transfer | [Architecture §5.3](docs/ARCHITECTURE.md), [deployment §3c](docs/DEPLOYMENT.md) |
+| Live demonstration (planned) | A **disposable demonstration stack** on diana, not K2-gated, trusting **one operator** for chain facts. A K2-gated deployment is **not** performed | [ADR-22](docs/DECISIONS.md), [architecture §5.3](docs/ARCHITECTURE.md) |
+| Static analysis and secrets | Slither findings recorded (K1); Gitleaks on history | [K1 evidence](docs/evidence/K1/README.md) |
+| Open | QCAI audit not run; CI never run; no live run; single guardian and no exit path; live precompile behaviour inside a mined deployment (A-06) unproven | [Progress](PROGRESS.md), [security policy](SECURITY.md) |
+
 ## Documentation
 
 Start at [docs/INDEX.md](docs/INDEX.md). Key documents: [requirements](docs/PRODUCT_REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [threat model](docs/THREAT_MODEL.md), [invariants](docs/INVARIANTS.md), [testing](docs/TESTING_STRATEGY.md), [plan](docs/SDLC.md), [progress](PROGRESS.md).
 
 ## Limitations (by design)
 
-Testnet only: the PQC precompiles are not active on QoreChain mainnet. Authorisation is not code review: an approved implementation can still be malicious. There is a single guardian whose key hash is pinned: rotating or losing that key makes the lock permanently inert and, in the MVP, strands upgrade authority (multi-guardian and an exit path are on the [roadmap](ROADMAP.md)). The work has not been independently audited. See [SECURITY.md](SECURITY.md).
+Testnet only: the PQC precompiles are not active on QoreChain mainnet. Authorisation is not code review: an approved implementation can still be malicious. There is a single guardian whose key hash is pinned: rotating or losing that key makes the lock permanently inert and, in the MVP, strands upgrade authority (multi-guardian and an exit path are on the [roadmap](ROADMAP.md)). The work has not been independently audited. See [Security & Verification](#security--verification) and [SECURITY.md](SECURITY.md).
 
 ## Credits (to be completed as dependencies are added)
 

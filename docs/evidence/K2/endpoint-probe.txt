@@ -1,0 +1,59 @@
+utc: 2026-11-27T17:52:02.349Z
+## DNS
+evm-testnet.qore.host: 104.18.12.139,104.18.13.139
+rpc-testnet.qore.host: 104.18.12.139,104.18.13.139
+api-testnet.qore.host: 104.18.13.139,104.18.12.139
+evm-ws-testnet.qore.host: 104.18.12.139,104.18.13.139
+explore.qore.network: 18.65.39.78,18.65.39.17,18.65.39.23,18.65.39.62
+download.qore.host: 104.18.12.139,104.18.13.139
+## EVM JSON-RPC
+web3_clientVersion: "Version dev ()\nCompiled at  using Go go1.26.11 (amd64)"
+eth_chainId: "0x2648"
+net_version: "9800"
+eth_syncing: false
+eth_blockNumber: "0xa5c020"
+latest block: {"number":"10862625","hash":"0x7b49c37a88a9bbe8d515efef1467675440e031a2135776ab58e2193fccab589c","parentHash":"0x74b4b7c9936770952f80dc6e96c493ff2751ec68a7041e76f1e8151d6a95ac6f","stateRoot":"0x67ec5fda3cd0652df23a363546be09368ee222c026f7b1f2312e1d01a6cb42ce","receiptsRoot":"0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"}
+tag finalized: 0
+tag safe: 0
+creation tx fields: accessList,blockHash,blockNumber,chainId,from,gas,gasPrice,hash,input,maxFeePerGas,maxPriorityFeePerGas,nonce,r,s,to,transactionIndex,type,v,value,yParity
+creation tx.to: null
+creation tx nonce/type: {"nonce":"0x3","type":"0x2","from":"0x6807a9109dd5092926a6f67b7b7d08b9f1c95df8"}
+creation receipt fields: blockHash,blockNumber,contractAddress,cumulativeGasUsed,effectiveGasPrice,from,gasUsed,logs,logsBloom,status,to,transactionHash,transactionIndex,type
+receipt: {"status":"0x1","contractAddress":"0x55368af1c12589083a036d8f9b85d7b89da369bf","logs":0,"blockHash":"0x422f29e96ffa0571cea889ec71e197bfdbb4472f9720f3129b9d98dabc27bf30"}
+CREATE(from,nonce) == contractAddress: true
+eth_getRawTransactionByHash: ERROR {"code":-32601,"message":"the method eth_getRawTransactionByHash does not exist/is not available"}
+eth_getBlockReceipts(creation block): {"receipts":1}
+creation block hash consistent: true
+## historical state (pruning)
+eth_getCode head-10: ok (1805 bytes)
+eth_getCode head-100: ok (1805 bytes)
+eth_getCode head-1000: ok (1805 bytes)
+eth_getCode head-10000: ok (1805 bytes)
+eth_getCode head-100000: ok (1805 bytes)
+eth_getProof: {"keys":"address,accountProof,balance,codeHash,nonce,storageHash,storageProof","accountProofItems":2,"firstItem":"0x0acd060a150155368af1c12589083a036d8f9b"}
+eth_getLogs (no address, 2000 blocks): {"count":114,"fields":"address,blockHash,blockNumber,blockTimestamp,data,logIndex,removed,topics,transactionHash,transactionIndex"}
+## consensus RPC (CometBFT)
+status: {"http":200,"network":"qorechain-diana","nodeId":"9952bac72f3e32faebc854eecf8bb7a01b0a9cec","moniker":"rpc0-ovh","version":"0.38.26","appHeight":"10862632","earliest":"8790799","catchingUp":false,"validatorPowerOfThisNode":"0"}
+validators: {"total":"4","powers":"84617684923,84517785940,84517687300,84517686010","keyTypes":"tendermint/PubKeyEd25519"}
+net_info: 403 <!DOCTYPE html>
+<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->
+<!--[if IE 7]>    <html class
+block?height=10752329: {"hash":"422F29E96FFA0571CEA889EC71E197BFDBB4472F9720F3129B9D98DABC27BF30","equalsEvmBlockHash":true}
+commit?height=10752329: {"canonical":true,"signatures":4}
+block_results?height=10752329: {"txResults":1}
+tx_search by EVM hash: {"total":"1","nativeHash":"EB1D7B976441D275440963F3D5CB403B62976387F51FA629C8AA75D9E1C9BAA0"}
+## REST (LCD)
+node_info: {"http":200,"nodeId":"9952bac72f3e32faebc854eecf8bb7a01b0a9cec","moniker":"rpc0-ovh","appVersion":"","cors":null}
+tx by EVM hash: {"http":200,"txs":1,"height":"10752329","msg":"/cosmos.evm.vm.v1.MsgEthereumTx"}
+/cosmos/evm/vm/v1/codes/0x55368af1c12589083a036d8f9b85d7b89da369bf: 200 {"code":"YIBgQFI0gBVhAA9XX1/9W1BgBDYQYQCFV181YOAcgGOFJykVEWEAWFeAY4UnKRUUYQDdV4BjoWnOCRRhA
+/cosmos/evm/vm/v1/storage/0x55368af1c12589083a036d8f9b85d7b89da369bf/0x0: 200 {"value":"0x0000000000000000000000000000000000000000000000000000000000000001"}
+## WebSocket
+EVM ws eth_getTransactionReceipt: {"id":1,"jsonrpc":"2.0","result":"0x2648"}
+
+EVM ws receipt call: {"id":2,"jsonrpc":"2.0","result":{"blockHash":"0x422f29e96ffa0571cea889ec71e197bfdbb4472f9720f3129b9d98dabc27bf30","blockNumber":"0xa41149","contractAddress":"0
+consensus ws status: {"jsonrpc":"2.0","id":1,"result":{"node_info":{"protocol_version":{"p2p":"8","block":"11","app":"0"},"id":"979491977ad027ec14e247ad18a18b02f0a93389","listen_add
+requests made: 35
+
+## follow-up: transaction rebuilt from eth_getTransactionByHash fields
+type 0x2 rebuilt keccak == hash: true
+recovered sender == from: true

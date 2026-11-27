@@ -2,9 +2,9 @@
 
 ## Active milestone
 
-**K2: implemented, adversarially self-reviewed and fixed (2026-11-27); uncommitted; awaiting the owner. Not independently reviewed; never run on diana.** Evidence: [K2](docs/evidence/K2/README.md), [K2 review](docs/evidence/K2-review/README.md). Report: [K2 adversarial self-review](docs/reviews/2026-11-27-K2-adversarial.md). SG-2 is closed in a limited scope (committed at `cf8330d`). Phase 0C is complete except G0C-15 (QCAI access) and G0C-17 (QoreX signing).
+**Disposable demonstration stack (ADR-22): scoped sender implemented, dry run only; uncommitted; nothing sent.** K2 and its remediation are committed (`eca1b87`; no remote); K2 stays unreviewed independently and unused on diana. Evidence: [DEMO](docs/evidence/DEMO/README.md).
 
-Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) the submission path, recommended: live deployment and live rehearsal on the twin, **no real ProxyAdmin transfer**; (2) whether to pursue [ADR-21](docs/DECISIONS.md) (testnet single-operator mode, Proposed, not implemented) or a self-run node; (3) an independent review of K2; (4) commit. **No `transferOwnership` of the real ProxyAdmin is authorised.**
+Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) approve enabling live sending (key-file loading and `--broadcast`) and each funded step; (2) confirm INV-20 does not cover the disposable stack; (3) commit the sender; (4) whether the demonstration scenarios (approved upgrade, refusals) get their own tooling before 29 Nov.
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3 days remain to the feature freeze.
@@ -23,7 +23,29 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
 | Code | K2 (`tools/src/k2`, uncommitted) on `cf8330d`; SG-2 remediation and SG-2R external-review fixes committed on top of `f83b521` (tools, tests, mocks, layout script, arming checks, mutation runners); no `contracts/src` change since H5 |
-| Git repository | Local, branch `main`, 10 commits, no remote |
+| Git repository | Local, branch `main`, 11 commits, no remote |
+
+## Session log — 2026-11-27 (Claude Code, Sonnet 5.5): demonstration-stack sender
+
+**Authorised (owner):** disposable demonstration stack; preserve K2 gates; defer ADR-21 and a node; document single-operator trust and rehearsal vs K2-gated; verify and commit the K2 remediation; implement the scoped sender in dry-run mode with negative tests and evidence. **Not done:** real-key access, live broadcast, ownership transfer, push, commit of the sender, dependency install, contract change.
+
+**Commit `eca1b87`** (K2 and review remediation, 69 files): staged blobs matched the manifest (67 entries), history scan clean (11 commits), only the known `DEPLOYMENT.md:12` false positive; the exact-value key scan was not run (no key access).
+
+**Built (uncommitted):** `tools/src/demo/`, `tools/src/cli/demo.ts` (`npm run demo`: budget, plan, check — no sending), `tools/pins/demo-pins.json`, `tools/test/e2e/demo.e2e.ts`, mutation set `demo`. K2 code, pins and gate unchanged.
+
+**Found and fixed in my own sender while testing:** `budget --phase arm` used a wrong placeholder; a raw ArmingError could escape, and a check failing after the transfer could have read as "nothing sent"; the arm dry run did not run the arming checks; a transport that retries could resend (replaced by a one-request broadcaster); a stop midway did not say earlier steps were sent.
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| `demo.e2e.ts` (anvil, mocked precompiles, test key from a public label, stand-in window and REST) | T1 | 12/12 |
+| `demo` mutation set (20) | T1 | 20/20 killed (first run 15; 5 test gaps fixed) |
+| Typecheck, ESLint, Prettier; all 183 mutant definitions match | static | clean |
+| diana gas price and base fee (read-only) | T3 | 112.5 / 100 gwei |
+| Contract tests, other mutation sets, K2 tests | — | not rerun: unchanged since `eca1b87` |
+
+**Estimated cost:** about 0.72 QOR expected, 1.03 QOR upper bound (details in the evidence).
+
+**Open:** execution not wired to the command line; A-06 unproven; diana window, receipt and log behaviour unverified from this sender; the demonstration scenarios have no sender; not independently reviewed; INV-20 interpretation (ADR-22) to confirm. **Stopped at the approval gate.**
 
 ## Owner decisions — 2026-11-27
 

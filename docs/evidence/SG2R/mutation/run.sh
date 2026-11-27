@@ -123,6 +123,12 @@ case "$suite" in
     cp -r "$REPO/tools/pins" "$WORK/tools/"
     node tools-mutants.mjs k2 "${@:2}"
     ;;
+  demo)
+    contracts_copy # the local-node test deploys from contracts/out
+    tools_copy
+    cp -r "$REPO/tools/pins" "$WORK/tools/"
+    node tools-mutants.mjs demo "${@:2}"
+    ;;
   selftest) node "$HERE/runner-selftest.mjs" "$REPO" "$HERE/run.sh" ;;
   guard) printf 'accepted %s\n' "$WORK" ;; # used by the self-test: checks the scratch path and does nothing else
   *) die "unknown suite: $suite" ;;

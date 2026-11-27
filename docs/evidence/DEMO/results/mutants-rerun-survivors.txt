@@ -1,0 +1,7 @@
+BASELINE | 12 tests passed
+S-03 demo pins unchecked | KILLED by 1 test(s), first: dry run and deployment preconditions refuse every mismatch, with nothing sent [18s]
+S-05 expiry ignored | KILLED by 1 test(s), first: an expired plan is refused although the head and this clock agree [16s]
+S-16 other hash accepted | KILLED by 1 test(s), first: any doubt after the hand-over is outcome-unknown: one send, never a resend [17s]
+S-19 funded vault accepted | KILLED by 1 test(s), first: arming refuses a wrong record, a funded vault, a wrong window scope and a replaced admin [21s]
+S-20 broadcaster follows redirects | KILLED by 1 test(s), first: the broadcaster makes exactly one request: no retry on an error, a hang or a redirect [19s]
+TOTAL 5: killed 5, survived 0, invalid 0, timeout 0, broken 0

@@ -112,6 +112,10 @@ npm run k2 -- gate --plan plan.json --record record.json --fingerprint guardian.
 
 **Single-operator mode of K2:** not available. Proposed only ([ADR-21](DECISIONS.md)); it needs owner approval, and same-operator endpoints are never treated as independent.
 
+### 3d. Demonstration-stack sender (`tools/src/demo`, ADR-22)
+
+`npm run demo -- budget | plan | check` — **dry run only**: it reads, derives and checks; it opens no key file and sends nothing, and refuses `--broadcast` and `--key-file`. Execution (`executeDeploy`, `executeArm`) exists and is tested on a local node only; wiring it to the command line needs owner approval. Checks, cost estimate and the live session steps: [docs/evidence/DEMO](evidence/DEMO/README.md).
+
 ## 4. Smoke and security acceptance tests (milestone L)
 
 Run by `tools/demo` scripts; each writes `docs/evidence/<date>-<id>.json` (tx hash, block, status, gasUsed, implementation slot before/after, RPC, commit).

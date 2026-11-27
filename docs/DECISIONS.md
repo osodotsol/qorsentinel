@@ -186,7 +186,7 @@ As accepted, the amendment also includes: ARM-4 requires the proxy's **immutable
 
 **Decision.** Deploy a **disposable demonstration stack** (own proxy, ProxyAdmin and lock, demo vaults, no user funds) with a scoped, single-operator sender; demonstrate on it. Do **not** transfer a real ProxyAdmin. All K2 gates are preserved unchanged. ADR-21 (single-operator K2 mode) and running an independent node are **deferred**.
 
-**Consequences.** Every live claim is about the demonstration stack and states the single-operator trust assumption (ARCHITECTURE §5.3). The record schema differs from K2's and the K2 gate rejects it. **Open interpretation to confirm:** INV-20 speaks of `PA.transferOwnership(L)`, the notation for the real deployment; this decision treats the demonstration stack's throwaway transfer, like the K2 twin's, as outside it. INV-20 was not edited.
+**Consequences.** Every live claim is about the demonstration stack and states the single-operator trust assumption (ARCHITECTURE §5.3). The record schema differs from K2's and the K2 gate rejects it. **Scope (owner, 2026-11-27):** INV-20 now states that the demonstration stack's throwaway transfer, like the K2 twin's, is outside it, and only under the conditions it lists; the real transfer and the K2 gates are unchanged.
 
 
 ## ADR-20 MVP console: one page, optional browser signing — *Accepted (owner, 2026-11-26)*

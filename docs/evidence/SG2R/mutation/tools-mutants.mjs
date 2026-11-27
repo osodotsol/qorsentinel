@@ -214,10 +214,37 @@ const K2 = [
   ["K-30 plan may carry extra fields", RC, "  if (got !== [...keys].sort().join()) {", "  if (false) {"],
 ];
 
+// Demonstration-stack sender (ADR-22)
+const DP = "src/demo/plan.ts";
+const DX = "src/demo/execute.ts";
+const DEMO = [
+  ["S-01 identity check skipped", DP, "  await (deps.identity ?? assertDianaChain)(deps.reader);\n", ""],
+  ["S-02 REST network unchecked", DP, "  if (cosmosId !== \"qorechain-diana\")\n", "  if (false)\n"],
+  ["S-03 demo pins unchecked", DP, "    fail(\"the demonstration's MaliciousV2 build differs from its pin\");", "    void 0;"],
+  ["S-04 plan transactions trusted", DP, "  if (norm(plan.txs) !== norm(expected as PlannedDemoTx[])) {", "  if (false) {"],
+  ["S-05 expiry ignored", DP, "  if (now > BigInt(plan.notAfter) || head.timestamp > BigInt(plan.notAfter)) {", "  if (false) {"],
+  ["S-06 block binding ignored", DP, "  if (!same((await deps.reader.block(number)).hash, plan.planBlock.hash)) {", "  if (false) {"],
+  ["S-07 sequence mismatch ignored", DP, "  if (pending !== info.sequence) {", "  if (false) {"],
+  ["S-08 expected nonce ignored", DP, "  if (expected !== undefined && pending !== expected) {", "  if (false) {"],
+  ["S-09 window problems ignored", DP, "  if (problems.length > 0) fail(`window:", "  if (false) fail(`window:"],
+  ["S-10 oversized window accepted", DP, "    if (w.remainingTxs > need.txs + 1n)\n", "    if (false)\n"],
+  ["S-11 balance unchecked", DP, "  if (balance < need.valueUqor)\n", "  if (false)\n"],
+  ["S-12 gas price above cap accepted", DP, "  if (price > i.maxFeePerGas) {", "  if (false) {"],
+  ["S-13 guardian key unchecked", DP, "  if (!registered || alg !== 1 || !proven || !same(keccak256(key), i.guardianKeyHash)) {", "  if (false) {"],
+  ["S-14 signed bytes unchecked", DX, "  if (mismatches.length) refuse(", "  if (false) refuse("],
+  ["S-15 signer identity unchecked", DX, "  if (!same(signer, plan.deployer)) refuse(\"a signature of another account\");\n", ""],
+  ["S-16 other hash accepted", DX, "  if (typeof reported !== \"string\" || !same(reported, hash)) {", "  if (false) {"],
+  ["S-17 send retried", DX, "    reported = await broadcaster.sendRaw(raw);", "    reported = await broadcaster.sendRaw(raw).catch(() => broadcaster.sendRaw(raw));"],
+  ["S-18 arm without checks", DX, "  const before = await checkBeforeTransfer(deps.reader, arming, b.build, head.number);", "  const before = { checks: [], block: head.number.toString(), chainId: \"9800\", slots: { admin: \"0x0\", implementation: \"0x0\", initializable: \"0x0\" } } as never;"],
+  ["S-19 funded vault accepted", DX, "    (await deps.reader.balance(deployed.proxy.address, head.number)) !== 0n\n  ) {", "    (await deps.reader.balance(deployed.proxy.address, head.number)) !== 0n && false\n  ) {"],
+  ["S-20 broadcaster follows redirects", DX, "        redirect: \"error\",\n", ""],
+];
+
 const SETS = {
   signing: [SIGNING, ["test/approve.test.ts", "test/keyfile.test.ts", "test/fixtures.test.ts"]],
   window: [WINDOW, ["test/window.test.ts", "test/reads.test.ts"]],
   arming: [ARMING, ["test/arming.test.ts", "test/e2e/arming.e2e.ts"]],
+  demo: [DEMO, ["test/e2e/demo.e2e.ts"]],
   k2: [K2, ["test/k2.test.ts", "test/k2-review.test.ts", "test/e2e/k2.e2e.ts"]],
 };
 // `node tools-mutants.mjs check`: every definition must still match its source exactly once (run before a campaign).

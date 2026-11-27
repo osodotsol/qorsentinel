@@ -1,0 +1,38 @@
+// Local anvil only: gas used by each demo-stack deployment transaction (mocked precompiles).
+import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const root = process.argv[2];
+const require = createRequire(`${root}/tools/package.json`);
+const { createPublicClient, createWalletClient, defineChain, encodeAbiParameters, encodeFunctionData, getContractAddress, http, keccak256, parseAbi, parseAbiParameters, concatHex, toHex } = require("viem");
+const PORT = 8600 + (process.pid % 300);
+const RPC = `http://127.0.0.1:${PORT}`;
+const art = (f, n) => JSON.parse(readFileSync(`${root}/contracts/out/${f}/${n}.json`, "utf8"));
+const chain = defineChain({ id: 9800, name: "l", nativeCurrency: { name: "Q", symbol: "Q", decimals: 18 }, rpcUrls: { default: { http: [RPC] } } });
+const pub = createPublicClient({ chain, transport: http(RPC) });
+const w = createWalletClient({ chain, transport: http(RPC) });
+const anvil = spawn("anvil", ["--chain-id", "9800", "--port", String(PORT), "--silent"], { stdio: "ignore" });
+for (let i = 0; i < 100; i++) { try { await pub.getChainId(); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+const [d] = await w.getAddresses();
+const MOCK = parseAbi(["function setByInput()", "function respond(bytes input, bytes raw)", "function setOracle()"]);
+const PQC = parseAbi(["function pqcKeyStatus(address) view returns (bool,uint8,bytes,bool)"]);
+const mock = art("MockPqcPrecompile.sol", "MockPqcPrecompile").deployedBytecode.object;
+for (const a of ["0x0000000000000000000000000000000000000a01", "0x0000000000000000000000000000000000000a02"]) await pub.request({ method: "anvil_setCode", params: [a, mock] });
+const send = async (to, data) => { const h = await w.sendTransaction({ account: d, to, data }); return pub.waitForTransactionReceipt({ hash: h }); };
+const guardian = "0x00000000000000000000000000000000000c0de9";
+const key = toHex(Uint8Array.from({ length: 2592 }, (_, i) => i & 0xff));
+await send("0x0000000000000000000000000000000000000a02", encodeFunctionData({ abi: MOCK, functionName: "setByInput" }));
+await send("0x0000000000000000000000000000000000000a02", encodeFunctionData({ abi: MOCK, functionName: "respond", args: [encodeFunctionData({ abi: PQC, functionName: "pqcKeyStatus", args: [guardian] }), encodeAbiParameters(parseAbiParameters("bool,uint8,bytes,bool"), [true, 1, key, true])] }));
+const out = {};
+const create = async (name, data) => { const r = await send(undefined, data); out[name] = r.gasUsed.toString(); return r.contractAddress; };
+const v1 = await create("v1", art("DemoVaultV1.sol", "DemoVaultV1").bytecode.object);
+await create("v2", art("DemoVaultV2.sol", "DemoVaultV2").bytecode.object);
+await create("malicious", art("MaliciousV2.sol", "MaliciousV2").bytecode.object);
+const init = encodeFunctionData({ abi: parseAbi(["function initialize(address)"]), functionName: "initialize", args: [d] });
+const proxy = await create("proxy", concatHex([art("TransparentUpgradeableProxy.sol", "TransparentUpgradeableProxy").bytecode.object, encodeAbiParameters(parseAbiParameters("address,address,bytes"), [v1, d, init])]));
+const admin = getContractAddress({ from: proxy, nonce: 1n });
+const lock = await create("lock", concatHex([art("UpgradeLock.sol", "UpgradeLock").bytecode.object, encodeAbiParameters(parseAbiParameters("address,bytes32,address,address,uint256"), [guardian, keccak256(key), proxy, admin, 9800n])]));
+const r = await send(admin, encodeFunctionData({ abi: parseAbi(["function transferOwnership(address)"]), functionName: "transferOwnership", args: [lock] }));
+out.arm = r.gasUsed.toString();
+console.log(JSON.stringify(out));
+anvil.kill();

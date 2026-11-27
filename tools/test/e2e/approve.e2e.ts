@@ -35,8 +35,9 @@ import {
   type TestKey,
 } from "../helpers.js";
 
-// Deterministic: a fixed public test key, a fixed genesis time and anvil's fixed development accounts. Only the port
-// is chosen at run time (a free one), so that the test cannot talk to some other node already listening.
+// Deterministic apart from two things chosen at run time: a free port (so the test cannot talk to some other node) and
+// the genesis time, set to now because `approve` refuses a chain whose clock differs from this machine's (K1-F02).
+// The key is a fixed public test key and the accounts are anvil's fixed development accounts.
 const PORT = await new Promise<number>((done) => {
   const probe = createServer();
   probe.listen(0, "127.0.0.1", () => {
@@ -45,7 +46,7 @@ const PORT = await new Promise<number>((done) => {
   });
 });
 const RPC = `http://127.0.0.1:${PORT}`;
-const GENESIS_TIME = 1_795_000_000;
+const GENESIS_TIME = Math.floor(Date.now() / 1000);
 const VERIFY: Address = "0x0000000000000000000000000000000000000a01";
 const KEY_STATUS: Address = "0x0000000000000000000000000000000000000a02";
 const IMPL_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
@@ -197,6 +198,8 @@ test("approve CLI → SDK verification → contract acceptance, on a local node"
     v2,
     "--data",
     initData,
+    "--expect-nonce",
+    "0",
     "--ttl",
     "600",
     "--expect-codehash",
@@ -270,7 +273,7 @@ test("approve CLI → SDK verification → contract acceptance, on a local node"
     parseEther("100"),
   );
   assert.equal(await pub.readContract({ address: lock, abi: lockAbi, functionName: "nonce" }), 1n);
-  await assert.rejects(execute(record.signature), "replay fails");
+  await assert.rejects(execute(record.signature), /InvalidPqcSignature/, "replay fails");
 
   // the fingerprint tool against this node's registry
   const fpFile = join(key.dir, "fp.json");

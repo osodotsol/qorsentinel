@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.28;
+
+// K1 scratch (never committed): one proposed killing test per genuine test gap found by systematic mutation.
+// Each must pass on the real sources and fail on its mutant.
+import {Test} from "forge-std/Test.sol";
+import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
+import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol";
+import {TransparentUpgradeableProxy} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
+import {UpgradeLock} from "../src/UpgradeLock.sol";
+import {IUpgradeLock} from "../src/interfaces/IUpgradeLock.sol";
+import {PqcPrecompiles} from "../src/libraries/PqcPrecompiles.sol";
+import {DemoVaultV1} from "../src/demo/DemoVaultV1.sol";
+import {MockPqcPrecompile} from "./mocks/MockPqcPrecompile.sol";
+import {PqcPrecompilesHarness} from "./harness/PqcPrecompilesHarness.sol";
+
+contract GapDeployer {
+    function deploy(address g, bytes32 h, address p, address a, uint256 c) external returns (address) {
+        return address(new UpgradeLock(g, h, p, a, c));
+    }
+}
+
+contract GapTest is Test {
+    address constant KEY_STATUS = 0x0000000000000000000000000000000000000a02;
+    address guardian = address(0xAAAA);
+    address deployer = address(0xDDDD);
+    MockPqcPrecompile keyMock;
+    bytes pk;
+    address proxy;
+    ProxyAdmin admin;
+    UpgradeLock lock;
+    GapDeployer factory;
+
+    function setUp() public {
+        vm.chainId(9800);
+        vm.warp(1_795_000_000);
+        bytes memory code = address(new MockPqcPrecompile()).code;
+        vm.etch(0x0000000000000000000000000000000000000a01, code);
+        vm.etch(KEY_STATUS, code);
+        keyMock = MockPqcPrecompile(KEY_STATUS);
+        pk = new bytes(2592);
+        pk[0] = 0x01;
+        keyMock.setReturn(abi.encode(true, uint8(1), pk, true));
+        address v1 = address(new DemoVaultV1());
+        proxy = address(new TransparentUpgradeableProxy(v1, deployer, abi.encodeCall(DemoVaultV1.initialize, (deployer))));
+        admin = ProxyAdmin(address(uint160(uint256(vm.load(proxy, ERC1967Utils.ADMIN_SLOT)))));
+        lock = new UpgradeLock(guardian, keccak256(pk), proxy, address(admin), 9800);
+        factory = new GapDeployer();
+    }
+
+    function _deployFails(bytes32 hash, uint256 chain) internal {
+        (bool ok,) = address(factory).call(
+            abi.encodeCall(GapDeployer.deploy, (guardian, hash, proxy, address(admin), chain))
+        );
+        assertFalse(ok, "deployment must revert");
+    }
+
+    // #5: constructor chain check in the other direction
+    function test_Gap05_CtorRejectsSmallerExpectedChain() public {
+        _deployFails(keccak256(pk), 9799);
+        _deployFails(keccak256(pk), 1);
+    }
+
+    // #8: constructor pin check with a registry key whose hash is both smaller and larger than the pin
+    function test_Gap08_CtorRejectsMismatchInBothOrderings() public {
+        bytes32 actual = keccak256(pk);
+        _deployFails(bytes32(uint256(actual) + 1), 9800);
+        _deployFails(bytes32(uint256(actual) - 1), 9800);
+    }
+
+    // #14: status() reports the real nonce
+    function test_Gap14_StatusReportsNonce() public {
+        vm.store(address(lock), bytes32(uint256(_nonceSlot())), bytes32(uint256(3)));
+        (,,,,,,, uint256 n) = lock.status();
+        assertEq(lock.nonce(), 3);
+        assertEq(n, 3);
+    }
+
+    function _nonceSlot() internal returns (uint256) {
+        vm.record();
+        lock.nonce();
+        (bytes32[] memory reads,) = vm.accesses(address(lock));
+        return uint256(reads[0]);
+    }
+
+    // #25: keyMatchesPin is equality, not ordering: many different keys
+    function test_Gap25_StatusKeyMatchesPinOnlyForThePinnedKey() public {
+        bytes memory other = pk;
+        for (uint8 i = 2; i < 40; ++i) {
+            other[0] = bytes1(i);
+            keyMock.setReturn(abi.encode(true, uint8(1), other, true));
+            (,,,,,, bool matches,) = lock.status();
+            assertFalse(matches);
+        }
+    }
+
+    // #26: approval views reject a chain id above the expected one too
+    function test_Gap26_ViewsRejectLargerChainId() public {
+        address impl = address(new DemoVaultV1());
+        vm.chainId(9801);
+        vm.expectRevert(abi.encodeWithSelector(IUpgradeLock.WrongChain.selector, 9800, 9801));
+        lock.approvalMessage(impl, "", 0, block.timestamp);
+    }
+
+    function _owned() internal view returns (bool owned) {
+        (owned,,,,,,,) = lock.status();
+    }
+
+    // #28, #29, #30: owner() returning the wrong length, or failing with a full word, is never "owned by lock"
+    function test_Gap28_30_StatusOwnerReturnShape() public {
+        vm.mockCallRevert(address(admin), abi.encodeWithSignature("owner()"), abi.encode(address(lock)));
+        assertFalse(_owned(), "failed call returning the lock address");
+        vm.clearMockedCalls();
+        vm.mockCall(address(admin), abi.encodeWithSignature("owner()"), abi.encode(address(lock), uint256(1)));
+        assertFalse(_owned(), "two words");
+        vm.mockCall(address(admin), abi.encodeWithSignature("owner()"), abi.encodePacked(address(lock)));
+        assertFalse(_owned(), "20 bytes");
+    }
+
+    // #32: any other owner, including a numerically smaller address, is not the lock
+    function test_Gap32_StatusSmallerOwnerIsNotTheLock() public {
+        vm.mockCall(address(admin), abi.encodeWithSignature("owner()"), abi.encode(address(1)));
+        assertFalse(_owned());
+        vm.mockCall(address(admin), abi.encodeWithSignature("owner()"), abi.encode(address(type(uint160).max)));
+        assertFalse(_owned());
+        vm.mockCall(address(admin), abi.encodeWithSignature("owner()"), abi.encode(address(lock)));
+        assertTrue(_owned());
+    }
+
+    // #36: the library rejects over-long public keys, not only short ones
+    function test_Gap36_LibraryRejectsOverlongPubkey() public {
+        PqcPrecompilesHarness h = new PqcPrecompilesHarness();
+        vm.expectRevert(abi.encodeWithSelector(IUpgradeLock.GuardianKeyWrongLength.selector, 2593));
+        h.requireValidSignature(new bytes(2593), new bytes(4627), "m");
+    }
+
+    function _decodeStatus(bytes memory raw) internal returns (uint8) {
+        PqcPrecompilesHarness h = new PqcPrecompilesHarness();
+        (PqcPrecompiles.Status s,) = h.decodeKeyStatus(raw);
+        return uint8(s);
+    }
+
+    function _word(bytes memory raw, uint256 i, uint256 v) internal pure returns (bytes memory) {
+        assembly ("memory-safe") {
+            mstore(add(add(raw, 0x20), mul(i, 0x20)), v)
+        }
+        return raw;
+    }
+
+    // #44, #45: two non-canonical head words at once must still be MALFORMED
+    function test_Gap44_45_TwoDirtyFieldsAtOnce() public {
+        uint8 malformed = uint8(PqcPrecompiles.Status.MALFORMED);
+        bytes memory both = _word(_word(abi.encode(true, uint8(1), pk, true), 0, 2), 1, 256);
+        assertEq(_decodeStatus(both), malformed, "registered and algorithm dirty");
+        bytes memory offsetAndProven = _word(_word(abi.encode(true, uint8(1), pk, true), 2, 0xa0), 3, 2);
+        assertEq(_decodeStatus(offsetAndProven), malformed, "offset and proven dirty");
+    }
+}

@@ -1,9 +1,11 @@
 // qorsentinel approve
 //   npm run approve -- --rpc <url> --lock 0x.. --proxy 0x.. --implementation 0x.. [--data 0x..]
-//                      (--ttl <seconds> | --deadline <unix>) --expect-codehash 0x.. --key-file <outside repo>
+//                      (--ttl <seconds> | --deadline <unix>) --expect-codehash 0x.. --expect-nonce N --key-file <outside repo>
 //                      [--out approval.json] [--yes]
 // --expect-codehash is mandatory. Compute it from your own build of the reviewed commit, not from the RPC:
 //   cast keccak $(forge inspect <Contract> deployedBytecode)        (implementations without immutables)
+// --expect-nonce is mandatory: the number of upgrades this lock has executed according to YOUR record (0 for the
+// first). The deadline is set from this machine's clock; an RPC whose block time is off by more than 120 s is refused.
 // Reads the chain with eth_call only, shows the exact text, asks for confirmation, then signs offline. It never sends
 // a transaction and never prints secret material. The text and prompts go to stderr; the public approval record
 // (JSON) goes to stdout.
@@ -49,6 +51,7 @@ async function main(): Promise<void> {
       ttl: { type: "string" },
       deadline: { type: "string" },
       "expect-codehash": { type: "string" },
+      "expect-nonce": { type: "string" },
       "key-file": { type: "string" },
       out: { type: "string" },
       yes: { type: "boolean", default: false },
@@ -64,6 +67,7 @@ async function main(): Promise<void> {
     ...(values.ttl !== undefined && { ttlSeconds: uint("ttl", values.ttl) }),
     ...(values.deadline !== undefined && { deadline: uint("deadline", values.deadline) }),
     expectedCodehash: required("expect-codehash", values["expect-codehash"]),
+    expectedNonce: uint("expect-nonce", required("expect-nonce", values["expect-nonce"])),
   };
 
   const prepared = await prepareApproval(rpcReader(required("rpc", values.rpc)), request);

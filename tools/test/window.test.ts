@@ -3,7 +3,7 @@
 // exercised with a throwaway account whose "transport" only captures the bytes.
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -29,6 +29,9 @@ import {
   type Signer,
   type Transport,
   UnknownOutcomeError,
+  BroadcastError,
+  type BroadcastState,
+  txHashOf,
   type Wire,
 } from "../src/window/lifecycle.js";
 import {
@@ -116,7 +119,7 @@ describe("budget", () => {
     const t: PlannedTx = { gasLimit: 21_000n, maxFeePerGas: 47_619_048n, value: 0n };
     assert.equal(txCostUqor(t), 2n);
     assert.equal(planBudget([t, t]).maxValueUqor, 4n);
-    assert.throws(() => weiToUqorCeil(-1n));
+    assert.throws(() => weiToUqorCeil(-1n), /amount must not be negative/);
   });
 
   test("slots equal the planned transactions plus explicit spares priced at the largest", () => {
@@ -375,22 +378,31 @@ function readers(w: World): Readers {
   };
 }
 
-/** A signer whose "chain" applies the message. `behave` lets a test break each step. */
+/**
+ * A signer that behaves like the SDK's: it "signs" (here: serialises) the message, hands the bytes to the transport
+ * once, and the in-memory chain applies it. `behave` lets a test break each step.
+ */
 function wire(
   w: World,
   behave: {
+    beforeSubmit?: () => never;
+    atSubmit?: () => never;
     apply?: (value: Record<string, unknown>) => void;
-    result?: () => never;
     code?: number;
     nonceStep?: bigint;
+    reportHash?: string;
   } = {},
 ): Wire {
   const signer: Signer = {
     address: SENDER.cosmos,
-    signAndBroadcast: async (_t, params) => {
+    signAndBroadcast: async (transport, params) => {
+      behave.beforeSubmit?.();
       w.broadcasts.push(params);
-      behave.result?.();
       const message = params.messages[0]!;
+      const bytes = new TextEncoder().encode(
+        JSON.stringify([message.typeUrl, String(params.sequence)]),
+      );
+      const response = await transport.broadcastTx(bytes);
       const value = message.value as Record<string, unknown>;
       w.sequence += behave.nonceStep ?? 1n;
       w.pending += behave.nonceStep ?? 1n;
@@ -405,14 +417,41 @@ function wire(
           allowedTargets: (value["allowedTargets"] as string[]).map((a) => a.toLowerCase()),
         });
       } else w.window = NONE;
-      return { transactionHash: "AB12", code: behave.code ?? 0, height: 1001 };
+      return response;
     },
   };
-  return {
-    signer,
-    transport: {} as Transport,
-    endpointNetwork: async () => "qorechain-diana",
-    pollMs: 0,
+  const transport = {
+    broadcastTx: async (bytes: Uint8Array) => {
+      behave.atSubmit?.();
+      return {
+        transactionHash: behave.reportHash ?? txHashOf(bytes),
+        code: behave.code ?? 0,
+        height: 1001,
+      };
+    },
+  } as unknown as Transport;
+  return { signer, transport, endpointNetwork: async () => "qorechain-diana", pollMs: 0 };
+}
+
+/** The hash the in-memory chain would see for the first broadcast of `typeUrl` at `sequence`. */
+const hashFor = (typeUrl: string, sequence: bigint): string =>
+  txHashOf(new TextEncoder().encode(JSON.stringify([typeUrl, String(sequence)])));
+const OPEN_URL = "/qorechain.pqc.v1.MsgOpenEVMWindow";
+const CLOSE_URL = "/qorechain.pqc.v1.MsgCloseEVMWindow";
+
+/** Asserts the failure carries the right broadcast state and hash. */
+function broadcastFailure(
+  state: BroadcastState,
+  hash: string | undefined,
+  pattern: RegExp,
+): (e: unknown) => boolean {
+  return (e) => {
+    assert.ok(e instanceof BroadcastError, `not a BroadcastError: ${String(e)}`);
+    assert.equal(e.state, state);
+    assert.equal(e.txHash, hash);
+    if (hash !== undefined) assert.ok(e.message.includes(hash), "message names the hash");
+    assert.match(e.message, pattern);
+    return true;
   };
 }
 
@@ -441,7 +480,7 @@ describe("lifecycle", () => {
     const result = await broadcastOpen(readers(w), wire(w), plan);
     assert.equal(w.broadcasts.length, 1);
     assert.equal(result.nextNonce, 8n);
-    assert.equal(result.hash, "AB12");
+    assert.equal(result.hash, hashFor(OPEN_URL, 7n));
     const sent = w.broadcasts[0] as { chainId: string; sequence: bigint; fee: unknown };
     assert.equal(sent.chainId, "qorechain-diana");
     assert.equal(sent.sequence, 7n);
@@ -529,56 +568,59 @@ describe("lifecycle", () => {
     assert.deepEqual(order, ["endpoint", "sign"]);
   });
 
-  test("an unknown broadcast outcome is reported and never resent", async () => {
+  const planned = async (w: World) => planOpen(readers(w), SENDER, goodScope(), { replace: false });
+
+  test("an unknown broadcast outcome keeps the hash, is reported and never resent", async () => {
     const w = world();
-    const plan = await planOpen(readers(w), SENDER, goodScope(), { replace: false });
+    const plan = await planned(w);
     const timeout = wire(w, {
-      result: () => {
-        throw new Error("Transaction was submitted but was not yet found on the chain");
+      atSubmit: () => {
+        throw new TypeError("fetch failed");
       },
     });
     await assert.rejects(broadcastOpen(readers(w), timeout, plan), (e) => {
       assert.ok(e instanceof UnknownOutcomeError);
-      assert.match(e.message, /Do NOT resend/);
-      return true;
+      return broadcastFailure("outcome-unknown", hashFor(OPEN_URL, 7n), /Do NOT resend/)(e);
     });
     assert.equal(w.broadcasts.length, 1);
   });
 
   test("a CheckTx refusal says nothing was applied and is not retried", async () => {
     const w = world();
-    const plan = await planOpen(readers(w), SENDER, goodScope(), { replace: false });
+    const plan = await planned(w);
     const refused = wire(w, {
-      result: () => {
+      atSubmit: () => {
         throw new BroadcastTxError(32, "sdk", "account sequence mismatch");
       },
     });
-    await assert.rejects(broadcastOpen(readers(w), refused, plan), (e) => {
-      assert.ok(!(e instanceof UnknownOutcomeError));
-      assert.match(String(e), /refused before execution \(code 32\); nothing was applied/);
-      return true;
-    });
+    await assert.rejects(
+      broadcastOpen(readers(w), refused, plan),
+      broadcastFailure(
+        "refused-before-execution",
+        hashFor(OPEN_URL, 7n),
+        /refused before execution \(code 32\); nothing was applied/,
+      ),
+    );
     assert.equal(w.broadcasts.length, 1);
   });
 
   test("a rejection by the chain is a failure, not an unknown", async () => {
     const delivered = world();
-    const plan = await planOpen(readers(delivered), SENDER, goodScope(), { replace: false });
+    const plan = await planned(delivered);
     const failing = wire(delivered, {
-      result: () => {
+      atSubmit: () => {
         throw Object.assign(new Error("pqc: invalid window"), { transactionHash: "CD" });
       },
     });
-    await assert.rejects(broadcastOpen(readers(delivered), failing, plan), (e) => {
-      assert.ok(!(e instanceof UnknownOutcomeError));
-      assert.match(String(e), /chain rejected/);
-      return true;
-    });
+    await assert.rejects(
+      broadcastOpen(readers(delivered), failing, plan),
+      broadcastFailure("rejected-by-chain", hashFor(OPEN_URL, 7n), /chain rejected/),
+    );
     const coded = world();
-    const plan2 = await planOpen(readers(coded), SENDER, goodScope(), { replace: false });
+    const plan2 = await planned(coded);
     await assert.rejects(
       broadcastOpen(readers(coded), wire(coded, { code: 28 }), plan2),
-      /code 28/,
+      broadcastFailure("rejected-by-chain", hashFor(OPEN_URL, 7n), /code 28/),
     );
   });
 
@@ -594,7 +636,7 @@ describe("lifecycle", () => {
     ];
     for (const variant of variants) {
       const w = world();
-      const plan = await planOpen(readers(w), SENDER, goodScope(), { replace: false });
+      const plan = await planned(w);
       const broken = wire(w, {
         apply: () => {
           w.window = liveWindow({
@@ -606,17 +648,151 @@ describe("lifecycle", () => {
           });
         },
       });
-      await assert.rejects(broadcastOpen(readers(w), broken, plan), /read-back did not match/);
+      await assert.rejects(
+        broadcastOpen(readers(w), broken, plan),
+        broadcastFailure(
+          "applied-unconfirmed",
+          hashFor(OPEN_URL, 7n),
+          /was SENT .* the read-back did not match .* Do NOT resend/,
+        ),
+      );
       assert.equal(w.broadcasts.length, 1);
     }
   });
 
   test("an unexpected extra nonce means someone else is sending from the account", async () => {
     const w = world();
-    const plan = await planOpen(readers(w), SENDER, goodScope(), { replace: false });
+    const plan = await planned(w);
     await assert.rejects(
       broadcastOpen(readers(w), wire(w, { nonceStep: 2n }), plan),
-      /advanced further than expected/,
+      broadcastFailure(
+        "applied-unconfirmed",
+        hashFor(OPEN_URL, 7n),
+        /advanced further than expected/,
+      ),
+    );
+  });
+
+  // ------------------------------------------------------------ K1-F01 regressions
+
+  /** Readers whose window query fails `failures` times once a broadcast has happened. */
+  function flaky(w: World, failures: number): Readers {
+    const base = readers(w);
+    let left = failures;
+    return {
+      ...base,
+      native: {
+        ...base.native,
+        window: async (address) => {
+          if (w.broadcasts.length > 0 && left > 0) {
+            left--;
+            throw new TypeError("fetch failed");
+          }
+          return base.native.window(address);
+        },
+      },
+    };
+  }
+
+  test("K1-F01: a read failure after sending keeps the hash and says it was sent", async () => {
+    const w = world();
+    const plan = await planned(w);
+    await assert.rejects(
+      broadcastOpen(flaky(w, 1_000), wire(w), plan),
+      broadcastFailure(
+        "applied-unconfirmed",
+        hashFor(OPEN_URL, 7n),
+        /was SENT and the chain reported success, but reading it back failed \(fetch failed\)\. Do NOT resend/,
+      ),
+    );
+    assert.equal(w.broadcasts.length, 1);
+
+    const open = world({ window: liveWindow() });
+    await assert.rejects(
+      broadcastClose(flaky(open, 1_000), wire(open), SENDER),
+      broadcastFailure("applied-unconfirmed", hashFor(CLOSE_URL, 7n), /Do NOT resend/),
+    );
+    assert.equal(open.broadcasts.length, 1);
+  });
+
+  test("K1-F01: transient read failures are retried (reads only), the send is not", async () => {
+    const w = world();
+    const plan = await planned(w);
+    const result = await broadcastOpen(flaky(w, 3), wire(w), plan);
+    assert.equal(result.hash, hashFor(OPEN_URL, 7n));
+    assert.equal(w.broadcasts.length, 1);
+  });
+
+  test("K1-F01: a failure before the hand-over says nothing was sent", async () => {
+    const w = world();
+    const plan = await planned(w);
+    const broken = wire(w, {
+      beforeSubmit: () => {
+        throw new Error("signing failed");
+      },
+    });
+    await assert.rejects(
+      broadcastOpen(readers(w), broken, plan),
+      broadcastFailure("not-sent", undefined, /^nothing was sent: signing failed/),
+    );
+  });
+
+  test("K1-F01: the hash is announced before the node is contacted, and a failing reporter changes nothing", async () => {
+    const w = world();
+    const plan = await planned(w);
+    const order: string[] = [];
+    const inner = wire(w);
+    const result = await broadcastOpen(
+      readers(w),
+      {
+        ...inner,
+        transport: {
+          broadcastTx: async (bytes: Uint8Array) => {
+            order.push("node");
+            return inner.transport.broadcastTx(bytes);
+          },
+        } as unknown as Transport,
+        onSubmit: (hash) => {
+          order.push(`announced ${hash}`);
+          throw new Error("stderr closed");
+        },
+      },
+      plan,
+    );
+    assert.deepEqual(order, [`announced ${result.hash}`, "node"]);
+  });
+
+  test("K1-F01: a signer can never hand over a second transaction", async () => {
+    const w = world();
+    const plan = await planned(w);
+    let nodeCalls = 0;
+    const greedy = wire(w);
+    greedy.transport = {
+      broadcastTx: async (bytes: Uint8Array) => {
+        nodeCalls++;
+        return { transactionHash: txHashOf(bytes), code: 4, height: 1 };
+      },
+    } as unknown as Transport;
+    greedy.signer = {
+      address: SENDER.cosmos,
+      signAndBroadcast: async (transport) => {
+        await transport.broadcastTx(new Uint8Array([1]));
+        return transport.broadcastTx(new Uint8Array([2]));
+      },
+    };
+    await assert.rejects(
+      broadcastOpen(readers(w), greedy, plan),
+      broadcastFailure("outcome-unknown", txHashOf(new Uint8Array([1])), /second transaction/),
+    );
+    assert.equal(nodeCalls, 1);
+  });
+
+  test("K1-F01: an endpoint reporting another hash is not trusted", async () => {
+    const w = world();
+    const plan = await planned(w);
+    await assert.rejects(
+      broadcastOpen(readers(w), wire(w, { reportHash: "ABCD" }), plan),
+      broadcastFailure("applied-unconfirmed", hashFor(OPEN_URL, 7n), /reported hash ABCD/),
     );
   });
 
@@ -633,7 +809,7 @@ describe("lifecycle", () => {
     const stuck = world({ window: liveWindow() });
     await assert.rejects(
       broadcastClose(readers(stuck), wire(stuck, { apply: () => undefined }), SENDER),
-      /read-back did not match/,
+      broadcastFailure("applied-unconfirmed", hashFor(CLOSE_URL, 7n), /read-back did not match/),
     );
   });
 });
@@ -734,9 +910,49 @@ describe("relayer key and real SDK signing (offline)", () => {
         fee: { amount: [{ denom: "uqor", amount: "100000" }], gas: "800000" },
         messages: [{ typeUrl: "/qorechain.pqc.v1.MsgCloseEVMWindow", value: { sender: cosmos } }],
       }),
+      /signature verification failed/,
     );
     key.destroy();
     assert.equal(calls, 1);
+  });
+
+  test("K1-F01 with the real SDK signer: the reported hash is SHA-256 of exactly what was handed over", async () => {
+    const key = loadRelayerAccount(path);
+    const sender: Accounts = { cosmos, evm };
+    const w = world();
+    const reads = readers(w);
+    const plan = await planOpen(reads, sender, goodScope(), { replace: false });
+    const handed: Uint8Array[] = [];
+    const announced: string[] = [];
+    const transport = {
+      broadcastTx: async (bytes: Uint8Array) => {
+        handed.push(bytes);
+        throw new TypeError("socket hang up");
+      },
+    } as unknown as Transport;
+    const signer = new EthNativeSigner(key.account, { signMode: "hybrid", signBytesVersion: "v2" });
+    await assert.rejects(
+      broadcastOpen(
+        reads,
+        {
+          signer,
+          transport,
+          endpointNetwork: async () => "qorechain-diana",
+          onSubmit: (h) => announced.push(h),
+          pollMs: 0,
+        },
+        plan,
+      ),
+      (e: unknown) => {
+        assert.ok(e instanceof UnknownOutcomeError);
+        assert.equal(handed.length, 1);
+        const hash = createHash("sha256").update(handed[0]!).digest("hex").toUpperCase();
+        assert.equal(e.txHash, hash);
+        assert.deepEqual(announced, [hash]);
+        return true;
+      },
+    );
+    key.destroy();
   });
 
   test("the SDK hybrid-signs the open message; the bytes carry the scope and no secret", async () => {
@@ -792,6 +1008,8 @@ describe("window command line", () => {
   const requests: string[] = [];
   let windowBody: Record<string, unknown> = { found: false, live: false };
   let endpointChain = "qorechain-diana";
+  let broadcastMode: "none" | "network-error" | "checktx-refusal" = "none";
+  const handedToNode: Buffer[] = [];
   // the shape of a CometBFT /status reply, as diana answers it
   const cometStatus = (): unknown => ({
     node_info: {
@@ -833,7 +1051,9 @@ describe("window command line", () => {
         };
         if (req.method === "GET") {
           requests.push(`GET ${req.url}`);
-          if (req.url!.includes("node_info")) {
+          if (req.url!.includes("applied_plan")) {
+            reply({ height: "1" });
+          } else if (req.url!.includes("node_info")) {
             reply({ default_node_info: { network: "qorechain-diana" } });
           } else if (req.url!.includes("/auth/")) {
             reply({ account: { base_account: { account_number: "3", sequence: "7" } } });
@@ -842,7 +1062,27 @@ describe("window command line", () => {
           } else reply(windowBody);
           return;
         }
-        const call = JSON.parse(body) as { id: number; method: string };
+        const call = JSON.parse(body) as { id: number; method: string; params?: { tx?: string } };
+        if (call.method === "broadcast_tx_sync") {
+          requests.push("POST broadcast_tx_sync");
+          handedToNode.push(Buffer.from(call.params?.tx ?? "", "base64"));
+          if (broadcastMode === "checktx-refusal") {
+            reply({
+              jsonrpc: "2.0",
+              id: call.id,
+              result: {
+                code: 32,
+                data: "",
+                log: "account sequence mismatch",
+                codespace: "sdk",
+                hash: "AA".repeat(32),
+              },
+            });
+          } else {
+            req.socket.destroy();
+          }
+          return;
+        }
         requests.push(`${req.method} ${call.method}`);
         if (call.method === "status") {
           reply({ jsonrpc: "2.0", id: call.id, result: cometStatus() });
@@ -957,6 +1197,74 @@ describe("window command line", () => {
       assert.notEqual(right.code, 0);
       assert.match(right.stderr, /key file not found/);
       assert.ok(!requests.some((r) => /broadcast_tx/.test(r)));
+    }
+  });
+
+  test("K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "qs-testkey-"));
+    try {
+      const code = generatePqcRecoveryCode();
+      const owner = unifiedAccountFromSeed(Uint8Array.from(randomBytes(32)), {
+        recoveryCode: code,
+      });
+      const keyPath = join(dir, "relayer.json");
+      writeFileSync(
+        keyPath,
+        JSON.stringify({
+          role: "deployer",
+          network: "qorechain-diana",
+          privateKey: owner.privateKey,
+          pqcRecoveryCode: code,
+          cosmos: owner.cosmos,
+        }),
+        { mode: 0o600 },
+      );
+      const address = getAddress(owner.evm);
+      const args = (command: string[]): string[] => [
+        ...command,
+        "--broadcast",
+        "--yes",
+        "--key-file",
+        keyPath,
+      ];
+      const open = [
+        "open",
+        "--address",
+        address,
+        "--target",
+        PROBE,
+        "--blocks",
+        "300",
+        "--max-fee-gwei",
+        "255",
+        "--tx",
+        "21000:1",
+        ...endpoints(),
+      ];
+
+      for (const [mode, state, exit] of [
+        ["network-error", "outcome-unknown", 3],
+        ["checktx-refusal", "refused-before-execution", 1],
+      ] as const) {
+        broadcastMode = mode;
+        handedToNode.length = 0;
+        const r = await run(args(open));
+        assert.equal(
+          handedToNode.length,
+          1,
+          `${mode}: exactly one transaction reached the node\n${r.stderr}`,
+        );
+        const hash = createHash("sha256").update(handedToNode[0]!).digest("hex").toUpperCase();
+        assert.equal(r.code, exit, r.stderr);
+        const report = JSON.parse(r.stdout) as { sent: boolean; state: string; txHash: string };
+        assert.deepEqual([report.sent, report.state, report.txHash], [true, state, hash]);
+        assert.match(r.stderr, new RegExp(`SUBMITTING tx ${hash}`));
+        assert.ok(!(r.stdout + r.stderr).includes(owner.privateKey.slice(2)));
+        assert.ok(!(r.stdout + r.stderr).includes(code));
+      }
+    } finally {
+      broadcastMode = "none";
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 

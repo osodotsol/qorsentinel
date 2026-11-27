@@ -2,12 +2,12 @@
 
 ## Active milestone
 
-**J — Scoped EVM window integration: COMPLETE including the owner-approved live open/close check (2026-11-26); conditionally approved, uncommitted, awaiting final owner approval.** I is approved and committed (`1177481`). Commits: `bbce261`, `5d8d736`, `7f1ea4b`, `cf2be0b`, `bfd9adb`, `b929887`, `1177481`; no remote. Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing).
+**K1 and K1 remediation: approved by the owner 2026-11-27 and committed locally** (the commit after `97792f5`; no remote). **Not independently reviewed.** Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: approve and commit J, then milestone K.
+Authorised scope for the next session: **none until the owner approves.** Proposed next: independent Codex review (SG-2) using [the review package](docs/reviews/2026-11-26-K1-review-package.md).
 
 ## Key dates (UTC)
-Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3.9 days of build time remain.
+Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3 days remain to the feature freeze.
 
 ## Status summary
 
@@ -22,8 +22,93 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | H and I committed; J: window tooling, mandatory `--expect-codehash`, CI job `local-integration` (uncommitted); no `contracts/src` change since H5 |
-| Git repository | Local, branch `main`, 7 commits (latest `1177481`), no remote. J files uncommitted |
+| Code | K1 remediation in `tools/src` (approve, window) and tests committed after J; no `contracts/src` change since H5 |
+| Git repository | Local, branch `main`, 9 commits, no remote |
+
+## Session log — 2026-11-27 (Sonnet 5.5): K1 remediation approval and commit
+
+**Authorised:** approve K1 remediation; verify and commit locally; stop. **Not done:** implementation, push, deployment, transaction. Only status text changed before the commit (this file; review package §1 and its manifest hash). Test results below were not rerun.
+
+**SG-2 still required:** independent review (not by the author) of the F01-F03 fixes, the new tests, the Gitleaks exceptions and every survivor classification; output `docs/reviews/<date>-SG2.md`. Not started.
+
+## Session log — 2026-11-26/27 (Sonnet 5.5): K1 remediation
+
+**Authorised:** approve the K1 findings; fix F01–F03 with regression tests; Gitleaks exceptions for the five verified false positives only; resolve the 11 test gaps and tighten loose assertions; rerun regression and mutation; preserve mutation definitions; update the SG-2 package. **Not done:** independent review, deployment, broadcast, commit, push, dependency install, key generation.
+
+**Result: all authorised items done. Nothing is independently verified.** Evidence: [docs/evidence/K1R](docs/evidence/K1R/README.md); review package: [revision 2](docs/reviews/2026-11-26-K1-review-package.md).
+
+| Item | Done |
+|---|---|
+| K1-F01 | Broadcast failures report a state and the transaction hash; read failures keep the hash; exit 3 = check the chain |
+| K1-F02 | Local clock sets the deadline; a block-time difference over 120 s is refused |
+| K1-F03 | `--expect-nonce` mandatory (**breaking CLI change**; DEPLOYMENT §3a, FR-23/24) |
+| K1-F04 | `.gitleaksignore`: 3 commit-pinned fingerprints covering the 5 false positives |
+| K1-T01/T02/T03 | 10 regression tests; bare `expectRevert()` pinned; loose Node assertions tightened |
+| K1-I01 | Not changed (not authorised) |
+
+| Check | Tier | Result |
+|---|---|---|
+| `forge test`; `--brutalize` | T1 + T2 | 186/186; 186/186 |
+| Fuzz 100,000; invariants 1024 × 128, seeds 1, 7, 77 | T1 | 25/25; pass, 393,216 calls, 0 reverts |
+| Coverage; layout gate and self-test; build, lint, fmt | T1 | 100% of six `src` units (K1-I01 test excluded); pass; 0 warnings |
+| `npm test`; e2e (local anvil); typecheck, ESLint, Prettier | T1 + T2 | 85/85; 1/1; clean |
+| Gitleaks history; canary | — | 0 findings; detected |
+| Slither | — | not rerun (`src` unchanged) |
+| Live diana | T3 | **not run** (one read-only hash lookup, E-28) |
+| Systematic mutation | T1 | 509 killed, 58 survived, 20 invalid (K1: 70 survived) |
+| Curated 87; H6 13 | T1 | 85 killed (L25, L28 survive); 13/13 |
+| M10, M14, U01a, U11 | T1 | survive alone and together; pairs with duplicates killed |
+| Tool mutants: signing 24; window 40 | T1 + T2 | 24/24; 40/40 killed; 0 timeout, 0 broken |
+
+**Found and fixed in the harness:** the tool-mutation runner counted timeouts and load errors as kills. Now only a named failing test is a kill. The milestone I and J tool-mutation counts used the weaker rule.
+
+**Open, for the owner or reviewer:**
+- All survivor classifications (33 equivalent, 15 gas heuristic, 5 redundant, 5 probe-key; L25, L28; the four preserved) await independent Codex review.
+- Residuals: F02 trusts the local clock; F03 is procedural; no automatic hash lookup after `outcome-unknown`; SDK window read has no timeout; the CLI can take up to 60 s to exit after a failed broadcast (upstream timer; one test takes about 2 minutes); review package §8.
+- The changed broadcast code has never run against diana. CI has never run. No `UpgradeLock` is deployed.
+- Blockers: independent review (SG-2) gates K2; G0C-15 and G0C-17 still not run.
+
+**Changed files (uncommitted):** `tools/src/{approve.ts, cli/approve.ts, cli/window.ts, window/lifecycle.ts}`; `tools/test/{approve,keyfile,window}.test.ts`, `helpers.ts`, `e2e/approve.e2e.ts`; `contracts/test/regression/` (new) and four existing contract test files; `.gitleaksignore` (new); `docs/{DEPLOYMENT, PRODUCT_REQUIREMENTS, SOURCES, INDEX}.md`; `docs/evidence/K1R/` (new); the review package; `PROGRESS.md`; plus the uncommitted K1 files.
+
+## Session log — 2026-11-26 (Sonnet 5.5): J commit, K1 integrated verification
+
+**Authorised:** approve J, verify and commit; K1 only (integrated verification before independent review; tool installation if needed). **Not done:** product fixes, K2, deployment, funded or any transaction, push.
+
+**Commit `97792f5`** (J, 26 files): 0 forbidden paths, 0 CRLF, no lockfile or pin staged, no dependency version changed; staged-blob scan against the real secret values **0 hits** (the scan reads both Phase 0C key files in memory, as in earlier commits).
+
+**Result: no contract defect found. The K1 mutation gate is not clean: 11 test gaps are open, and three tooling issues (Medium) are open.** Details: [docs/evidence/K1](docs/evidence/K1/README.md); hand-over for the independent reviewer: [K1 review package](docs/reviews/2026-11-26-K1-review-package.md).
+
+| Check (isolated clone of `97792f5`) | Result |
+|---|---|
+| `forge test`; with `--brutalize` | 176/176 (T1 162, T2 14); 176/176 |
+| Fuzz 100,000 runs; invariants 1024 × 128, 3 seeds | 25/25; pass, 393,216 calls, 0 reverts |
+| `npm test`; e2e; typecheck, lint, format, layout gate | 71/71; 1/1; clean |
+| Coverage | 100% of all six `src` units, excluding `test_Gas_UpgradeMessage` (fails under coverage only) |
+| Gas | `executeUpgrade` ≈ 453k total (estimate; ceiling 600k) |
+| Systematic mutation | 497 killed, **70 survived**, 20 invalid (87.7%): 34 equivalent, 15 gas heuristic, 5 redundant early check, 5 diagnostic probe, **11 test gaps** |
+| Curated integrated set | 84/87 killed; survivors L25, L28 (equivalent class), L39 (gap) |
+| M10, M14, U01a, U11 | Survive alone and together; every pair with its duplicate is killed; authorisation identical in a 192-case differential. **Correction to earlier logs:** U01a and U11 are not strictly equivalent (revert reason differs) |
+| H6-12, H6-13 at 256 × 64 | killed (seeds 7, 77): deep repeat complete |
+| Slither 0.11.6 | 82 results, none suppressed; no genuine defect |
+| Gitleaks 8.30.1 | canary detected; 5 false positives in history, none a real secret; **the CI `secrets` job would fail** |
+
+**Open findings (reproduced, not fixed; scale: ENGINEERING_STANDARDS §9):**
+- **K1-F01 Medium:** a read failure after a successful broadcast prints a bare error with no hash and no "sent" notice.
+- **K1-F02 Medium:** `approve` takes "now" from the RPC; a lying RPC yields a deadline years ahead despite the 7-day cap.
+- **K1-F03 Medium:** `approve` takes the nonce from the RPC with no independent expectation (future-nonce signature).
+- **K1-F04 Low:** Gitleaks false positives will fail CI.
+- **K1-T01/T03 Low:** test gaps, with proposed tests that were verified to kill them. **K1-T02 Info:** six bare `expectRevert()`.
+- K1-I01 Info: coverage-only gas ceiling failure.
+
+**Severity policy:** a Medium is to be fixed or accepted by the owner before release.
+
+**Limitations:** the curated mutant set is a reconstruction (original lists not committed); the 59 survivors not classed as gaps are the implementer's classification, not independently reviewed; checksums come from the same release pages as the binaries; Slither skips test files by default; no independent review yet; CI has never run; no live T3 in K1.
+
+**Tooling installed (outside the repository, `~/tools/k1`, downloads in `~/dl`):** Gitleaks 8.30.1, uv 0.13.7, Slither 0.11.6. No project dependency changed.
+
+**Changed files (uncommitted):** `docs/evidence/K1/` (new), `docs/reviews/2026-11-26-K1-review-package.md` (new), `docs/SOURCES.md` (E-27), `docs/INDEX.md`, `PROGRESS.md`.
+
+**Proposed next (owner decisions):** (1) approve fixes for K1-F01…F03 with regression tests; (2) approve adding the 11 gap tests and pinning the six selectors; (3) decide on a `.gitleaksignore` for the five false positives; (4) run the independent Codex review (SG-2) on the package, ideally after (1) and (2) so it reviews the final code.
 
 ## Session log — 2026-11-26 (Sonnet 5.5): J conditions, endpoint tests and live window check
 
@@ -629,6 +714,6 @@ Owner options: **accept as written (recommended)**; accept (a) only; reject; or 
 D-01, D-03, D-05, D-08, D-09 recorded as owner-proposed (accept formally at milestone D). D-10 (key pin, INV-19) and D-11 (single page) owner-directed 2026-11-26. **New for the owner: accept/edit ADR-17…20 and INV-20; decide D-12 (exit path FR-15).** Still open: D-02 (signing path; the MVP uses the CLI, so it is no longer blocking), D-04, D-06, D-07 (git init + GitHub repo). Confirmation of eligibility/registration HR-01…05 is still missing. Decide whether the Phase 0C scratch accounts may be reused for the product (not recommended, R-33).
 
 ## Next proposed action
-1. Owner reviews the 2026-11-26 remediation (this file's session log), accepts or edits ADR-17…20, INV-20, D-11, decides D-12, and approves milestones D/E/F (SG-1). Optional: Codex review of the revised ARCHITECTURE §5 and INVARIANTS before H.
-2. Owner runs the two deferred gates when convenient (G0C-17 is no longer on the MVP critical path): **G0C-15** (QCAI sign-in, free daily audit of `Probe0C.sol` or the workshop vault with the EVM setting, export PDF) and **G0C-17** (QoreX `signArbitrary`; I will prepare a test page and fixed message — importing a key into QoreX should use a *new* throwaway wallet, not the guardian above).
-3. Then authorise milestone G (git init, Apache-2.0 LICENSE, Foundry scaffold, AI_USAGE.md).
+1. Owner runs the independent Codex review (SG-2) with the revision 2 package.
+2. Owner decides on the residual items, in particular the F02/F03 limits, and whether a new limited live check of the changed broadcast path is wanted.
+3. Owner runs G0C-15 (QCAI) when convenient: the audit is mandatory and still not run.

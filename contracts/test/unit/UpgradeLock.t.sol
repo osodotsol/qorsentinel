@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity 0.8.28;
 
+import {Initializable} from "@openzeppelin/contracts/proxy/utils/Initializable.sol";
 import {Test} from "forge-std/Test.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
@@ -257,7 +258,7 @@ contract UpgradeLockTest is Test {
         // A second approved upgrade carrying initializeV2 again cannot re-run it (INV-14, TC-I10 analogue).
         bytes memory sig = _sign(v2, initV2, 1, deadline);
         Snapshot memory s = _snap();
-        vm.expectRevert(); // InvalidInitialization bubbles up
+        vm.expectRevert(Initializable.InvalidInitialization.selector); // bubbles up
         lock.executeUpgrade(v2, initV2, deadline, sig);
         _assertUnchanged(s);
     }
@@ -316,7 +317,7 @@ contract UpgradeLockTest is Test {
         address[3] memory callers = [deployer, attacker, guardian];
         for (uint256 i; i < callers.length; ++i) {
             vm.prank(callers[i]);
-            vm.expectRevert(); // non-admin call is delegated to V1, which has no such function
+            vm.expectRevert(bytes("")); // non-admin call is delegated to V1, which has no such function
             ITransparentUpgradeableProxy(address(proxy)).upgradeToAndCall(malicious, "");
         }
         _assertUnchanged(s);

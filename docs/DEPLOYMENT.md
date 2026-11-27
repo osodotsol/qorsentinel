@@ -53,7 +53,13 @@ forge build   # at the reviewed commit, committed foundry.toml
 cast keccak $(forge inspect DemoVaultV2 deployedBytecode)
 ```
 
-This equals `EXTCODEHASH` only for implementations without immutables (true for the demo vaults); for others compute it from a verified deployment of the same build. Then run `npm run approve -- --rpc … --lock … --proxy … --implementation … --data … --ttl … --expect-codehash 0x… --key-file …`, read the printed text, and type `APPROVE`.
+This equals `EXTCODEHASH` only for implementations without immutables (true for the demo vaults); for others compute it from a verified deployment of the same build.
+
+It **also requires `--expect-nonce`** (K1-F03): the number of upgrades this lock has executed according to the guardian's **own record** (0 for the first upgrade; add one for each approval that was executed, including rollbacks). Do not take it from the RPC used for signing. To rebuild a lost record, count the lock's `UpgradeExecuted` events in the explorer or through a second, independent RPC.
+
+**Time comes from the signing machine** (K1-F02): keep its clock synchronised. The deadline is this machine's time plus `--ttl` (at most 7 days), and signing is refused if the RPC's latest block time differs by more than 120 seconds. A refusal means a wrong clock, a stale or lying RPC, or a halted chain: find out which before retrying; there is no option to override it.
+
+Then run `npm run approve -- --rpc … --lock … --proxy … --implementation … --data … --ttl … --expect-codehash 0x… --expect-nonce N --key-file …`, read the printed text, and type `APPROVE`.
 
 ### 3b. Window tooling (milestone J)
 
@@ -70,6 +76,14 @@ This equals `EXTCODEHASH` only for implementations without immutables (true for 
 | A refusal | `classify --message "<chain error text>"` |
 
 Rules the tool enforces: diana only; no empty recipient list without `--unscoped-for-deployment`; targets must have code; ≤ 1800 blocks and ≤ 20 txs (unscoped: ≤ 300 and ≤ 8); ≤ 5 QOR budget; budget = Σ ceil(value + gas × fee cap) per planned tx; the account's sequence must equal its pending EVM nonce; the read-back must equal the request; an unknown broadcast outcome is never resent. Send follow-up EVM transactions with gas limits and fee caps no higher than planned, starting at the printed `nextNonce`.
+
+**If a broadcast fails** (K1-F01): the hash is printed (`SUBMITTING tx …`) before the node answers, and a JSON report on stdout gives `state` and `txHash`.
+
+| `state` | Exit | What to do |
+|---|---|---|
+| `not-sent` | 1 | Nothing left the machine |
+| `refused-before-execution`, `rejected-by-chain` | 1 | Nothing was applied; read the reason, then plan again |
+| `outcome-unknown`, `applied-unconfirmed` | **3** | **Do not resend.** Look the hash up in the explorer, then `window status`; close the window if its scope is wrong |
 
 ## 4. Smoke and security acceptance tests (milestone L)
 

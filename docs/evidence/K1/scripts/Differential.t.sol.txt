@@ -1,0 +1,242 @@
+// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.28;
+
+// K1 scratch test (never committed): original sources (test/orig) against the sources with M10, M14, U01a and U11 all
+// removed (src). Identical inputs; success must always be identical. Revert data differences are counted by class.
+import {Test} from "forge-std/Test.sol";
+import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
+import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol";
+import {TransparentUpgradeableProxy} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
+import {UpgradeLock} from "../src/UpgradeLock.sol";
+import {UpgradeLock as OrigLock} from "./orig/UpgradeLock.sol";
+import {PqcPrecompiles} from "../src/libraries/PqcPrecompiles.sol";
+import {PqcPrecompiles as Orig} from "./orig/libraries/PqcPrecompiles.sol";
+import {IQorePQC} from "../src/interfaces/IQorePQC.sol";
+import {IUpgradeLock} from "../src/interfaces/IUpgradeLock.sol";
+import {DemoVaultV1} from "../src/demo/DemoVaultV1.sol";
+import {DemoVaultV2} from "../src/demo/DemoVaultV2.sol";
+import {MockPqcPrecompile} from "./mocks/MockPqcPrecompile.sol";
+
+contract OrigHarness {
+    function decodeKeyStatus(bytes memory raw) external pure returns (uint8, bool, uint8, bytes memory, bool) {
+        (Orig.Status s, Orig.KeyStatus memory k) = Orig.decodeKeyStatus(raw);
+        return (uint8(s), k.registered, k.algorithmId, k.pubkey, k.possessionProven);
+    }
+
+    function decodeVerify(bytes memory raw) external pure returns (uint8, bool) {
+        (Orig.Status s, bool v) = Orig.decodeVerify(raw);
+        return (uint8(s), v);
+    }
+
+    function tryKeyStatus(address a) external view returns (uint8, bool, uint8, bytes memory, bool) {
+        (Orig.Status s, Orig.KeyStatus memory k) = Orig.tryKeyStatus(a);
+        return (uint8(s), k.registered, k.algorithmId, k.pubkey, k.possessionProven);
+    }
+
+    function tryVerify(bytes memory p, bytes memory s_, bytes memory m) external view returns (uint8, bool) {
+        (Orig.Status s, bool v) = Orig.tryVerify(p, s_, m);
+        return (uint8(s), v);
+    }
+}
+
+contract MutHarness {
+    function decodeKeyStatus(bytes memory raw) external pure returns (uint8, bool, uint8, bytes memory, bool) {
+        (PqcPrecompiles.Status s, PqcPrecompiles.KeyStatus memory k) = PqcPrecompiles.decodeKeyStatus(raw);
+        return (uint8(s), k.registered, k.algorithmId, k.pubkey, k.possessionProven);
+    }
+
+    function decodeVerify(bytes memory raw) external pure returns (uint8, bool) {
+        (PqcPrecompiles.Status s, bool v) = PqcPrecompiles.decodeVerify(raw);
+        return (uint8(s), v);
+    }
+
+    function tryKeyStatus(address a) external view returns (uint8, bool, uint8, bytes memory, bool) {
+        (PqcPrecompiles.Status s, PqcPrecompiles.KeyStatus memory k) = PqcPrecompiles.tryKeyStatus(a);
+        return (uint8(s), k.registered, k.algorithmId, k.pubkey, k.possessionProven);
+    }
+
+    function tryVerify(bytes memory p, bytes memory s_, bytes memory m) external view returns (uint8, bool) {
+        (PqcPrecompiles.Status s, bool v) = PqcPrecompiles.tryVerify(p, s_, m);
+        return (uint8(s), v);
+    }
+}
+
+contract SurvivorDifferentialTest is Test {
+    address constant VERIFY = 0x0000000000000000000000000000000000000a01;
+    address constant KEY_STATUS = 0x0000000000000000000000000000000000000a02;
+
+    OrigHarness o;
+    MutHarness m;
+    MockPqcPrecompile verifyMock;
+    MockPqcPrecompile keyMock;
+    bytes pk;
+
+    address guardian = address(0xAAAA);
+    address deployer = address(0xDDDD);
+    OrigLock origLock;
+    UpgradeLock mutLock;
+    address origProxy;
+    address mutProxy;
+    ProxyAdmin origAdmin;
+    ProxyAdmin mutAdmin;
+    address v2;
+
+    function setUp() public {
+        vm.chainId(9800);
+        vm.warp(1_795_000_000);
+        o = new OrigHarness();
+        m = new MutHarness();
+        bytes memory code = address(new MockPqcPrecompile()).code;
+        vm.etch(VERIFY, code);
+        vm.etch(KEY_STATUS, code);
+        verifyMock = MockPqcPrecompile(VERIFY);
+        keyMock = MockPqcPrecompile(KEY_STATUS);
+        pk = new bytes(2592);
+        pk[0] = 0x01;
+        keyMock.setReturn(abi.encode(true, uint8(1), pk, true));
+        verifyMock.setOracle();
+        address v1 = address(new DemoVaultV1());
+        v2 = address(new DemoVaultV2());
+        (origProxy, origAdmin) = _proxy(v1);
+        (mutProxy, mutAdmin) = _proxy(v1);
+        origLock = new OrigLock(guardian, keccak256(pk), origProxy, address(origAdmin), 9800);
+        mutLock = new UpgradeLock(guardian, keccak256(pk), mutProxy, address(mutAdmin), 9800);
+    }
+
+    function _proxy(address impl) internal returns (address p, ProxyAdmin a) {
+        p = address(new TransparentUpgradeableProxy(impl, deployer, abi.encodeCall(DemoVaultV1.initialize, (deployer))));
+        a = ProxyAdmin(address(uint160(uint256(vm.load(p, ERC1967Utils.ADMIN_SLOT)))));
+    }
+
+    function _same(bytes memory data) internal {
+        (bool okO, bytes memory retO) = address(o).call{gas: 20_000_000}(data);
+        (bool okM, bytes memory retM) = address(m).call{gas: 20_000_000}(data);
+        assertEq(okM, okO, "library: success differs");
+        assertEq(keccak256(retM), keccak256(retO), "library: result differs");
+    }
+
+    // ---- library: decoders and calls must be observationally identical ----
+
+    function testFuzz_DecodersRaw(bytes memory raw) public {
+        _same(abi.encodeCall(OrigHarness.decodeKeyStatus, (raw)));
+        _same(abi.encodeCall(OrigHarness.decodeVerify, (raw)));
+    }
+
+    function testFuzz_DecodersStructured(uint256 w0, uint256 w1, uint256 w2, uint256 w3, uint256 len, uint256 size, uint8 fill)
+        public
+    {
+        size = bound(size, 0, 4600);
+        len = bound(len, 0, 4600);
+        bytes memory raw = new bytes(size);
+        for (uint256 i = 160; i < size && i < 160 + len; ++i) {
+            raw[i] = bytes1(fill);
+        }
+        uint256[5] memory head = [w0 % 3, w1 % 260, w2 % 4 == 0 ? w2 : 0x80, w3 % 3, len];
+        for (uint256 i; i < 5 && 32 * (i + 1) <= size; ++i) {
+            uint256 v = head[i];
+            assembly ("memory-safe") {
+                mstore(add(add(raw, 0x20), mul(i, 0x20)), v)
+            }
+        }
+        _same(abi.encodeCall(OrigHarness.decodeKeyStatus, (raw)));
+        _same(abi.encodeCall(OrigHarness.decodeVerify, (raw)));
+    }
+
+    function testFuzz_CallsWithAnyReturn(bytes memory raw, uint32 bombSize, bool bomb) public {
+        if (bomb) {
+            uint256 size = bound(bombSize, 0, 100_000);
+            keyMock.setReturnSize(size);
+            verifyMock.setReturnSize(size);
+        } else {
+            keyMock.setReturn(raw);
+            verifyMock.setReturn(raw);
+        }
+        _same(abi.encodeCall(OrigHarness.tryKeyStatus, (guardian)));
+        _same(abi.encodeCall(OrigHarness.tryVerify, (pk, new bytes(4627), bytes("m"))));
+    }
+
+    function test_BoundaryReturnSizes() public {
+        uint256[9] memory sizes = [uint256(31), 32, 33, 4095, 4096, 4097, 4128, 8192, 100_000];
+        for (uint256 i; i < sizes.length; ++i) {
+            keyMock.setReturnSize(sizes[i]);
+            verifyMock.setReturnSize(sizes[i]);
+            _same(abi.encodeCall(OrigHarness.tryKeyStatus, (guardian)));
+            _same(abi.encodeCall(OrigHarness.tryVerify, (pk, new bytes(4627), bytes("m"))));
+        }
+    }
+
+    // ---- lock: authorisation must be identical; revert reasons may differ only in documented orderings ----
+
+    struct Case {
+        bool wrongChain;
+        bool expired;
+        bool armed;
+        bool validSig;
+        uint256 sigLen;
+        uint256 keyFault; // 0 none, 1 revert, 2 unregistered
+    }
+
+    function _run(Case memory c) internal returns (bool okO, bytes memory retO, bool okM, bytes memory retM) {
+        uint256 deadline = c.expired ? block.timestamp - 1 : block.timestamp + 100;
+        bytes memory sigO = new bytes(c.sigLen);
+        bytes memory sigM = new bytes(c.sigLen);
+        if (c.sigLen > 0) {
+            sigO[0] = 0x0a;
+            sigM[0] = 0x0b;
+        }
+        if (c.validSig) {
+            bytes memory msgO = origLock.approvalMessage(v2, "", 0, deadline);
+            bytes memory msgM = mutLock.approvalMessage(v2, "", 0, deadline);
+            verifyMock.accept(abi.encodeCall(IQorePQC.pqcVerify, (pk, sigO, msgO)));
+            verifyMock.accept(abi.encodeCall(IQorePQC.pqcVerify, (pk, sigM, msgM)));
+        }
+        if (c.armed) {
+            vm.prank(deployer);
+            origAdmin.transferOwnership(address(origLock));
+            vm.prank(deployer);
+            mutAdmin.transferOwnership(address(mutLock));
+        }
+        if (c.keyFault == 1) keyMock.setRevert("x");
+        if (c.keyFault == 2) keyMock.setReturn(abi.encode(false, uint8(0), bytes(""), false));
+        if (c.wrongChain) vm.chainId(1);
+        (okO, retO) = address(origLock).call(abi.encodeCall(IUpgradeLock.executeUpgrade, (v2, "", deadline, sigO)));
+        (okM, retM) = address(mutLock).call(abi.encodeCall(IUpgradeLock.executeUpgrade, (v2, "", deadline, sigM)));
+    }
+
+    /// Exhaustive over the cross-product of the conditions that matter to the four removed lines.
+    function test_LockDifferential_AllCombinations() public {
+        uint256[4] memory lens = [uint256(4627), 4626, 4628, 0];
+        uint256 total;
+        uint256 successes;
+        uint256 differentReason;
+        for (uint256 bits; bits < 16; ++bits) {
+            for (uint256 l; l < 4; ++l) {
+                for (uint256 f; f < 3; ++f) {
+                    uint256 snap = vm.snapshotState();
+                    Case memory c = Case(bits & 1 != 0, bits & 2 != 0, bits & 4 != 0, bits & 8 != 0, lens[l], f);
+                    (bool okO, bytes memory retO, bool okM, bytes memory retM) = _run(c);
+                    ++total;
+                    assertEq(okM, okO, "AUTHORISATION DIFFERS");
+                    if (okO) ++successes;
+                    if (!okO && bytes4(retO) != bytes4(retM)) {
+                        ++differentReason;
+                        // a differing reason is only possible when the removed early checks would have fired
+                        assertTrue(c.wrongChain || c.sigLen != 4627, "unexpected difference");
+                        emit log_named_bytes32(
+                            string.concat(
+                                "diff chain=", vm.toString(c.wrongChain), " expired=", vm.toString(c.expired),
+                                " armed=", vm.toString(c.armed), " len=", vm.toString(c.sigLen), " fault=", vm.toString(c.keyFault)
+                            ),
+                            bytes32(abi.encodePacked(bytes4(retO), bytes4(retM)))
+                        );
+                    }
+                    vm.revertToState(snap);
+                }
+            }
+        }
+        emit log_named_uint("cases", total);
+        emit log_named_uint("successful in both", successes);
+        emit log_named_uint("same outcome, different revert reason", differentReason);
+        assertGt(successes, 0, "non-vacuous");
+    }
+}

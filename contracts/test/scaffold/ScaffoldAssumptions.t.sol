@@ -96,7 +96,7 @@ contract ScaffoldAssumptionsTest is Test {
 
     function test_Scaffold_ImplementationInitializersAreDisabled() public {
         MockImplV1 raw = new MockImplV1();
-        vm.expectRevert();
+        vm.expectRevert(Initializable.InvalidInitialization.selector);
         raw.initialize(1);
     }
 
@@ -134,7 +134,7 @@ contract ScaffoldAssumptionsTest is Test {
         assertEq(MockImplV2Guarded(address(proxy)).extra(), 42);
         // afterwards nobody can call it: attacker -> NotProxyAdmin/InvalidInitialization, admin -> denied
         vm.prank(attacker);
-        vm.expectRevert();
+        vm.expectRevert(Initializable.InvalidInitialization.selector);
         MockImplV2Guarded(address(proxy)).initializeV2(1);
         vm.prank(address(admin));
         vm.expectRevert(TransparentUpgradeableProxy.ProxyDeniedAdminAccess.selector);

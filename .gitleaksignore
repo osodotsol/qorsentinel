@@ -1,0 +1,15 @@
+# Gitleaks exceptions. Owner-approved 2026-11-26 (K1-F04) for FIVE verified false positives ONLY. Do not add entries
+# without owner approval and a written reason here.
+#
+# Format: commit:file:rule:line. Each entry is pinned to the commit that introduced the line, so a later change to the
+# same line, file or rule is reported again. `gitleaks dir` (no history) still reports these; only history scans, which
+# CI runs, are affected.
+#
+# Verified at K1 (docs/evidence/K1): none of the five values equals any real secret.
+#
+# 1-2) registeredKeyKeccak and localKeyKeccak: keccak256 of the deployer's PUBLIC ML-DSA-87 key (two findings, one line).
+bbce2613f448e91f5b375855914b7604c23025dc:docs/evidence/0C/accounts/1795644708531-register-deployer.json:generic-api-key:1
+# 3-4) The same two fields for the guardian's PUBLIC key (two findings, one line).
+bbce2613f448e91f5b375855914b7604c23025dc:docs/evidence/0C/accounts/1795644755651-register-guardian.json:generic-api-key:1
+# 5) Prose in the deployment prerequisites naming the setting EXPECTED_CHAIN_ID=9800 (a chain id, not a key).
+bbce2613f448e91f5b375855914b7604c23025dc:docs/DEPLOYMENT.md:generic-api-key:12

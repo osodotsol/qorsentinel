@@ -543,7 +543,13 @@ contract PqcPrecompilesTest is Test {
         if (canonicalTrue) {
             h.requireValidSignature(pk, sig, message);
         } else {
-            vm.expectRevert();
+            // the exact reason follows from the shape of the return
+            bytes memory expected = raw.length == 0
+                ? abi.encodeWithSelector(IUpgradeLock.PrecompileUnavailable.selector, VERIFY)
+                : keccak256(raw) == keccak256(abi.encode(false))
+                    ? abi.encodeWithSelector(IUpgradeLock.InvalidPqcSignature.selector)
+                    : abi.encodeWithSelector(IUpgradeLock.MalformedPrecompileResponse.selector, VERIFY);
+            vm.expectRevert(expected);
             h.requireValidSignature(pk, sig, message);
         }
     }

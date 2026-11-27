@@ -1,9 +1,14 @@
 // Open and close a scoped EVM window. Planning is separate from broadcasting: `planOpen` is read-only and needs no
 // key; only `broadcastOpen` / `broadcastClose` send anything, and each sends AT MOST ONE transaction.
 //
+// Broadcast state (K1-F01): the transaction hash is computed from the signed bytes as they are handed to the endpoint,
+// so every failure after that point reports the hash and what is known, however the failure happens. Nothing that fails
+// after submission ever looks like "nothing was sent".
+//
 // Nonce rule (Phase 0C, G0C-12): the Native sequence IS the EVM nonce, and every window message advances it. So the
 // sequence is read immediately before signing, must equal the pending EVM nonce (otherwise something is in flight),
 // and is checked to have advanced by exactly one afterwards. A broadcast whose outcome is unknown is NEVER resent.
+import { createHash } from "node:crypto";
 import { BroadcastTxError } from "@cosmjs/stargate";
 import {
   closeEvmWindowMsg,
@@ -24,9 +29,44 @@ export class WindowError extends Error {
   override name = "WindowError";
 }
 
+/**
+ * What is known about a transaction after a failure.
+ *  not-sent                 nothing was handed to the endpoint
+ *  refused-before-execution the node refused it at its first check; nothing was applied
+ *  rejected-by-chain        it was put in a block and failed
+ *  outcome-unknown          it was handed over and there is no definite answer
+ *  applied-unconfirmed      the chain reported success, but reading the result back failed or did not match
+ */
+export type BroadcastState =
+  | "not-sent"
+  | "refused-before-execution"
+  | "rejected-by-chain"
+  | "outcome-unknown"
+  | "applied-unconfirmed";
+
+export class BroadcastError extends WindowError {
+  override name = "BroadcastError";
+  constructor(
+    readonly state: BroadcastState,
+    /** Present whenever the bytes were handed to the endpoint. */
+    readonly txHash: string | undefined,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
 /** The outcome of a broadcast could not be determined. Read the chain before doing anything else. */
-export class UnknownOutcomeError extends WindowError {
+export class UnknownOutcomeError extends BroadcastError {
   override name = "UnknownOutcomeError";
+  constructor(txHash: string, message: string) {
+    super("outcome-unknown", txHash, message);
+  }
+}
+
+/** A CometBFT transaction hash: SHA-256 of the raw bytes, upper-case hex (verified against diana, SOURCES E-28). */
+export function txHashOf(bytes: Uint8Array): string {
+  return createHash("sha256").update(bytes).digest("hex").toUpperCase();
 }
 
 export interface Accounts {
@@ -129,6 +169,8 @@ export interface Wire {
   transport: Transport;
   /** The chain id the endpoint behind `transport` reports. Checked before anything is signed. */
   endpointNetwork: () => Promise<string>;
+  /** Called with the transaction hash just before the bytes are handed to the endpoint. */
+  onSubmit?: (txHash: string) => void;
   /** Delay between polls while the chain's reads catch up. */
   pollMs?: number;
 }
@@ -166,9 +208,24 @@ async function send(
   info: { accountNumber: bigint; sequence: bigint },
   message: ReturnType<typeof closeEvmWindowMsg>,
 ): Promise<{ hash: string; height: number | undefined }> {
+  let hash: string | undefined;
+  // Observe the bytes on their way out. At most one hand-over per call, whatever the signer does.
+  const transport: Transport = {
+    broadcastTx: async (bytes, timeoutMs, pollIntervalMs) => {
+      if (hash !== undefined) throw new Error("refusing to hand over a second transaction");
+      hash = txHashOf(bytes);
+      try {
+        wire.onSubmit?.(hash);
+      } catch {
+        // reporting must never stop or duplicate the broadcast
+      }
+      return wire.transport.broadcastTx(bytes, timeoutMs, pollIntervalMs);
+    },
+  };
+
   let result;
   try {
-    result = await wire.signer.signAndBroadcast(wire.transport, {
+    result = await wire.signer.signAndBroadcast(transport, {
       chainId: NETWORK.cosmosChainId,
       accountNumber: info.accountNumber,
       sequence: info.sequence,
@@ -177,49 +234,92 @@ async function send(
     });
   } catch (e) {
     const text = e instanceof Error ? e.message.slice(0, 400) : "unknown error";
+    if (hash === undefined) {
+      throw new BroadcastError("not-sent", undefined, `nothing was sent: ${text}`);
+    }
     // Refused when the node first checked it (for example a stale sequence): it was never put in a block.
     if (e instanceof BroadcastTxError) {
-      throw new WindowError(
-        `refused before execution (code ${e.code}); nothing was applied: ${text}`,
+      throw new BroadcastError(
+        "refused-before-execution",
+        hash,
+        `tx ${hash} was refused before execution (code ${e.code}); nothing was applied: ${text}`,
       );
     }
     // A delivery failure carries a transaction hash: the chain saw it and rejected it.
     if (typeof e === "object" && e !== null && "transactionHash" in e) {
-      throw new WindowError(`the chain rejected the transaction: ${text}`);
+      throw new BroadcastError("rejected-by-chain", hash, `the chain rejected tx ${hash}: ${text}`);
     }
     throw new UnknownOutcomeError(
-      `broadcast outcome unknown (${text}). Do NOT resend: read the window status and the account sequence first`,
+      hash,
+      `tx ${hash} was handed to the endpoint and its outcome is unknown (${text}). Do NOT resend: look up the hash and read the window status and account sequence first`,
     );
   }
-  if (result.code !== 0) {
-    throw new WindowError(`the chain rejected the transaction (code ${result.code})`);
+  if (hash === undefined) {
+    throw new BroadcastError("not-sent", undefined, "the signer returned without sending anything");
   }
-  return { hash: result.transactionHash, height: result.height };
+  if (result.code !== 0) {
+    throw new BroadcastError(
+      "rejected-by-chain",
+      hash,
+      `the chain rejected tx ${hash} (code ${result.code})`,
+    );
+  }
+  if (result.transactionHash.toUpperCase() !== hash) {
+    throw new BroadcastError(
+      "applied-unconfirmed",
+      hash,
+      `the endpoint reported hash ${result.transactionHash} for tx ${hash}. Do NOT resend: check both`,
+    );
+  }
+  return { hash, height: result.height };
 }
 
+/**
+ * Confirms a successful broadcast by reading the chain. Reads are retried (they are harmless to repeat); every failure
+ * carries the hash and says that the transaction was applied.
+ */
 async function settle(
   readers: Readers,
   who: Accounts,
+  sent: { hash: string },
   before: bigint,
   done: (w: EvmWindow) => boolean,
   pollMs: number,
 ): Promise<{ window: EvmWindow; nextNonce: bigint }> {
   const expected = before + 1n;
+  const unconfirmed = (why: string): BroadcastError =>
+    new BroadcastError(
+      "applied-unconfirmed",
+      sent.hash,
+      `tx ${sent.hash} was SENT and the chain reported success, but ${why}. Do NOT resend: check the window status and the account sequence, and close the window if its scope is wrong`,
+    );
   for (let attempt = 0; ; attempt++) {
-    const window = await readers.native.window(who.cosmos);
-    const { sequence } = await readers.native.account(who.cosmos);
-    const pending = await readers.evm.pendingNonce(who.evm);
-    if (sequence === expected && pending === expected && done(window)) {
-      return { window, nextNonce: expected };
+    let seen: { window: EvmWindow; sequence: bigint; pending: bigint } | undefined;
+    let readError = "";
+    try {
+      const window = await readers.native.window(who.cosmos);
+      const { sequence } = await readers.native.account(who.cosmos);
+      const pending = await readers.evm.pendingNonce(who.evm);
+      seen = { window, sequence, pending };
+    } catch (e) {
+      readError = e instanceof Error ? e.message.slice(0, 200) : "read failed";
     }
-    if (sequence > expected || pending > expected) {
-      throw new WindowError(
-        `nonce advanced further than expected (sequence ${sequence}, pending ${pending}): another transaction was sent from this account`,
-      );
+    if (seen !== undefined) {
+      const { window, sequence, pending } = seen;
+      if (sequence === expected && pending === expected && done(window)) {
+        return { window, nextNonce: expected };
+      }
+      if (sequence > expected || pending > expected) {
+        throw unconfirmed(
+          `the nonce advanced further than expected (sequence ${sequence}, pending ${pending}): another transaction was sent from this account`,
+        );
+      }
     }
     if (attempt >= 20) {
-      throw new WindowError(
-        `read-back did not match after the transaction (sequence ${sequence}, pending ${pending}, window ${windowState(window)}). Check the window and close it if its scope is wrong`,
+      throw unconfirmed(
+        seen === undefined
+          ? `reading it back failed (${readError})`
+          : `the read-back did not match (sequence ${seen.sequence}, pending ${seen.pending}, window ${windowState(seen.window)})`,
       );
     }
     await new Promise((ok) => setTimeout(ok, pollMs));
@@ -250,7 +350,8 @@ export async function broadcastOpen(
     w.maxValue === plan.scope.maxValueUqor &&
     w.expiryHeight - w.openedHeight === plan.scope.blocks &&
     sameTargets(w.allowedTargets, plan.scope.targets);
-  const settled = await settle(readers, plan.sender, info.sequence, matches, wire.pollMs ?? 1500);
+  const pollMs = wire.pollMs ?? 1500;
+  const settled = await settle(readers, plan.sender, sent, info.sequence, matches, pollMs);
   return { ...sent, ...settled };
 }
 
@@ -271,6 +372,7 @@ export async function broadcastClose(
   const settled = await settle(
     readers,
     sender,
+    sent,
     info.sequence,
     (w) => !w.found || !w.live,
     wire.pollMs ?? 1500,

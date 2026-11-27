@@ -166,8 +166,12 @@ describe("fingerprint", () => {
     assert.equal(f.publicKeyKeccak256, keccak256(key.publicKey));
     assertNoSecrets(key, JSON.stringify(f));
     assert.deepEqual(parseFingerprint(JSON.stringify(f)), f);
-    assert.throws(() => parseFingerprint(JSON.stringify({ ...f, publicKeyKeccak256: "0x12" })));
-    assert.throws(() => parseFingerprint(JSON.stringify({ ...f, network: "qorechain-vladi" })));
+    assert.throws(() => parseFingerprint(JSON.stringify({ ...f, publicKeyKeccak256: "0x12" })), {
+      message: "not a valid guardian fingerprint file",
+    });
+    assert.throws(() => parseFingerprint(JSON.stringify({ ...f, network: "qorechain-vladi" })), {
+      message: "not a valid guardian fingerprint file",
+    });
   });
 
   test("TC-G05: registry match passes; every mismatch or bad status aborts", async () => {

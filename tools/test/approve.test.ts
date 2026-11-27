@@ -8,6 +8,7 @@ import { pqcVerify } from "@qorechain/sdk";
 import { getAddress, hexToBytes, keccak256 } from "viem";
 import {
   type ApprovalRequest,
+  MAX_CLOCK_SKEW_SECONDS,
   MAX_TTL_SECONDS,
   prepareApproval,
   signApproval,
@@ -45,8 +46,14 @@ function request(c: FakeChain, overrides: Partial<ApprovalRequest> = {}): Approv
     calldata: "0x",
     ttlSeconds: 3600n,
     expectedCodehash: keccak256(c.implementationCode),
+    expectedNonce: c.nonce,
     ...overrides,
   };
+}
+
+/** Prepares with the guardian's clock equal to the fake chain's block time. */
+function prepare(c: FakeChain, overrides: Partial<ApprovalRequest> = {}) {
+  return prepareApproval(fakeReader(c), request(c, overrides), () => c.now);
 }
 
 async function refuses(
@@ -54,13 +61,13 @@ async function refuses(
   overrides: Partial<ApprovalRequest>,
   pattern: RegExp,
 ): Promise<void> {
-  await assert.rejects(prepareApproval(fakeReader(c), request(c, overrides)), pattern);
+  await assert.rejects(prepare(c, overrides), pattern);
 }
 
 describe("approve: preparation", () => {
   test("builds the canonical message from the stated inputs and the chain's nonce", async () => {
     const c = fakeChain(key, { nonce: 7n });
-    const p = await prepareApproval(fakeReader(c), request(c, { calldata: "0x1234" }));
+    const p = await prepare(c, { calldata: "0x1234" });
     assert.equal(p.fields.nonce, 7n);
     assert.equal(p.fields.deadline, c.now + 3600n);
     assert.equal(p.fields.calldataHash, keccak256("0x1234"));
@@ -106,6 +113,7 @@ describe("approve: preparation", () => {
       implementation: c.implementation,
       calldata: "0x",
       expectedCodehash: keccak256(c.implementationCode),
+      expectedNonce: c.nonce,
     };
     await assert.rejects(prepareApproval(fakeReader(c), noTtl), /exactly one/);
     await assert.rejects(
@@ -113,6 +121,105 @@ describe("approve: preparation", () => {
       /not in the future/,
     );
     await refuses(c, { ttlSeconds: MAX_TTL_SECONDS + 1n }, /seconds ahead/);
+  });
+});
+
+describe("K1-F02 regression: time comes from this machine, not the RPC", () => {
+  const withClock = (c: FakeChain, local: bigint, overrides: Partial<ApprovalRequest> = {}) =>
+    prepareApproval(fakeReader(c), request(c, overrides), () => local);
+
+  test("an RPC far in the future or the past is refused", async () => {
+    const c = fakeChain(key);
+    const tenYears = 10n * 365n * 24n * 3600n;
+    for (const local of [c.now - tenYears, c.now + tenYears]) {
+      await assert.rejects(withClock(c, local), /differs from this machine's clock/);
+    }
+    // also with the default system clock
+    const lying = fakeChain(key, { now: c.now + tenYears });
+    await assert.rejects(
+      prepareApproval(fakeReader(lying), request(lying)),
+      /differs from this machine's clock/,
+    );
+  });
+
+  test("skew boundary, in both directions", async () => {
+    const c = fakeChain(key);
+    for (const offset of [MAX_CLOCK_SKEW_SECONDS, -MAX_CLOCK_SKEW_SECONDS]) {
+      await assert.doesNotReject(withClock(c, c.now + offset));
+    }
+    for (const offset of [MAX_CLOCK_SKEW_SECONDS + 1n, -MAX_CLOCK_SKEW_SECONDS - 1n]) {
+      await assert.rejects(withClock(c, c.now + offset), /differs from this machine's clock/);
+    }
+  });
+
+  test("the deadline is local time plus the lifetime, and the cap is measured locally", async () => {
+    const c = fakeChain(key);
+    const local = c.now - 100n; // chain slightly ahead
+    const p = await withClock(c, local, { ttlSeconds: 3600n });
+    assert.equal(p.fields.deadline, local + 3600n);
+    const base = { ttlSeconds: undefined as unknown as bigint };
+    delete (base as { ttlSeconds?: bigint }).ttlSeconds;
+    const absolute = (deadline: bigint) => {
+      const r = request(c, { deadline });
+      delete r.ttlSeconds;
+      return prepareApproval(fakeReader(c), r, () => local);
+    };
+    await assert.doesNotReject(absolute(local + MAX_TTL_SECONDS));
+    await assert.rejects(absolute(local + MAX_TTL_SECONDS + 1n), /seconds ahead/);
+    // in the local future but already past for the chain: it could never execute
+    await assert.rejects(absolute(local + 50n), /not in the future/);
+  });
+});
+
+describe("K1-F03 regression: the guardian states the nonce", () => {
+  test("a lock reporting another nonce gets no signature", async () => {
+    const c = fakeChain(key, { nonce: 5n });
+    await refuses(c, { expectedNonce: 0n }, /reports nonce 5 but you expected 0/);
+    await refuses(c, { expectedNonce: 6n }, /reports nonce 5 but you expected 6/);
+    const p = await prepare(c, { expectedNonce: 5n });
+    assert.equal(p.fields.nonce, 5n);
+  });
+
+  test("a missing or malformed expected nonce is refused", async () => {
+    const c = fakeChain(key);
+    for (const bad of [undefined, -1n, 0, "0", null]) {
+      await refuses(c, { expectedNonce: bad as unknown as bigint }, /expected nonce is required/);
+    }
+  });
+
+  test("command line: --expect-nonce is mandatory and a mismatch never reaches the key", async () => {
+    const c = fakeChain(key, { nonce: 3n });
+    const rpc = await startRpc(c);
+    try {
+      const full = [
+        "--rpc",
+        rpc.url,
+        "--lock",
+        c.lock,
+        "--proxy",
+        c.proxy,
+        "--implementation",
+        c.implementation,
+        "--ttl",
+        "600",
+        "--expect-codehash",
+        keccak256(c.implementationCode),
+        "--key-file",
+        "/nonexistent/key.json",
+        "--yes",
+      ];
+      const missing = await runCli("approve", full);
+      assert.notEqual(missing.code, 0);
+      assert.match(missing.stderr, /missing --expect-nonce/);
+      assert.deepEqual(rpc.methods, [], "refused before any network access");
+      const wrong = await runCli("approve", [...full, "--expect-nonce", "0"]);
+      assert.notEqual(wrong.code, 0);
+      assert.equal(wrong.stdout, "");
+      assert.match(wrong.stderr, /reports nonce 3 but you expected 0/);
+      assert.ok(!/key file/.test(wrong.stderr), "the key file was never opened");
+    } finally {
+      await rpc.close();
+    }
   });
 });
 
@@ -171,6 +278,8 @@ describe("approve: command line (TL-02, TL-03)", () => {
     "600",
     "--expect-codehash",
     keccak256(c.implementationCode),
+    "--expect-nonce",
+    String(c.nonce),
     "--key-file",
     key.path,
     ...extra,

@@ -3,9 +3,10 @@
 //   prepareApproval  - read-only chain access, builds and cross-checks the message; no key involved
 //   signApproval     - checks the key is the pinned guardian key, signs, self-verifies
 //
-// Trust: the RPC is untrusted. The guardian states the lock, proxy and implementation they intend; the message is
-// built locally from those values and must equal the lock's own approvalMessage() byte for byte. The bytes signed
-// are the locally built ones.
+// Trust: the RPC is untrusted. The guardian states the lock, proxy, implementation, its code hash AND the nonce they
+// intend (K1-F03); time comes from this machine's clock, and an RPC whose block time disagrees is refused (K1-F02).
+// The message is built locally from those values and must equal the lock's own approvalMessage() byte for byte. The
+// bytes signed are the locally built ones.
 import { pqcSign, pqcVerify } from "@qorechain/sdk";
 import {
   decodeFunctionResult,
@@ -31,6 +32,13 @@ import { type GuardianKey } from "./keyfile.js";
 export const APPROVAL_SCHEMA = "qorsentinel.upgrade-approval/v1";
 /** Longest approval lifetime the CLI will sign. Short-lived approvals limit late use (INV-04). */
 export const MAX_TTL_SECONDS = 7n * 24n * 3600n;
+/** Largest accepted difference between the RPC's latest block time and this machine's clock. */
+export const MAX_CLOCK_SKEW_SECONDS = 120n;
+
+/** Unix seconds from this machine, the time source that does not depend on the RPC. */
+export function systemClock(): bigint {
+  return BigInt(Math.floor(Date.now() / 1000));
+}
 
 export const LOCK_ABI = parseAbi([
   "function guardian() view returns (address)",
@@ -52,7 +60,7 @@ export interface ApprovalRequest {
   implementation: string;
   /** Initialiser calldata; "0x" for none. */
   calldata: string;
-  /** Lifetime in seconds from the latest block, or an absolute unix deadline. Exactly one. */
+  /** Lifetime in seconds from this machine's clock, or an absolute unix deadline. Exactly one. */
   ttlSeconds?: bigint;
   deadline?: bigint;
   /**
@@ -60,6 +68,11 @@ export interface ApprovalRequest {
    * from the RPC. Signing is refused unless the chain's code hashes to exactly this.
    */
   expectedCodehash: string;
+  /**
+   * Required: the lock nonce the guardian intends to approve, from their own record of executed upgrades (0 for the
+   * first), never from the RPC used for signing. Signing is refused unless the lock reports exactly this.
+   */
+  expectedNonce: bigint;
 }
 
 export interface PreparedApproval {
@@ -107,6 +120,7 @@ async function view<T>(reader: ChainReader, lock: Address, functionName: LockVie
 export async function prepareApproval(
   reader: ChainReader,
   request: ApprovalRequest,
+  clock: () => bigint = systemClock,
 ): Promise<PreparedApproval> {
   const lock = address("lock", request.lock);
   const proxy = address("proxy", request.proxy);
@@ -131,7 +145,16 @@ export async function prepareApproval(
   }
   const guardian = getAddress(await view<Address>(reader, lock, "guardian"));
   const guardianKeyHash = await view<Hex>(reader, lock, "guardianKeyHash");
+  const expectedNonce: unknown = request.expectedNonce;
+  if (typeof expectedNonce !== "bigint" || expectedNonce < 0n) {
+    throw new ApprovalError("expected nonce is required: the whole number you intend to approve");
+  }
   const nonce = await view<bigint>(reader, lock, "nonce");
+  if (nonce !== expectedNonce) {
+    throw new ApprovalError(
+      `the lock reports nonce ${nonce} but you expected ${expectedNonce}; refusing to sign`,
+    );
+  }
 
   // fail on a missing or malformed value even if a caller bypasses the type system
   const expected: unknown = request.expectedCodehash;
@@ -148,12 +171,22 @@ export async function prepareApproval(
     );
   }
 
-  const now = await reader.latestTimestamp();
+  // Time: this machine's clock decides. The chain evaluates the deadline against block time, so the two must agree.
+  const chainNow = await reader.latestTimestamp();
+  const now = clock();
+  const skew = chainNow > now ? chainNow - now : now - chainNow;
+  if (skew > MAX_CLOCK_SKEW_SECONDS) {
+    throw new ApprovalError(
+      `the RPC's block time differs from this machine's clock by ${skew} seconds (limit ${MAX_CLOCK_SKEW_SECONDS}); check your clock and the RPC`,
+    );
+  }
   if ((request.ttlSeconds === undefined) === (request.deadline === undefined)) {
     throw new ApprovalError("give exactly one of a lifetime (ttl) or an absolute deadline");
   }
   const deadline = request.deadline ?? now + (request.ttlSeconds ?? 0n);
-  if (deadline <= now) throw new ApprovalError("deadline is not in the future");
+  if (deadline <= now || deadline <= chainNow) {
+    throw new ApprovalError("deadline is not in the future");
+  }
   if (deadline - now > MAX_TTL_SECONDS) {
     throw new ApprovalError(`deadline is more than ${MAX_TTL_SECONDS} seconds ahead`);
   }

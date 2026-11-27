@@ -5,6 +5,8 @@
 //   check    --address 0x.. --target 0x.. --max-fee-gwei G --tx .. [--min-blocks N]   is the open window ready?
 //   close    --address 0x..                                      DRY RUN unless --broadcast
 //   classify --message "<chain error text>"
+// Exit codes: 0 ok; 1 refused or failed with a definite answer; 2 `check` found the window not ready;
+// 3 a transaction was handed over and must be checked on chain before anything else is sent.
 // Broadcasting needs --broadcast --key-file <outside repo> and typing BROADCAST (or --yes). Each broadcast sends one
 // Native-lane transaction and pays its fee. Endpoints default to diana testnet; no other chain is accepted.
 import { parseArgs } from "node:util";
@@ -16,6 +18,7 @@ import { loadRelayerAccount } from "../window/account.js";
 import {
   type Accounts,
   assertEndpoint,
+  BroadcastError,
   broadcastClose,
   broadcastOpen,
   NATIVE_FEE,
@@ -109,12 +112,20 @@ async function withWire<T>(
         rest: urls.rest,
         signBytesVersion,
       });
-      return await run({ signer, transport, endpointNetwork });
+      const onSubmit = (txHash: string): void => {
+        // printed before the node answers, so the hash survives even if this process is interrupted
+        console.error(`SUBMITTING tx ${txHash} (do not resend; check this hash if anything fails)`);
+      };
+      return await run({ signer, transport, endpointNetwork, onSubmit });
     } finally {
       key.destroy();
     }
   } finally {
-    transport.disconnect();
+    try {
+      transport.disconnect();
+    } catch {
+      // a cleanup error must not replace the result or the error of the broadcast
+    }
   }
 }
 
@@ -271,4 +282,14 @@ async function main(): Promise<void> {
 main().catch((e: unknown) => {
   console.error(`error: ${e instanceof Error ? e.message : "unknown failure"}`);
   process.exitCode = 1;
+  if (e instanceof BroadcastError) {
+    // machine-readable, for evidence and scripts. Exit 3 means "check the chain before doing anything".
+    show({
+      sent: e.state !== "not-sent",
+      state: e.state,
+      txHash: e.txHash ?? null,
+      message: e.message,
+    });
+    if (e.state === "outcome-unknown" || e.state === "applied-unconfirmed") process.exitCode = 3;
+  }
 });

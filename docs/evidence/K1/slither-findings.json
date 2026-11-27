@@ -1,0 +1,790 @@
+{
+ "tool": "slither-analyzer 0.11.6 (crytic-compile 0.4.2)",
+ "commit": "97792f5",
+ "suppressions": "none",
+ "total": 82,
+ "findings": [
+  {
+   "check": "arbitrary-send-eth",
+   "impact": "High",
+   "confidence": "Medium",
+   "files": [
+    "src/demo/MaliciousV2.sol"
+   ],
+   "first": "MaliciousV2.drain(address) (src/demo/MaliciousV2.sol#15-19) sends eth to arbitrary user"
+  },
+  {
+   "check": "incorrect-exp",
+   "impact": "High",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) has bitwise-xor operator ^ instead of the exponentiation operator **: "
+  },
+  {
+   "check": "incorrect-return",
+   "impact": "High",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/Proxy.sol"
+   ],
+   "first": "TransparentUpgradeableProxy._fallback() (lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#95-105) calls Proxy._fallback() (lib/openzeppelin-contracts/contracts/proxy/Proxy.sol#58-60) which halt the execution return(uint256,uint256)(0x00,returndatasize()()) (lib/openzeppelin-contracts/contracts/proxy/Proxy.sol#42)"
+  },
+  {
+   "check": "msg-value-in-nonpayable",
+   "impact": "High",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol"
+   ],
+   "first": "ERC1967Utils._checkNonPayable() (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#172-176) uses msg.value but is not reachable from any payable function"
+  },
+  {
+   "check": "divide-before-multiply",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:"
+  },
+  {
+   "check": "divide-before-multiply",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:"
+  },
+  {
+   "check": "divide-before-multiply",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:"
+  },
+  {
+   "check": "divide-before-multiply",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.invMod(uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#317-363) performs a multiplication on the result of a division:"
+  },
+  {
+   "check": "divide-before-multiply",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:"
+  },
+  {
+   "check": "divide-before-multiply",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:"
+  },
+  {
+   "check": "divide-before-multiply",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:"
+  },
+  {
+   "check": "divide-before-multiply",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:"
+  },
+  {
+   "check": "divide-before-multiply",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:"
+  },
+  {
+   "check": "unused-return",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol"
+   ],
+   "first": "ERC1967Utils.upgradeBeaconToAndCall(address,bytes) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#157-166) ignores return value by Address.functionDelegateCall(IBeacon(newBeacon).implementation(),data) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#162)"
+  },
+  {
+   "check": "unused-return",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol"
+   ],
+   "first": "ERC1967Utils.upgradeToAndCall(address,bytes) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#67-76) ignores return value by Address.functionDelegateCall(newImplementation,data) (lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol#72)"
+  },
+  {
+   "check": "missing-zero-check",
+   "impact": "Low",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol"
+   ],
+   "first": "TransparentUpgradeableProxy.constructor(address,address,bytes).initialOwner (lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#79) lacks a zero-check on :"
+  },
+  {
+   "check": "missing-zero-check",
+   "impact": "Low",
+   "confidence": "Medium",
+   "files": [
+    "src/demo/MaliciousV2.sol"
+   ],
+   "first": "MaliciousV2.drain(address).to (src/demo/MaliciousV2.sol#15) lacks a zero-check on :"
+  },
+  {
+   "check": "timestamp",
+   "impact": "Low",
+   "confidence": "Medium",
+   "files": [
+    "src/UpgradeLock.sol"
+   ],
+   "first": "UpgradeLock.executeUpgrade(address,bytes,uint256,bytes) (src/UpgradeLock.sol#97-133) uses timestamp for comparisons"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Strings.sol"
+   ],
+   "first": "Strings.toChecksumHexString(address) (lib/openzeppelin-contracts/contracts/utils/Strings.sol#108-126) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.tryMul(uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#73-84) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math._zeroBytes(bytes) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#478-490) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.callReturn64Bytes(address,uint256,bytes) (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#38-48) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol"
+   ],
+   "first": "StorageSlot.getAddressSlot(bytes32) (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#66-70) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mul512(uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#37-46) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.callNoReturn(address,uint256,bytes) (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#19-23) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.mulDiv(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#206-277) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.add512(uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#25-30) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.bubbleRevert() (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#114-120) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "src/libraries/PqcPrecompiles.sol"
+   ],
+   "first": "PqcPrecompiles.decodeKeyStatus(bytes) (src/libraries/PqcPrecompiles.sol#137-184) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/Proxy.sol"
+   ],
+   "first": "Proxy._delegate(address) (lib/openzeppelin-contracts/contracts/proxy/Proxy.sol#22-45) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/SafeCast.sol"
+   ],
+   "first": "SafeCast.toUint(bool) (lib/openzeppelin-contracts/contracts/utils/math/SafeCast.sol#1157-1161) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol"
+   ],
+   "first": "StorageSlot.getInt256Slot(bytes32) (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#102-106) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.tryModExp(bytes,bytes,bytes) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#451-473) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.concat(bytes[]) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#183-203) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.tryModExp(uint256,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#411-435) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.returnData() (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#104-111) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Panic.sol"
+   ],
+   "first": "Panic.panic(uint256) (lib/openzeppelin-contracts/contracts/utils/Panic.sol#50-56) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol"
+   ],
+   "first": "StorageSlot.getBytesSlot(bytes32) (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#129-133) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.delegatecallReturn64Bytes(address,bytes) (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#85-94) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.log2(uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#619-658) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.staticcallReturn64Bytes(address,bytes) (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#62-71) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol"
+   ],
+   "first": "StorageSlot.getStringSlot(string) (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#120-124) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.slice(bytes,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#86-98) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Strings.sol"
+   ],
+   "first": "Strings.toString(uint256) (lib/openzeppelin-contracts/contracts/utils/Strings.sol#42-60) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol"
+   ],
+   "first": "StorageSlot.getBytes32Slot(bytes32) (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#84-88) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.tryMod(uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#102-110) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol"
+   ],
+   "first": "StorageSlot.getBytesSlot(bytes) (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#138-142) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Strings.sol"
+   ],
+   "first": "Strings._unsafeWriteBytesOffset(bytes,uint256,bytes1) (lib/openzeppelin-contracts/contracts/utils/Strings.sol#526-531) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.tryDiv(uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#89-97) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.staticcallNoReturn(address,bytes) (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#51-55) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.delegatecallNoReturn(address,bytes) (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#74-78) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.splice(bytes,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#117-129) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "src/libraries/PqcPrecompiles.sol"
+   ],
+   "first": "PqcPrecompiles.decodeVerify(bytes) (src/libraries/PqcPrecompiles.sol#123-131) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol"
+   ],
+   "first": "StorageSlot.getBooleanSlot(bytes32) (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#75-79) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol"
+   ],
+   "first": "StorageSlot.getStringSlot(bytes32) (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#111-115) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.toNibbles(bytes) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#210-245) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.bubbleRevert(bytes) (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#122-126) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.replace(bytes,uint256,bytes,uint256,uint256) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#154-172) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes._unsafeReadBytesOffset(bytes,uint256) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#326-331) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Strings.sol"
+   ],
+   "first": "Strings._unsafeReadBytesOffset(bytes,uint256) (lib/openzeppelin-contracts/contracts/utils/Strings.sol#513-518) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/utils/Initializable.sol"
+   ],
+   "first": "Initializable._getInitializableStorage() (lib/openzeppelin-contracts/contracts/proxy/utils/Initializable.sol#232-237) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Strings.sol"
+   ],
+   "first": "Strings.escapeJSON(string) (lib/openzeppelin-contracts/contracts/utils/Strings.sol#461-505) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol"
+   ],
+   "first": "LowLevelCall.returnDataSize() (lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol#97-101) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol"
+   ],
+   "first": "StorageSlot.getUint256Slot(bytes32) (lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol#93-97) uses assembly"
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "src/libraries/PqcPrecompiles.sol"
+   ],
+   "first": "PqcPrecompiles._staticcallBounded(address,bytes,uint256,uint256) (src/libraries/PqcPrecompiles.sol#200-220) uses assembly"
+  },
+  {
+   "check": "pragma",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/access/Ownable.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/Proxy.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/utils/Initializable.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Address.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Context.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Errors.sol",
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Panic.sol",
+    "lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol",
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol",
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+    "lib/openzeppelin-contracts/contracts/utils/math/SafeCast.sol",
+    "lib/openzeppelin-contracts/contracts/utils/math/SignedMath.sol",
+    "lib/openzeppelin-contracts/contracts/interfaces/IERC1967.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/beacon/IBeacon.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Strings.sol",
+    "src/UpgradeLock.sol",
+    "src/demo/DemoVaultV1.sol",
+    "src/demo/DemoVaultV2.sol",
+    "src/demo/MaliciousV2.sol",
+    "src/interfaces/IQorePQC.sol",
+    "src/interfaces/IUpgradeLock.sol",
+    "src/libraries/ApprovalMessage.sol",
+    "src/libraries/PqcPrecompiles.sol"
+   ],
+   "first": "7 different versions of Solidity are used:"
+  },
+  {
+   "check": "solc-version",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/interfaces/IERC1967.sol"
+   ],
+   "first": "Version constraint >=0.4.11 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)"
+  },
+  {
+   "check": "solc-version",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol"
+   ],
+   "first": "Version constraint ^0.8.22 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)"
+  },
+  {
+   "check": "solc-version",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Utils.sol"
+   ],
+   "first": "Version constraint ^0.8.21 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)"
+  },
+  {
+   "check": "solc-version",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/access/Ownable.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/Proxy.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/utils/Initializable.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Address.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Context.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Errors.sol",
+    "lib/openzeppelin-contracts/contracts/utils/LowLevelCall.sol",
+    "lib/openzeppelin-contracts/contracts/utils/Panic.sol",
+    "lib/openzeppelin-contracts/contracts/utils/ReentrancyGuard.sol",
+    "lib/openzeppelin-contracts/contracts/utils/StorageSlot.sol",
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol",
+    "lib/openzeppelin-contracts/contracts/utils/math/SafeCast.sol",
+    "lib/openzeppelin-contracts/contracts/utils/math/SignedMath.sol"
+   ],
+   "first": "Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)"
+  },
+  {
+   "check": "solc-version",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/beacon/IBeacon.sol"
+   ],
+   "first": "Version constraint >=0.4.16 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)"
+  },
+  {
+   "check": "low-level-calls",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "src/demo/DemoVaultV1.sol"
+   ],
+   "first": "Low level call in DemoVaultV1.withdraw(uint256) (src/demo/DemoVaultV1.sol#48-56):"
+  },
+  {
+   "check": "low-level-calls",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "src/UpgradeLock.sol"
+   ],
+   "first": "Low level call in UpgradeLock._adminOwnedByLock() (src/UpgradeLock.sol#205-215):"
+  },
+  {
+   "check": "low-level-calls",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "src/demo/MaliciousV2.sol"
+   ],
+   "first": "Low level call in MaliciousV2.drain(address) (src/demo/MaliciousV2.sol#15-19):"
+  },
+  {
+   "check": "too-many-digits",
+   "impact": "Informational",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.reverseBytes16(bytes16) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#275-286) uses literals with too many digits:"
+  },
+  {
+   "check": "too-many-digits",
+   "impact": "Informational",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/math/Math.sol"
+   ],
+   "first": "Math.log2(uint256) (lib/openzeppelin-contracts/contracts/utils/math/Math.sol#619-658) uses literals with too many digits:"
+  },
+  {
+   "check": "too-many-digits",
+   "impact": "Informational",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.reverseBytes32(bytes32) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#258-272) uses literals with too many digits:"
+  },
+  {
+   "check": "too-many-digits",
+   "impact": "Informational",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.toNibbles(bytes) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#210-245) uses literals with too many digits:"
+  },
+  {
+   "check": "too-many-digits",
+   "impact": "Informational",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.toNibbles(bytes) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#210-245) uses literals with too many digits:"
+  },
+  {
+   "check": "too-many-digits",
+   "impact": "Informational",
+   "confidence": "Medium",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/utils/Bytes.sol"
+   ],
+   "first": "Bytes.reverseBytes32(bytes32) (lib/openzeppelin-contracts/contracts/utils/Bytes.sol#258-272) uses literals with too many digits:"
+  },
+  {
+   "check": "unimplemented-functions",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol",
+    "lib/openzeppelin-contracts/contracts/proxy/Proxy.sol"
+   ],
+   "first": "TransparentUpgradeableProxy (lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol#62-118) does not implement functions:"
+  },
+  {
+   "check": "unindexed-event-address",
+   "impact": "Informational",
+   "confidence": "High",
+   "files": [
+    "lib/openzeppelin-contracts/contracts/interfaces/IERC1967.sol"
+   ],
+   "first": "Event IERC1967.AdminChanged(address,address) (lib/openzeppelin-contracts/contracts/interfaces/IERC1967.sol#18) has address parameters but no indexed parameters"
+  }
+ ]
+}

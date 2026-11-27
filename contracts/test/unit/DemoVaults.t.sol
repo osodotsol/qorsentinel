@@ -199,7 +199,11 @@ contract DemoVaultsTest is ImplementationChecks {
         for (uint256 i; i < callers.length; ++i) {
             vm.prank(callers[i]);
             // the admin address is denied by the transparent proxy; everyone else hits InvalidInitialization
-            vm.expectRevert();
+            vm.expectRevert(
+                callers[i] == address(admin)
+                    ? TransparentUpgradeableProxy.ProxyDeniedAdminAccess.selector
+                    : Initializable.InvalidInitialization.selector
+            );
             _vault().initialize(attacker);
         }
         assertEq(_vault().owner(), deployer);

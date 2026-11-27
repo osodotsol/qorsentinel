@@ -119,7 +119,7 @@ export interface FakeChain {
 export function fakeChain(key: TestKey, overrides: Partial<FakeChain> = {}): FakeChain {
   return {
     chainId: 9800n,
-    now: 1_795_000_000n,
+    now: BigInt(Math.floor(Date.now() / 1000)),
     lock: getAddress("0x1000000000000000000000000000000000000001"),
     proxy: getAddress("0x1000000000000000000000000000000000000002"),
     implementation: getAddress("0x1000000000000000000000000000000000000004"),

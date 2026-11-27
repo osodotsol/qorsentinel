@@ -1,0 +1,53 @@
+# window set, run in three parts (see run.sh); each part starts with its own clean-copy baseline
+== part wA
+# pass 85
+# fail 0
+J-01 empty target list allowed | KILLED by 1 test(s), first: never opens an unscoped window by omission [156s]
+J-02 precompile and zero targets allowed | KILLED by 1 test(s), first: rejects suspicious targets [152s]
+J-03 duplicate targets allowed | KILLED by 1 test(s), first: rejects suspicious targets [151s]
+J-04 limits ignored | KILLED by 1 test(s), first: block, transaction and value boundaries, scoped and unscoped [150s]
+J-05 unscoped uses scoped limits | KILLED by 1 test(s), first: block, transaction and value boundaries, scoped and unscoped [150s]
+J-06 cost rounds down | KILLED by 4 test(s), first: matches the amounts the chain actually consumed in Phase 0C (F-2) and the SDK's example [151s]
+J-07 value not charged | KILLED by 3 test(s), first: matches the amounts the chain actually consumed in Phase 0C (F-2) and the SDK's example [153s]
+J-08 spare priced at zero | KILLED by 1 test(s), first: slots equal the planned transactions plus explicit spares priced at the largest [152s]
+J-09 scope comparison ignores extras | KILLED by 2 test(s), first: ready only when scope, slots, value and remaining blocks all fit [152s]
+E-1 endpoint check removed for open | KILLED by 2 test(s), first: a broadcast endpoint on another network is refused before signing, for open and close [154s]
+E-2 endpoint check removed for close | KILLED by 1 test(s), first: a broadcast endpoint on another network is refused before signing, for open and close [163s]
+E-3 any endpoint network accepted | KILLED by 2 test(s), first: a broadcast endpoint on another network is refused before signing, for open and close [152s]
+E-4 unreadable endpoint tolerated | KILLED by 1 test(s), first: a broadcast endpoint on another network is refused before signing, for open and close [159s]
+E-5 command-line check before the key removed | KILLED by 2 test(s), first: --broadcast refuses a wrong-network --rpc before confirmation, key and signing [23s]
+TOTAL 14: killed 14, survived 0, timeout 0, broken 0, invalid 0
+== part wB
+# pass 85
+# fail 0
+J-10 expiry ignored | KILLED by 1 test(s), first: names each state [156s]
+J-11 minimum blocks ignored | KILLED by 1 test(s), first: ready only when scope, slots, value and remaining blocks all fit [152s]
+J-12 revert imitation accepted | KILLED by 1 test(s), first: a contract revert reason that imitates the chain is not a window rejection [151s]
+J-13 network not checked | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [150s]
+J-14 in-flight nonce ignored | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [150s]
+J-15 live window silently replaced | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [152s]
+J-16 dead target accepted | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [153s]
+J-17 stale plan sent | KILLED by 1 test(s), first: refuses to send if the nonce moved after the plan, or the key is not the sender [152s]
+J-18 read-back scope not checked | KILLED by 1 test(s), first: read-back must match the requested window exactly [152s]
+J-19 native-only read-back ignored | KILLED by 1 test(s), first: read-back must match the requested window exactly [154s]
+J-20 unknown outcome treated as a plain error | KILLED by 4 test(s), first: an unknown broadcast outcome keeps the hash, is reported and never resent [101s]
+J-21 close sends with no window | KILLED by 1 test(s), first: close sends nothing when there is no window; otherwise closes and advances the nonce [155s]
+J-22 guardian key accepted | KILLED by 1 test(s), first: loads the account; refuses a guardian key file and bad contents with fixed messages [158s]
+J-23 dry run accepts a key flag | KILLED by 1 test(s), first: broadcasting needs --broadcast, a key file and confirmation [147s]
+J-24 broadcast without confirmation | KILLED by 1 test(s), first: broadcasting needs --broadcast, a key file and confirmation [151s]
+TOTAL 15: killed 15, survived 0, timeout 0, broken 0, invalid 0
+== part wC
+# pass 85
+# fail 0
+F01-a hash not captured at hand-over | KILLED by 15 test(s), first: plan is read-only; open sends one message with the exact scope and advances the nonce [93s]
+F01-b unconfirmed error loses the hash | KILLED by 4 test(s), first: read-back must match the requested window exactly [149s]
+F01-c read errors not caught while confirming | KILLED by 2 test(s), first: K1-F01: a read failure after sending keeps the hash and says it was sent [151s]
+F01-d reads not retried | KILLED by 1 test(s), first: K1-F01: transient read failures are retried (reads only), the send is not [150s]
+F01-e second hand-over allowed | KILLED by 1 test(s), first: K1-F01: a signer can never hand over a second transaction [149s]
+F01-f unknown outcome reported as not sent | KILLED by 6 test(s), first: an unknown broadcast outcome keeps the hash, is reported and never resent [88s]
+F01-g endpoint hash mismatch ignored | KILLED by 1 test(s), first: K1-F01: an endpoint reporting another hash is not trusted [150s]
+F01-h command line omits the report | KILLED by 1 test(s), first: K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers [87s]
+F01-i command line omits exit code 3 | KILLED by 1 test(s), first: K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers [85s]
+F01-j hash not announced before the node is asked | KILLED by 3 test(s), first: K1-F01: the hash is announced before the node is contacted, and a failing reporter changes nothing [86s]
+F01-k hash computed wrongly | KILLED by 2 test(s), first: K1-F01 with the real SDK signer: the reported hash is SHA-256 of exactly what was handed over [86s]
+TOTAL 11: killed 11, survived 0, timeout 0, broken 0, invalid 0

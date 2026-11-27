@@ -1,0 +1,127 @@
+TAP version 13
+# Subtest: arming: masked runtime comparison (ARM-3)
+    # Subtest: equal outside immutables, any value inside
+    ok 1 - equal outside immutables, any value inside
+      ---
+      duration_ms: 1.0262
+      type: 'test'
+      ...
+    # Subtest: refuses any other difference, length change or malformed reference
+    ok 2 - refuses any other difference, length change or malformed reference
+      ---
+      duration_ms: 0.4266
+      type: 'test'
+      ...
+    1..2
+ok 1 - arming: masked runtime comparison (ARM-3)
+  ---
+  duration_ms: 2.4431
+  type: 'suite'
+  ...
+# Subtest: arming: RPC reader fails closed
+    # Subtest: a revert keeps its data; a revert without data is reported as such
+    ok 1 - a revert keeps its data; a revert without data is reported as such
+      ---
+      duration_ms: 60.781685
+      type: 'test'
+      ...
+    # Subtest: malformed results are refused, not interpreted
+    ok 2 - malformed results are refused, not interpreted
+      ---
+      duration_ms: 33.590291
+      type: 'test'
+      ...
+    # Subtest: only https, or http to localhost
+    ok 3 - only https, or http to localhost
+      ---
+      duration_ms: 0.3133
+      type: 'test'
+      ...
+    1..3
+ok 2 - arming: RPC reader fails closed
+  ---
+  duration_ms: 105.308573
+  type: 'suite'
+  ...
+# Subtest: fixture: shape, addresses and the set of expected verdicts
+ok 3 - fixture: shape, addresses and the set of expected verdicts
+  ---
+  duration_ms: 4.052899
+  type: 'test'
+  ...
+# Subtest: fixture: the SDK returns the recorded verdict for every triple
+ok 4 - fixture: the SDK returns the recorded verdict for every triple
+  ---
+  duration_ms: 100.496074
+  type: 'test'
+  ...
+# Subtest: fixture: signed messages equal the TypeScript builder and the qoresign envelope
+ok 5 - fixture: signed messages equal the TypeScript builder and the qoresign envelope
+  ---
+  duration_ms: 8.952498
+  type: 'test'
+  ...
+# Subtest: fixture: tampered variants differ from the genuine triple in exactly the intended part
+ok 6 - fixture: tampered variants differ from the genuine triple in exactly the intended part
+  ---
+  duration_ms: 1.265499
+  type: 'test'
+  ...
+# Subtest: fixture: only public fields are present
+ok 7 - fixture: only public fields are present
+  ---
+  duration_ms: 3.1135
+  type: 'test'
+  ...
+# Subtest: SG2-L02: a record built from the public FX-2 triple passes; changing any displayed field fails
+ok 8 - SG2-L02: a record built from the public FX-2 triple passes; changing any displayed field fails
+  ---
+  duration_ms: 79.849679
+  type: 'test'
+  ...
+# Subtest: bounded reads
+    # Subtest: the SDK window read fails within its deadline when the endpoint stalls
+    ok 1 - the SDK window read fails within its deadline when the endpoint stalls
+      ---
+      duration_ms: 332.413614
+      type: 'test'
+      ...
+    # Subtest: the reader's own REST queries are bounded too
+    ok 2 - the reader's own REST queries are bounded too
+      ---
+      duration_ms: 908.181065
+      type: 'test'
+      ...
+    # Subtest: boundedFetch aborts a stalled request, keeps a caller's signal and refuses a bad timeout
+    ok 3 - boundedFetch aborts a stalled request, keeps a caller's signal and refuses a bad timeout
+      ---
+      duration_ms: 310.89602
+      type: 'test'
+      ...
+    # Subtest: the read deadline can only be shortened from the environment
+    ok 4 - the read deadline can only be shortened from the environment
+      ---
+      duration_ms: 0.3783
+      type: 'test'
+      ...
+    # Subtest: boundGlobalFetch bounds libraries that call the global fetch without a deadline
+    ok 5 - boundGlobalFetch bounds libraries that call the global fetch without a deadline
+      ---
+      duration_ms: 309.20822
+      type: 'test'
+      ...
+    1..5
+ok 9 - bounded reads
+  ---
+  duration_ms: 1873.133416
+  type: 'suite'
+  ...
+1..9
+# tests 16
+# suites 3
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38196.68724

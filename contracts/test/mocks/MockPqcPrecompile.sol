@@ -12,7 +12,8 @@ contract MockPqcPrecompile {
         REVERT, // revert with `response` as revert data
         CONSUME_ALL_GAS, // INVALID opcode: consumes all forwarded gas
         RETURN_SIZE, // return `returnSize` zero bytes (oversized responses / return bombs)
-        ORACLE // verifier oracle: canonical true only for accepted exact inputs, canonical false otherwise
+        ORACLE, // verifier oracle: canonical true only for accepted exact inputs, canonical false otherwise
+        BY_INPUT // answer exactly the response registered for the full calldata; revert for any other input
     }
 
     /// @dev ORACLE mode: keccak256(full calldata) => accepted. Models a real verifier for T1 lock tests: a
@@ -56,11 +57,30 @@ contract MockPqcPrecompile {
         expectedInputHash = keccak256(input);
     }
 
+    /// @dev BY_INPUT mode (SG2-L01): e.g. a different `pqcKeyStatus` tuple per queried account, so a call with the
+    ///      wrong account gets a wrong (or no) answer instead of the same one.
+    mapping(bytes32 => bytes) public responseFor;
+    mapping(bytes32 => bool) public hasResponseFor;
+
+    function setByInput() external {
+        mode = Mode.BY_INPUT;
+    }
+
+    function respond(bytes calldata input, bytes calldata raw) external {
+        responseFor[keccak256(input)] = raw;
+        hasResponseFor[keccak256(input)] = true;
+    }
+
     fallback(bytes calldata input) external returns (bytes memory) {
         bytes32 expected = expectedInputHash;
         if (expected != bytes32(0) && keccak256(input) != expected) revert("mock: unexpected input");
         Mode m = mode;
         if (m == Mode.ORACLE) return abi.encode(accepted[keccak256(input)]);
+        if (m == Mode.BY_INPUT) {
+            bytes32 h = keccak256(input);
+            if (!hasResponseFor[h]) revert("mock: no response for this input");
+            return responseFor[h];
+        }
         if (m == Mode.REVERT) {
             bytes memory data = response;
             assembly ("memory-safe") {

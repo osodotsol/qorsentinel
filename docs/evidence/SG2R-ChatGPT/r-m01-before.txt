@@ -1,0 +1,16 @@
+# R-M01 reproduction BEFORE the fix (tools/test/window.test.ts, R-M01 tests, WSL copy of the working tree)
+      error: |-
+        null -> unstructured TypeError: Cannot read properties of null (reading 'transactionHash')
+        undefined -> unstructured TypeError: Cannot read properties of undefined (reading 'transactionHash')
+        a number -> outcome-unknown: tx 3723EFBDEC66E4588187D8282B1170EE55652FCBA429BFFCB253F3E0A2324900 was handed t
+        code NaN -> rejected-by-chain: the chain rejected tx 3723EFBDEC66E4588187D8282B1170EE55652FCBA429BFFCB253F3E0A2
+        code -1 -> rejected-by-chain: the chain rejected tx 3723EFBDEC66E4588187D8282B1170EE55652FCBA429BFFCB253F3E0A2
+        code 1.5 -> rejected-by-chain: the chain rejected tx 3723EFBDEC66E4588187D8282B1170EE55652FCBA429BFFCB253F3E0A2
+        failure without height -> rejected-by-chain: the chain rejected tx 3723EFBDEC66E4588187D8282B1170EE55652FCBA429BFFCB253F3E0A2
+        failure at height 0 -> rejected-by-chain: the chain rejected tx 3723EFBDEC66E4588187D8282B1170EE55652FCBA429BFFCB253F3E0A2
+        success without height -> returned success (height undefined)
+        success, height as text -> returned success (height 10)
+        + actual - expected
+# tests 2
+# pass 1
+# fail 1

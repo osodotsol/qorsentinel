@@ -2,9 +2,11 @@
 
 ## Active milestone
 
-**K1 and K1 remediation: approved by the owner 2026-11-27 and committed locally** (the commit after `97792f5`; no remote). **Not independently reviewed.** Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing).
+**SG-2: closed in a limited scope for the testnet MVP (owner, 2026-11-27), committed locally; no remote.** The ADR-19 amendment is accepted for the testnet MVP. Closure terms and qualifications: [dispositions, last section](docs/reviews/2026-11-27-SG2R-ChatGPT-dispositions.md). Not an audit, not a release or deployment clearance. Phase 0C is complete except two owner-run gates (G0C-15 QCAI access, G0C-17 QoreX signing).
 
-Authorised scope for the next session: **none until the owner approves.** Proposed next: independent Codex review (SG-2) using [the review package](docs/reviews/2026-11-26-K1-review-package.md).
+Authorised scope for the next session: **none until the owner approves.** Proposed next: owner authorises K2 (deployment script, preflight, the K2 gates with their negative tests); QCAI Stage 1.
+
+**Mandatory K2 pre-transfer gates, none built (ARCHITECTURE §5.3):** K2-1 creation bytecode; K2-2 constructor arguments; K2-3 deployment provenance; K2-4 initial V1 state; K2-5 genuine V1→V2 approval; K2-6 receipt; K2-7 events; K2-8 resulting V2 state; K2-9 ARM-5b preflight bound to the artefact and ARM-9d in the same session. Negative tests: TC-D07. No `transferOwnership` is authorised until they pass.
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3 days remain to the feature freeze.
@@ -22,8 +24,114 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20, ADR-17…20 proposed |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | K1 remediation in `tools/src` (approve, window) and tests committed after J; no `contracts/src` change since H5 |
-| Git repository | Local, branch `main`, 9 commits, no remote |
+| Code | SG-2 remediation and SG-2R external-review fixes committed on top of `f83b521` (tools, tests, mocks, layout script, arming checks, mutation runners); no `contracts/src` change since H5 |
+| Git repository | Local, branch `main`, 10 commits, no remote |
+
+## Session log — 2026-11-27 (Claude Code, Sonnet 5.5): SG-2 scoped closure and commit
+
+**Authorised (owner):** approve scoped SG-2 closure and the amended ADR-19 for the testnet MVP; correct the R-M04-B disposition; make the K2 pre-transfer gates mandatory; document R-M03's limitations and keep the evidence qualified; update specifications, dispositions, PROGRESS and the manifest; verify staged contents, secrets and manifest; commit locally; stop. **Not done:** contract or tool-code changes, test or mutation reruns, push, broadcast, deployment, key access.
+
+**Results:** documentation only. Every non-Markdown file in the previous manifest was unchanged before the edits, so the recorded test and mutation results still apply to the committed code. No tests were rerun. Prepared earlier the same day, outside the repository: `QorSentinel-final-security-review.md` in the owner's Downloads (SHA-256 `3d69f30f84bcd5c3a9d90eae1c4bb7dc28410bc9d18ed99fbea1581483863b62`); no reviewer result for it is recorded.
+
+**Found while doing this:** the curated mutation runner uses `forge test --fail-fast`, so its kill summaries are partial; recorded as a limitation.
+
+**Not run:** the exact-value secret scan against the real key files that earlier commit sessions ran (reading key files needs explicit approval, AGENT_GOVERNANCE §4). Pattern and Gitleaks scans only.
+
+**Open:** the K2 gates; INV-20's wording does not yet mention them (invariant text was not authorised to change); no T3; A-06 unproven live; CI never run; QCAI and QoreX not run. **Stopped.**
+
+## Session log — 2026-11-27 (Claude Code, Opus 5.5): external SG-2R review, challenged and dispositioned
+
+**Authorised (owner):** challenge every finding of the [ChatGPT SG-2R review](docs/reviews/2026-11-27-SG2R-ChatGPT-review.md) against the current repository; reproduce before fixing; smallest secure fixes with targeted regressions; reuse valid evidence; update PROGRESS, the manifest and the dispositions. **Not done:** commit, push, deployment, broadcast, key access, dependency install, self-certification. No contract source changed.
+
+**Dispositions** ([full text](docs/reviews/2026-11-27-SG2R-ChatGPT-dispositions.md); reproductions in [SG2R-ChatGPT](docs/evidence/SG2R-ChatGPT/README.md)):
+
+| Finding | Disposition | Fix |
+|---|---|---|
+| R-M01 | CONFIRMED: `null` or `undefined` answers crashed (CLI exit 1); a NaN, negative or fractional code, or a missing or zero height, gave `rejected-by-chain`; success without a numeric height | `send()` validates the object, code and height: malformed → `outcome-unknown`, exit 3 |
+| R-M02 | CONFIRMED with real solc layouts (enum reorder; UDVT `uint128`→`int128` accepted) | the layout gate fails closed on enums and UDVTs (manual review) |
+| R-M03 | CONFIRMED (no-summary kill; skipped-test survival, forge and node); timeout point unreachable here, hardened; ENOENT point REFUTED (baseline differential) | stricter verdicts; self-test 65 checks; all custom suites rerun |
+| R-M04-A | CONFIRMED on anvil: the gate passed a decoy ProxyAdmin named by a rewritten admin slot | ARM-4 checks the proxy's immutable admin |
+| R-M04-B | *Corrected 2026-11-27:* CONFIRMED gap (creation code can preset `nonce`; V1→V2 not enforced), DEFERRED to mandatory K2 gates. First recorded here as refuted, wrongly | specification only |
+| R-M04-C | DEFERRED integration gates (already specified); exact revert data CONFIRMED | exact argument-free errors for ARM-8b/9/11 |
+| R-L01 | CONFIRMED (claim ambiguity; no bypass) | claims narrowed; limitation pinned by a test |
+| R-L02 | CONFIRMED | both fetch wrappers keep a Request's own signal |
+| Stale hash, CI warning | CONFIRMED | manifest regenerated; superseded statements marked |
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| Custom mutation, all suites rerun under the new verdicts | T1/T2 | self-test 65; controls OK; curated 88/90 (L25, L28); preserved 10/7; H6 13/13; replay 52 survive; signing 32/32; window 62/62; arming 24/24 (A-02 survived first, killed after an isolating test). 0 TIMEOUT/BROKEN/INVALID. No earlier verdict changed |
+| `forge test`; build, fmt, lint | T1+T2 | 193/193; clean |
+| Layout self-test; gate | T1 | 7 accepted / 24 rejected; demo pairs ok |
+| `npm test`; e2e; typecheck, ESLint, Prettier; audit | T1+T2 | 105/105; 2/2; clean; 0 |
+| Gitleaks history; 132 changed files | static | clean; only the known `DEPLOYMENT.md:12` false positive |
+| Native systematic, fuzz 100k, invariants, coverage, Slither | — | not rerun (no source change); reused |
+| Live diana | T3 | not run |
+
+**Evidence reuse:** the native systematic results and the deep SG2R regression are reused (no contract change). The `SG2R-independent` targeted rerun predates these fixes and is corroboration only.
+
+**Unresolved:** no T3 for any changed tooling; A-06 is unproven live; the orchestrator gates listed under Active milestone are not built; CI has never run; QCAI and QoreX are not run; the ADR-19 amendment is *Proposed*. The dispositions are the implementer's and need independent checking. **Stopped at the approval gate.**
+
+## Session log — 2026-11-27 (Claude Code, Opus 5.5): SG-2 remediation, resumed and completed
+
+**Authorised (owner, 2026-11-27):** remediate SG2-M01…M04, L01 and L02 with regression tests; an arming rehearsal spec (constructor check and owner pre-check kept); strict mutation runners, a scratch-path guard and reruns of affected suites; guardian-account and diagnostic-input tests; bounded SDK reads; accurate diagnostics; specs and release claims; full regression; a re-review package. This session: resume the interrupted campaign, reusing valid evidence. **Not done:** commit, push, deployment, broadcast, transaction, key generation, dependency install, subagents, self-certification. No real key directory was opened.
+
+**Code and docs (written in the earlier, paused session; uncommitted):** M01 `tools/src/window/lifecycle.ts`; bounded reads `tools/src/window/native.ts` and `cli/window.ts`; L02 `checkApprovalRecord` in `tools/src/approve.ts`; M02 recursive layout checker and `contracts/test/layout/LayoutProbes.sol`; L01 `MockPqcPrecompile` BY_INPUT mode and `contracts/test/regression/SG2Regression.t.sol`; M04 `tools/src/arming.ts`, `tools/test/arming.test.ts`, `tools/test/e2e/arming.e2e.ts`, `tools/test/reads.test.ts`; M03 kit `docs/evidence/SG2R/mutation/`; docs: ARCHITECTURE §5.3, DEPLOYMENT §3/§3b, TESTING_STRATEGY, PRODUCT_REQUIREMENTS FR-24/28, DECISIONS (ADR-19 amendment *Proposed*), SOURCES E-29…E-31, THREAT_MODEL §8, README, SECURITY. `contracts/src` is unchanged.
+
+**Resumption (this part):** WSL had shut down during the systematic run (`DemoVaultV1.sol`, mutant 11/52). Forge had complete result files for `UpgradeLock.sol` and `PqcPrecompiles.sol`, and those were kept. The contract tests changed after the freeze **only by addition**, so frozen kills stay valid. All 52 frozen survivors were replayed byte-exactly on the final tree with a new `contracts-systematic-replay.mjs`; `run.sh` gained `replay` and a file list for `systematic`. The demo files and every suite whose tests changed were rerun on a fresh copy of the final tree. H6, signing and the 50 non-R window kills (each named by an unchanged `window.test.ts` test) were reused. The reuse argument is put to the reviewer (package §4).
+
+| Check | Tier | Actual result |
+|---|---|---|
+| Runner self-test; real-forge controls | infra | 53 checks pass; CONTROLS OK (baseline 193) |
+| Systematic, 587 | T1 | **514 killed, 53 survived, 20 invalid**, 0 broken or timeout (K1R 509/58/20); K1R #16–20 now killed; no new survivor |
+| Curated 90; H6 13; preserved 17 | T1 | 88 (L25, L28 survive; P17 killed); 13/13; 10 killed, 7 survived as at K1R |
+| Signing 32; window 58; arming 21 | T1 + T2 | 32/32; 58/58 (R-1…R-8 rerun and killed); 21/21 (A-02/06/10 killed) |
+| `forge test`; `--brutalize` | T1 + T2 | 193/193; 193/193 |
+| Fuzz 100,000; invariants 1024 × 128, seeds 1, 7, 77 | T1 | 25/25; pass, 393,216 calls, 0 reverts |
+| Coverage; gas | T1 | 100% of all six `src` units (K1-I01 exclusion); `executeUpgrade` about 453,165 derived (mock estimate) |
+| Layout self-test; gate; build, fmt, lint | T1/static | 7 accepted / 19 rejected; both demo pairs ok; clean |
+| `npm test`; e2e (anvil); typecheck, ESLint, Prettier; `npm audit` | T1 + T2 | 99/99; 2/2; clean; 0 vulnerabilities |
+| Gitleaks history; changed files; canary | static | 9 commits, no leaks; **2 findings, both public non-secret text** (see below); canary detected |
+| Slither | — | not rerun (`src` unchanged) |
+| Live diana | T3 | **not run** |
+
+**Findings this session:** none in product code. **Low (CI):** `docs/reviews/2026-11-27-SG2.md:318` (untracked) quotes the reviewer's synthetic recovery-code canary verbatim. It matches the `assigned-recovery-env` rule, so committing the report as is will fail the CI history scan. The other changed-file finding is the known K1-F04 #5 at `docs/DEPLOYMENT.md:12` (line unchanged, commit-pinned). No ignore entry was added and the report was not edited.
+
+**Decisions (Proposed, owner):** (1) approve the ADR-19 amendment (twin-based ARM-9; it does not prove before the transfer that the real lock reaches `pqcVerify`; ARM-11 checks this only after the irreversible step); (2) choose how to handle the canary line (reword, or a commit-pinned `.gitleaksignore` entry); (3) run the Codex re-review (SG-2R) on the package; (4) after that, commit.
+
+**Unresolved:** T3 is not run for M01, the bounded reads or the arming gate; A-06 is unproven live; CI has never run; G0C-15 and G0C-17 are not run; the K1R residuals (F02 local clock, F03 procedural, no automatic hash lookup after `outcome-unknown`, CLI exit delay up to 60 s) are unchanged. All survivor classifications are open to the reviewer.
+
+**Next proposed action:** owner review, then the independent SG-2R review. **Stopped at the approval gate.**
+
+## Session log — 2026-11-27 (Codex): independent SG-2 review
+
+**Authorised:** independent review of `f83b521103cfdeaa8c8bbd460fffa0daab785fb0`, isolated necessary tests and research; write the report and stop. **Not done:** product fixes, private-key access, key generation, dependency installs, subagents, commits, pushes, deployments or real broadcasts. Only [the SG-2 report](docs/reviews/2026-11-27-SG2.md) and this handoff changed in the repository.
+
+**Result:** no Critical/High found in the current contracts under the documented compatibility/platform assumptions. **Four Medium findings:** SG2-M01 failed broadcast responses bypass hash validation (K1-F01 partly open); SG2-M02 layout checker ignores nested types; SG2-M03 contract mutation runners misclassify process failures as kills; SG2-M04 required pre-arming ARM-9 cannot pass the owner pre-check. **Two Low findings:** account-insensitive registry mocks let three wrong-guardian call-site mutants survive; approval-record verification checks signed bytes without validating displayed fields. No fix or risk acceptance was performed.
+
+Actual independent results (full commands, qualifications, scenarios and local log locations are in report §9):
+
+| Check | Tier | Actual result |
+|---|---|---|
+| `forge test --fuzz-seed 1`; `forge test --brutalize --fuzz-seed 7` | T1 + public T2 fixture integration | **186/186; 186/186**, 0 failed, 0 skipped |
+| Fuzz 10,000 runs, seed 77 | T1 | **25 passed**, 0 failed |
+| Invariants 256 × 64, seed 77 | T1 | **All four properties passed; 16,384 calls, 0 reverts** |
+| Coverage with K1 gas-test exclusion | T1 + public fixtures | All six executable source units **100%** in applicable metrics; separate fixture-runtime comparison skips only under coverage |
+| Layout gate/self-test | T1/static | Both demo pairs pass; **3 accepted / 8 rejected**; actual incompatible struct reorder also passes incorrectly (SG2-M02) |
+| Typecheck / ESLint | Static | Pass on original archived code |
+| Public Node tests / key-free window selection | T1/T2 verification | **17/17** (all 19 public triples reverified) / **33/33** |
+| Independent key-free probes | T1/T2 public verification | **6/6**, including deliberate reproductions of reported defects |
+| All systematic survivors | T1 | **58/58 survive** full-suite independent runs, seed 1; 0 broken/timeouts; all classifications reviewed |
+| Historical survivors, duplicate controls, L25/L28 | T1 | **19 cases**: 9 survive, 10 killed by named tests; **3 additional wrong-account mutants survive** |
+| Contract runner failure controls | Infrastructure | All three report kills with no child tests and exit 0 on dummy forge exit 23 |
+| Gitleaks history / synthetic public canary | Static | **9 commits, no leaks; 1 canary detected** |
+| Public registry hashes for Gitleaks exceptions | **T3 read-only** | Both public hashes recomputed and match all four recorded fields at diana block **10,819,764** |
+| `npm audit --omit=dev` | Metadata | **0 vulnerabilities** reported |
+
+**Not run:** private-key-dependent Node tests/signing/local-anvil e2e; full systematic generator, full 87 curated/13 H6/64 tool reruns; 100,000 fuzz / 1024×128×three-seed repeats; fresh Slither; remote CI; QoreX/QCAI; product deployment, mined acceptance or live product gas. Existing temporary-private-key tests were excluded to honor the owner's restriction. Historical results remain attributed to their author, not recast as independent runs. No real key directory was opened.
+
+**Unresolved / release prerequisites:** Medium findings require fixes/re-review or specific owner acceptance under ENGINEERING_STANDARDS §9; ARM-9 needs an approved achievable procedure consistent with INV-20. Arming/preflight scripts and their negative tests, A-06, QCAI, deployment/bytecode checks and live acceptance remain outstanding. The original 58 survivor classes do not reveal a new authorization bypass, but gas/probe mutants are not general behavioral equivalences. Full test coverage does not close the new account-binding test gap.
+
+**Proposed decisions / next action:** owner triages SG2-M01…M04 and authorises a concrete remediation scope; preserve constructor verification and all fail-closed checks. No ADR/invariant status changed. **Stopped at the reporting/approval gate; no next milestone started.**
 
 ## Session log — 2026-11-27 (Sonnet 5.5): K1 remediation approval and commit
 
@@ -714,6 +822,6 @@ Owner options: **accept as written (recommended)**; accept (a) only; reject; or 
 D-01, D-03, D-05, D-08, D-09 recorded as owner-proposed (accept formally at milestone D). D-10 (key pin, INV-19) and D-11 (single page) owner-directed 2026-11-26. **New for the owner: accept/edit ADR-17…20 and INV-20; decide D-12 (exit path FR-15).** Still open: D-02 (signing path; the MVP uses the CLI, so it is no longer blocking), D-04, D-06, D-07 (git init + GitHub repo). Confirmation of eligibility/registration HR-01…05 is still missing. Decide whether the Phase 0C scratch accounts may be reused for the product (not recommended, R-33).
 
 ## Next proposed action
-1. Owner runs the independent Codex review (SG-2) with the revision 2 package.
+1. Owner triages the completed [independent SG-2 review](docs/reviews/2026-11-27-SG2.md), specifically SG2-M01…M04, and authorises any remediation/re-review scope.
 2. Owner decides on the residual items, in particular the F02/F03 limits, and whether a new limited live check of the changed broadcast path is wanted.
 3. Owner runs G0C-15 (QCAI) when convenient: the audit is mandatory and still not run.

@@ -1,0 +1,612 @@
+Compiling 61 files with Solc 0.8.28
+Solc 0.8.28 finished in 4.62s
+Compiler run successful!
+
+Ran 5 tests for test/invariant/UpgradeLockInvariants.t.sol:UpgradeLockHandlerActivityTest
+[PASS] test_Handler_ScriptedAdversarialSequenceExercisesEverything() (gas: 87694904)
+[PASS] test_Handler_SeededRandomCampaign_1() (gas: 613042571)
+Logs:
+  campaign seed / actions: 1 400
+  15 upgrade approved: executed
+  4 upgrade approved: rollback to V1
+  5 upgrade approved: deadline == now accepted
+  6 upgrade approved: submitted by a contract
+  14 approved but initialiser reverted: nothing changed
+  7 re-entering initialiser blocked
+  1 initializeV2 applied by an approval
+  8 upgrade to V2 after a rollback
+  32 attack: former admin / strangers on ProxyAdmin
+  32 attack: direct proxy / implementation calls
+  30 attack: forged or wrong-length signature
+  30 attack: replay of an executed approval
+  26 attack: signed approval with a mutated field
+  28 attack: approval for a future nonce
+  23 attack: expired approval
+  29 attack: precompile fault or wrong key
+  27 attack: value sent to the lock
+  30 vault: deposit accepted
+  3 vault: deposit refused (V2 gate or cap)
+  23 vault: withdrawal paid
+  16 vault: over-withdrawal refused
+  34 time advanced
+  10 replay with an unexpired deadline (nonce is the only defence)
+  17 distinct precompile fault types (of 17)
+
+[PASS] test_Handler_SeededRandomCampaign_2() (gas: 667148275)
+Logs:
+  campaign seed / actions: 2 400
+  18 upgrade approved: executed
+  4 upgrade approved: rollback to V1
+  6 upgrade approved: deadline == now accepted
+  4 upgrade approved: submitted by a contract
+  10 approved but initialiser reverted: nothing changed
+  6 re-entering initialiser blocked
+  1 initializeV2 applied by an approval
+  10 upgrade to V2 after a rollback
+  28 attack: former admin / strangers on ProxyAdmin
+  23 attack: direct proxy / implementation calls
+  39 attack: forged or wrong-length signature
+  39 attack: replay of an executed approval
+  26 attack: signed approval with a mutated field
+  26 attack: approval for a future nonce
+  28 attack: expired approval
+  31 attack: precompile fault or wrong key
+  31 attack: value sent to the lock
+  19 vault: deposit accepted
+  22 vault: deposit refused (V2 gate or cap)
+  12 vault: withdrawal paid
+  4 vault: over-withdrawal refused
+  38 time advanced
+  13 replay with an unexpired deadline (nonce is the only defence)
+  17 distinct precompile fault types (of 17)
+
+[PASS] test_Handler_SeededRandomCampaign_3() (gas: 587940734)
+Logs:
+  campaign seed / actions: 3 400
+  17 upgrade approved: executed
+  4 upgrade approved: rollback to V1
+  1 upgrade approved: deadline == now accepted
+  6 upgrade approved: submitted by a contract
+  12 approved but initialiser reverted: nothing changed
+  3 re-entering initialiser blocked
+  1 initializeV2 applied by an approval
+  5 upgrade to V2 after a rollback
+  32 attack: former admin / strangers on ProxyAdmin
+  41 attack: direct proxy / implementation calls
+  33 attack: forged or wrong-length signature
+  25 attack: replay of an executed approval
+  28 attack: signed approval with a mutated field
+  18 attack: approval for a future nonce
+  29 attack: expired approval
+  13 attack: precompile fault or wrong key
+  39 attack: value sent to the lock
+  28 vault: deposit accepted
+  11 vault: deposit refused (V2 gate or cap)
+  24 vault: withdrawal paid
+  16 vault: over-withdrawal refused
+  31 time advanced
+  10 replay with an unexpired deadline (nonce is the only defence)
+  13 distinct precompile fault types (of 17)
+
+[PASS] test_Handler_SeededRandomCampaign_4() (gas: 658348386)
+Logs:
+  campaign seed / actions: 4 400
+  13 upgrade approved: executed
+  4 upgrade approved: rollback to V1
+  2 upgrade approved: deadline == now accepted
+  4 upgrade approved: submitted by a contract
+  6 approved but initialiser reverted: nothing changed
+  8 re-entering initialiser blocked
+  1 initializeV2 applied by an approval
+  6 upgrade to V2 after a rollback
+  26 attack: former admin / strangers on ProxyAdmin
+  28 attack: direct proxy / implementation calls
+  38 attack: forged or wrong-length signature
+  27 attack: replay of an executed approval
+  31 attack: signed approval with a mutated field
+  37 attack: approval for a future nonce
+  32 attack: expired approval
+  33 attack: precompile fault or wrong key
+  31 attack: value sent to the lock
+  19 vault: deposit accepted
+  10 vault: deposit refused (V2 gate or cap)
+  18 vault: withdrawal paid
+  11 vault: over-withdrawal refused
+  30 time advanced
+  6 replay with an unexpired deadline (nonce is the only defence)
+  17 distinct precompile fault types (of 17)
+
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 1.43s (5.01s CPU time)
+
+Ran 10 tests for test/integration/UpgradeLockVault.t.sol:UpgradeLockVaultTest
+[PASS] test_Attack_MaliciousV2CannotBeInstalledWithoutApproval() (gas: 4717868)
+[PASS] test_Contrast_UnarmedProxyLosesEverythingToTheClassicalAdmin() (gas: 856107)
+[PASS] test_Documented_SlotGuaranteeNeedsCompatibleImpl() (gas: 3974345)
+[PASS] test_I05_BeforeUpgradeNoOneCanInitialiseV2() (gas: 219979)
+[PASS] test_I06_AfterApprovedInitNobodyCanReinitialise() (gas: 2204394)
+[PASS] test_I07_EmptyCalldataFailsClosedAndOnlyAnApprovalRepairs() (gas: 4321814)
+[PASS] test_I08_ImplementationsRejectDirectInitialisation() (gas: 87338)
+[PASS] test_I09_FrontRunAttemptsFail() (gas: 2054816)
+[PASS] test_I10_SecondInitialisationViaApprovalReverts() (gas: 4419447)
+[PASS] test_LegitimateUpgrade_PreservesStateAndAppliesBoundInit() (gas: 2174298)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 1.50s (38.00ms CPU time)
+
+Ran 17 tests for test/fuzz/UpgradeLockFuzz.t.sol:UpgradeLockFuzzTest
+[PASS] testFuzz_FZ01_ApprovalForAnotherNonceNeverUpgrades(uint256,uint256,bool) (runs: 256, μ: 2006152, ~: 2005080)
+[PASS] testFuzz_FZ01_ArbitrarySignatureNeverUpgrades(bytes) (runs: 256, μ: 475541, ~: 475348)
+[PASS] testFuzz_FZ01_OnlyTheExactApprovedTupleUpgrades(uint8,address,bytes,uint256,bytes) (runs: 256, μ: 664822, ~: 554720)
+[PASS] testFuzz_FZ02_MutatedRegisteredKeyRejectedByPin(uint256,uint8,bool) (runs: 256, μ: 2007010, ~: 2223000)
+[PASS] testFuzz_FZ02_SingleByteMutatedMessageSignatureRejected(uint256,uint8) (runs: 256, μ: 3098781, ~: 3099108)
+[PASS] testFuzz_FZ02_TruncatedOrExtendedMessageRejected(uint256,bytes,bool) (runs: 256, μ: 2021352, ~: 1948768)
+[PASS] testFuzz_FZ03_ArbitraryKeyStatusReturnSucceedsOnlyForCanonicalPinnedKey(bytes) (runs: 256, μ: 1122759, ~: 1121668)
+[PASS] testFuzz_FZ03_ArbitraryVerifyReturnSucceedsOnlyForCanonicalTrue(bytes) (runs: 256, μ: 924351, ~: 916057)
+[PASS] testFuzz_FZ03_EveryFaultCombinationFailsClosed(uint8,uint8) (runs: 256, μ: 1768398, ~: 986091)
+[PASS] testFuzz_FZ03_KeyStatusFlagsAndKeyMustAllMatch(bool,uint8,bool,uint8,bytes) (runs: 256, μ: 1060293, ~: 955102)
+[PASS] testFuzz_FZ03_VerifyReturnBombRejected(uint256) (runs: 256, μ: 921632, ~: 906647)
+[PASS] testFuzz_FZ03_VerifyTrueWithJunkRejected(bytes,bool) (runs: 256, μ: 961169, ~: 943819)
+[PASS] testFuzz_FZ03_VerifyWordOnlyOneIsTrue(uint256) (runs: 256, μ: 915665, ~: 915690)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part1() (gas: 378050675)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part2() (gas: 378050701)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part3() (gas: 378052928)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part4() (gas: 368302835)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 1.67s (7.49s CPU time)
+
+Ran 43 tests for test/unit/UpgradeLock.t.sol:UpgradeLockTest
+[PASS] testFuzz_RevertWhen_SignatureBitFlipped(uint256,uint8) (runs: 256, μ: 1967822, ~: 1968036)
+[PASS] testFuzz_RevertWhen_SubmittedFieldsDiffer(bytes,uint256) (runs: 256, μ: 1969862, ~: 1970810)
+[PASS] test_ApprovalViews_MatchLibraryAndCurrentCode() (gas: 352583)
+[PASS] test_Constructor_BindsEverythingImmutably() (gas: 220006)
+[PASS] test_Deadline_ExactTimestampAccepted() (gas: 1978225)
+[PASS] test_ExecuteUpgrade_BoundInitRunsExactlyOnce() (gas: 3948496)
+[PASS] test_ExecuteUpgrade_SequentialApprovals() (gas: 4210913)
+[PASS] test_ExecuteUpgrade_ValidApprovalUpgrades() (gas: 2042466)
+[PASS] test_Gas_ExecuteUpgrade_Breakdown() (gas: 3244623)
+Logs:
+  executeUpgrade measured, cold, constant-return stand-ins: 274846
+  stand-in pqcKeyStatus call, cold (subtracted): 3731
+  stand-in pqcVerify call, cold (subtracted): 5494
+  documented pqcVerify cost + warm access (added): 88364
+  documented pqcKeyStatus cost + warm access (added): 2600
+  => execution gas on diana (derived): 356585
+  intrinsic gas: 21000 + calldata (EIP-2028): 96580
+  => total transaction gas (derived): 453165
+  calldata bytes: 4900
+
+[PASS] test_LowGas_NeverPartiallyExecutes() (gas: 10595708)
+Logs:
+  lowest 10k-step gas limit that succeeds (mocked precompiles): 400000
+
+[PASS] test_PermittedSubmission_SubmitterNeverChangesTheOutcome() (gas: 4278831)
+[PASS] test_RevertWhen_AnyoneCallsProxyUpgradeDirectly() (gas: 144682)
+[PASS] test_RevertWhen_ApprovalForAnotherLock() (gas: 4670087)
+[PASS] test_RevertWhen_ApprovalNamesAnotherProxyOrChain() (gas: 3676362)
+[PASS] test_RevertWhen_ApprovalReplayed() (gas: 2449796)
+[PASS] test_RevertWhen_ApprovalViewsForEoaOrOtherChain() (gas: 35166)
+[PASS] test_RevertWhen_CalldataModified() (gas: 2367110)
+[PASS] test_RevertWhen_CallerRoleIsIrrelevantForInvalidApprovals() (gas: 3321144)
+[PASS] test_RevertWhen_ConstructorArgumentsInvalid() (gas: 2532382)
+[PASS] test_RevertWhen_ConstructorGuardianNotRegisteredOrPrecompileDown() (gas: 3613081)
+[PASS] test_RevertWhen_ConstructorKeyDoesNotMatchPin() (gas: 657049)
+[PASS] test_RevertWhen_DeadlinePassed() (gas: 1660321)
+[PASS] test_RevertWhen_ExecutedOnAnotherChain() (gas: 1664320)
+[PASS] test_RevertWhen_FormerAdminCallsProxyAdminDirectly() (gas: 132018)
+[PASS] test_RevertWhen_GuardianKeyFlagsFail() (gas: 6306842)
+[PASS] test_RevertWhen_ImplementationCodeChangedAfterSigning() (gas: 1974415)
+[PASS] test_RevertWhen_ImplementationHasNoCode() (gas: 1246728)
+[PASS] test_RevertWhen_ImplementationSwapped() (gas: 1966675)
+[PASS] test_RevertWhen_InitializerReentersExecuteUpgrade() (gas: 3911819)
+[PASS] test_RevertWhen_InitializerReverts_EverythingRollsBack() (gas: 2238371)
+[PASS] test_RevertWhen_PrecompilesUnavailableOrMalformed() (gas: 8032058)
+[PASS] test_RevertWhen_ProxyAdminNotOwnedByLock_ThenSameApprovalWorksAfterArming() (gas: 5092223)
+[PASS] test_RevertWhen_RegistryKeyDiffersFromPin() (gas: 2962807)
+[PASS] test_RevertWhen_SignatureForged() (gas: 1487888)
+[PASS] test_RevertWhen_SignatureLengthWrong() (gas: 2362589)
+[PASS] test_RevertWhen_SignedByAnotherKey() (gas: 1954777)
+[PASS] test_RevertWhen_ValueSent() (gas: 1656727)
+[PASS] test_RotationMakesLockPermanentlyInert() (gas: 3933018)
+[PASS] test_Status_AllGreenWhenArmed() (gas: 231296)
+[PASS] test_Status_DiagnosticsEdgeCases() (gas: 5451982)
+[PASS] test_Status_NeverRevertsAndReportsEachFault() (gas: 1072726898)
+[PASS] test_Surface_BytecodeHasNoDelegatecallSelfdestructOrCreate() (gas: 2593231)
+[PASS] test_Surface_NoOtherMutatingEntryPoints() (gas: 259125)
+Suite result: ok. 43 passed; 0 failed; 0 skipped; finished in 1.68s (1.84s CPU time)
+
+Ran 1 test for test/invariant/UpgradeLockInvariants.t.sol:UpgradeLockInvariantsTest
+[PASS]
+UpgradeLockInvariantsTest invariants:
+[PASS] invariant_IV01_ImplementationIsAlwaysTheLastAuthorisedUpgrade
+[PASS] invariant_IV02_NonceCountsExactlyTheSuccessfulUpgrades
+[PASS] invariant_IV03_ProxyAdminOwnerIsAlwaysTheLock
+[PASS] invariant_IV04_VaultStateSurvivesUpgradesAndRollbacks
+ UpgradeLockInvariantsTest invariants (runs: 64, calls: 2048, reverts: 0)
+
+╭-------------+-------------------+-------+---------+----------╮
+| Contract    | Selector          | Calls | Reverts | Discards |
++==============================================================+
+| LockHandler | attackAdmin       | 166   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackExpired     | 147   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackFault       | 147   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackForged      | 153   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackFutureNonce | 170   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackMutated     | 177   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackProxy       | 151   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackReplay      | 148   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackValue       | 179   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | deposit           | 137   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | upgradeApproved   | 160   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | warp              | 161   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | withdraw          | 152   | 0       | 0        |
+╰-------------+-------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.62s (3.62s CPU time)
+
+╭-------------------------------------------------------------------------------------------+-----------------+-------+--------+-------+---------╮
+| lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol:ProxyAdmin Contract |                 |       |        |       |         |
++================================================================================================================================================+
+| Deployment Cost                                                                           | Deployment Size |       |        |       |         |
+|-------------------------------------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                                                         0 |            1232 |       |        |       |         |
+|-------------------------------------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                                                           |                 |       |        |       |         |
+|-------------------------------------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                                                                             | Min             | Avg   | Median | Max   | # Calls |
+|-------------------------------------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| owner                                                                                     |            2288 |  2288 |   2288 |  2288 |   15830 |
+|-------------------------------------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| renounceOwnership                                                                         |           23409 | 23409 |  23409 | 23409 |      17 |
+|-------------------------------------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| transferOwnership                                                                         |           24016 | 27871 |  28609 | 28621 |      93 |
+|-------------------------------------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| upgradeAndCall                                                                            |           24971 | 25134 |  24971 | 37794 |     144 |
+╰-------------------------------------------------------------------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭-----------------------------------------------------------------------------------------------------------------------------+-----------------+------+--------+-------+---------╮
+| lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol:TransparentUpgradeableProxy Contract |                 |      |        |       |         |
++=================================================================================================================================================================================+
+| Deployment Cost                                                                                                             | Deployment Size |      |        |       |         |
+|-----------------------------------------------------------------------------------------------------------------------------+-----------------+------+--------+-------+---------|
+|                                                                                                                      655496 |            3531 |      |        |       |         |
+|-----------------------------------------------------------------------------------------------------------------------------+-----------------+------+--------+-------+---------|
+|                                                                                                                             |                 |      |        |       |         |
+|-----------------------------------------------------------------------------------------------------------------------------+-----------------+------+--------+-------+---------|
+| Function Name                                                                                                               | Min             | Avg  | Median | Max   | # Calls |
+|-----------------------------------------------------------------------------------------------------------------------------+-----------------+------+--------+-------+---------|
+| fallback                                                                                                                    |            5338 | 8050 |   7465 | 72090 |   22081 |
+╰-----------------------------------------------------------------------------------------------------------------------------+-----------------+------+--------+-------+---------╯
+
+╭------------------------------------------+-----------------+----------+--------+------------+---------╮
+| src/UpgradeLock.sol:UpgradeLock Contract |                 |          |        |            |         |
++=======================================================================================================+
+| Deployment Cost                          | Deployment Size |          |        |            |         |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+|                                  1787451 |            9158 |          |        |            |         |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+|                                          |                 |          |        |            |         |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| Function Name                            | Min             | Avg      | Median | Max        | # Calls |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| approvalData                             |            1084 |    39640 |  39640 |      78197 |       2 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| approvalMessage                          |            3770 |    78973 |  78730 |      84998 |    2634 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| executeUpgrade                           |           28219 |   376974 | 405151 |    5000000 |    5203 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| expectedChainId                          |             238 |      238 |    238 |        238 |    1609 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| guardian                                 |             260 |      260 |    260 |        260 |    1609 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| guardianKeyHash                          |             283 |      283 |    283 |        283 |    1609 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| nonce                                    |             359 |     2256 |   2359 |       2359 |   15545 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| proxy                                    |             303 |      303 |    303 |        303 |    1609 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| proxyAdmin                               |             238 |      238 |    238 |        238 |    1609 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| renounceOwnership                        |           21658 |    21658 |  21658 |      21658 |       1 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| status                                   |           12601 | 56333574 | 225082 | 1039212239 |      19 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| transferOwnership                        |           21658 |    21658 |  21658 |      21658 |       1 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| upgradeAndCall                           |           21658 |    21658 |  21658 |      21658 |       1 |
+|------------------------------------------+-----------------+----------+--------+------------+---------|
+| upgradeToAndCall                         |           21660 |    21660 |  21660 |      21660 |       1 |
+╰------------------------------------------+-----------------+----------+--------+------------+---------╯
+
+╭-----------------------------------------------+-----------------+-------+--------+-------+---------╮
+| src/demo/DemoVaultV1.sol:DemoVaultV1 Contract |                 |       |        |       |         |
++====================================================================================================+
+| Deployment Cost                               | Deployment Size |       |        |       |         |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                        357972 |            1501 |       |        |       |         |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                               |                 |       |        |       |         |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                                 | Min             | Avg   | Median | Max   | # Calls |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| balanceOf                                     |            2526 |  2526 |   2526 |  2526 |    8140 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| deposit                                       |            6293 | 24644 |  11893 | 46093 |     135 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| drain                                         |             164 |   164 |    164 |   164 |       9 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| initialize                                    |            2667 | 35035 |  46495 | 46495 |      52 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| initializeV2                                  |             144 |   144 |    144 |   144 |      16 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| owner                                         |            2357 |  2357 |   2357 |  2357 |     512 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| totalDeposits                                 |            2294 |  2294 |   2294 |  2294 |    7117 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| upgradeToAndCall                              |             144 |   144 |    144 |   144 |      37 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| withdraw                                      |            2499 | 12000 |  18929 | 18929 |      83 |
+╰-----------------------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭-----------------------------------------------+-----------------+-------+--------+-------+---------╮
+| src/demo/DemoVaultV2.sol:DemoVaultV2 Contract |                 |       |        |       |         |
++====================================================================================================+
+| Deployment Cost                               | Deployment Size |       |        |       |         |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                        475831 |            2046 |       |        |       |         |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                               |                 |       |        |       |         |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                                 | Min             | Avg   | Median | Max   | # Calls |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| balanceOf                                     |            2548 |  2548 |   2548 |  2548 |    3289 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| deposit                                       |            2438 | 13042 |  16226 | 50426 |     195 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| depositCap                                    |            2382 |  2382 |   2382 |  2382 |       7 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| drain                                         |             186 |   186 |    186 |   186 |      13 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| initialize                                    |            2667 |  9822 |   2667 | 24099 |      36 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| initializeV2                                  |            2650 | 24578 |  32289 | 32289 |     517 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| owner                                         |            2357 |  2357 |   2357 |  2357 |    1097 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| totalDeposits                                 |            2294 |  2294 |   2294 |  2294 |    1413 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| upgradeToAndCall                              |             166 |   166 |    166 |   166 |      54 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| version                                       |             397 |   397 |    397 |   397 |       1 |
+|-----------------------------------------------+-----------------+-------+--------+-------+---------|
+| withdraw                                      |            2500 | 11312 |  18929 | 18929 |     206 |
+╰-----------------------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭-----------------------------------------------+-----------------+------+--------+------+---------╮
+| src/demo/MaliciousV2.sol:MaliciousV2 Contract |                 |      |        |      |         |
++==================================================================================================+
+| Deployment Cost                               | Deployment Size |      |        |      |         |
+|-----------------------------------------------+-----------------+------+--------+------+---------|
+|                                        392141 |            1659 |      |        |      |         |
+|-----------------------------------------------+-----------------+------+--------+------+---------|
+|                                               |                 |      |        |      |         |
+|-----------------------------------------------+-----------------+------+--------+------+---------|
+| Function Name                                 | Min             | Avg  | Median | Max  | # Calls |
+|-----------------------------------------------+-----------------+------+--------+------+---------|
+| drain                                         |            7268 | 7268 |   7268 | 7268 |       1 |
+╰-----------------------------------------------+-----------------+------+--------+------+---------╯
+
+╭--------------------------------------------------------------+-----------------+---------+---------+---------+---------╮
+| test/fuzz/UpgradeLockFuzz.t.sol:UpgradeLockFuzzTest Contract |                 |         |         |         |         |
++========================================================================================================================+
+| Deployment Cost                                              | Deployment Size |         |         |         |         |
+|--------------------------------------------------------------+-----------------+---------+---------+---------+---------|
+|                                                      6060597 |           30334 |         |         |         |         |
+|--------------------------------------------------------------+-----------------+---------+---------+---------+---------|
+|                                                              |                 |         |         |         |         |
+|--------------------------------------------------------------+-----------------+---------+---------+---------+---------|
+| Function Name                                                | Min             | Avg     | Median  | Max     | # Calls |
+|--------------------------------------------------------------+-----------------+---------+---------+---------+---------|
+| submitMutated                                                |         1624891 | 1624908 | 1624903 | 1624915 |     922 |
+╰--------------------------------------------------------------+-----------------+---------+---------+---------+---------╯
+
+╭-------------------------------------------------------------+-----------------+-------+--------+-------+---------╮
+| test/integration/UpgradeLockVault.t.sol:BackdoorV2 Contract |                 |       |        |       |         |
++==================================================================================================================+
+| Deployment Cost                                             | Deployment Size |       |        |       |         |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                      589161 |            2570 |       |        |       |         |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                             |                 |       |        |       |         |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                                               | Min             | Avg   | Median | Max   | # Calls |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| initializeV2                                                |           32289 | 32289 |  32289 | 32289 |       1 |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| rogueUpgrade                                                |            7328 |  7328 |   7328 |  7328 |       1 |
+╰-------------------------------------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭-----------------------------------------------------+-----------------+---------+---------+---------+---------╮
+| test/invariant/LockHandler.sol:LockHandler Contract |                 |         |         |         |         |
++===============================================================================================================+
+| Deployment Cost                                     | Deployment Size |         |         |         |         |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+|                                             6685867 |           27359 |         |         |         |         |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+|                                                     |                 |         |         |         |         |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| Function Name                                       | Min             | Avg     | Median  | Max     | # Calls |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| FAULT_TYPES                                         |             229 |     229 |     229 |     229 |       4 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackAdmin                                         |           42452 |   47730 |   46554 |   66579 |     294 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackExpired                                       |         1380813 | 1516348 | 1609797 | 1634568 |     265 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackFault                                         |         1651405 | 2856623 | 2320366 | 6897152 |     273 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackForged                                        |           53053 | 2227303 | 2761162 | 3423331 |     304 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackFutureNonce                                   |         1656046 | 1821118 | 1909430 | 1931695 |     289 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackMutated                                       |         1656935 | 1822236 | 1909643 | 1935301 |     302 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackProxy                                         |           43322 |   50096 |   48557 |   67979 |     290 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackReplay                                        |            2500 |  502620 |  451456 |  800716 |     278 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackSucceeded                                     |            2410 |    2410 |    2410 |    2410 |    1609 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| attackValue                                         |         1367959 | 1528329 | 1615507 | 1654533 |     319 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| deposit                                             |           60481 |   89066 |   81547 |  175813 |     289 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| distinctFaultTypesHit                               |           44209 |   44420 |   44481 |   44481 |       9 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| ghostBal                                            |            2582 |    2582 |    2582 |    2582 |    4824 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| ghostTotal                                          |            2418 |    2418 |    2418 |    2418 |    3216 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| lastImpl                                            |            2425 |    2425 |    2425 |    2425 |    1609 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| modelMismatch                                       |            2475 |    2475 |    2475 |    2475 |    1609 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| names                                               |           10470 |   10470 |   10470 |   10470 |       5 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| nonceJumped                                         |            2386 |    2386 |    2386 |    2386 |    1608 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| nonceRegressed                                      |            2420 |    2420 |    2420 |    2420 |    1608 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| stats                                               |           92310 |   92310 |   92310 |   92310 |       5 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| successfulUpgrades                                  |            2330 |    2330 |    2330 |    2330 |    3216 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| upgradeApproved                                     |         1698786 | 3813218 | 5003244 | 5486856 |     306 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| usedLength                                          |            2414 |    2414 |    2414 |    2414 |    1608 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| warp                                                |           15800 |   28667 |   18300 |   56976 |     303 |
+|-----------------------------------------------------+-----------------+---------+---------+---------+---------|
+| withdraw                                            |           52199 |   70723 |   79305 |   97289 |     287 |
+╰-----------------------------------------------------+-----------------+---------+---------+---------+---------╯
+
+╭-----------------------------------------------------------------------+-----------------+------+--------+------+---------╮
+| test/mocks/LockTestImplementations.sol:LockTestReentrantInit Contract |                 |      |        |      |         |
++==========================================================================================================================+
+| Deployment Cost                                                       | Deployment Size |      |        |      |         |
+|-----------------------------------------------------------------------+-----------------+------+--------+------+---------|
+|                                                                317341 |            1313 |      |        |      |         |
+|-----------------------------------------------------------------------+-----------------+------+--------+------+---------|
+|                                                                       |                 |      |        |      |         |
+|-----------------------------------------------------------------------+-----------------+------+--------+------+---------|
+| Function Name                                                         | Min             | Avg  | Median | Max  | # Calls |
+|-----------------------------------------------------------------------+-----------------+------+--------+------+---------|
+| initializeReenter                                                     |            3574 | 3574 |   3574 | 3574 |      44 |
+╰-----------------------------------------------------------------------+-----------------+------+--------+------+---------╯
+
+╭-----------------------------------------------------------------+-----------------+--------+--------+---------+---------╮
+| test/mocks/LockTestImplementations.sol:LockTestRelayer Contract |                 |        |        |         |         |
++=========================================================================================================================+
+| Deployment Cost                                                 | Deployment Size |        |        |         |         |
+|-----------------------------------------------------------------+-----------------+--------+--------+---------+---------|
+|                                                          169411 |             565 |        |        |         |         |
+|-----------------------------------------------------------------+-----------------+--------+--------+---------+---------|
+|                                                                 |                 |        |        |         |         |
+|-----------------------------------------------------------------+-----------------+--------+--------+---------+---------|
+| Function Name                                                   | Min             | Avg    | Median | Max     | # Calls |
+|-----------------------------------------------------------------+-----------------+--------+--------+---------+---------|
+| relay                                                           |           38157 | 361921 | 410615 | 4946932 |     344 |
+╰-----------------------------------------------------------------+-----------------+--------+--------+---------+---------╯
+
+╭-----------------------------------------------------------------------+-----------------+-----+--------+-----+---------╮
+| test/mocks/LockTestImplementations.sol:LockTestRevertingInit Contract |                 |     |        |     |         |
++========================================================================================================================+
+| Deployment Cost                                                       | Deployment Size |     |        |     |         |
+|-----------------------------------------------------------------------+-----------------+-----+--------+-----+---------|
+|                                                                221323 |             869 |     |        |     |         |
+|-----------------------------------------------------------------------+-----------------+-----+--------+-----+---------|
+|                                                                       |                 |     |        |     |         |
+|-----------------------------------------------------------------------+-----------------+-----+--------+-----+---------|
+| Function Name                                                         | Min             | Avg | Median | Max | # Calls |
+|-----------------------------------------------------------------------+-----------------+-----+--------+-----+---------|
+| initializeFails                                                       |             185 | 185 |    185 | 185 |       1 |
+╰-----------------------------------------------------------------------+-----------------+-----+--------+-----+---------╯
+
+╭------------------------------------------------------------+-----------------+-------+--------+-------+---------╮
+| test/mocks/LockTestImplementations.sol:LockTestV1 Contract |                 |       |        |       |         |
++=================================================================================================================+
+| Deployment Cost                                            | Deployment Size |       |        |       |         |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                     210111 |             817 |       |        |       |         |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                            |                 |       |        |       |         |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                                              | Min             | Avg   | Median | Max   | # Calls |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| initialize                                                 |           68541 | 68541 |  68541 | 68541 |      45 |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| upgradeToAndCall                                           |             167 |   167 |    167 |   167 |       3 |
+╰------------------------------------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭------------------------------------------------------------+-----------------+-------+--------+-------+---------╮
+| test/mocks/LockTestImplementations.sol:LockTestV2 Contract |                 |       |        |       |         |
++=================================================================================================================+
+| Deployment Cost                                            | Deployment Size |       |        |       |         |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                     294587 |            1208 |       |        |       |         |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                            |                 |       |        |       |         |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                                              | Min             | Avg   | Median | Max   | # Calls |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| extra                                                      |            2261 |  2261 |   2261 |  2261 |       1 |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| initializeV2                                               |            2605 | 29151 |  31193 | 31193 |      14 |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| value                                                      |            2282 |  2282 |   2282 |  2282 |       1 |
+|------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| version                                                    |             396 |   396 |    396 |   396 |       1 |
+╰------------------------------------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭-------------------------------------------------------------+-----------------+-------+--------+-------+---------╮
+| test/mocks/MockPqcPrecompile.sol:MockPqcPrecompile Contract |                 |       |        |       |         |
++==================================================================================================================+
+| Deployment Cost                                             | Deployment Size |       |        |       |         |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                      651881 |            2796 |       |        |       |         |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+|                                                             |                 |       |        |       |         |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                                               | Min             | Avg   | Median | Max   | # Calls |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| fallback                                                    |            7227 |  8688 |   9569 |  9569 |       5 |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| setReturn                                                   |           32281 | 41610 |  41052 | 52055 |       4 |
+|-------------------------------------------------------------+-----------------+-------+--------+-------+---------|
+| setRevert                                                   |           46564 | 46564 |  46564 | 46564 |       1 |
+╰-------------------------------------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭------------------------------------------------------+-----------------+--------+--------+---------+---------╮
+| test/unit/UpgradeLock.t.sol:UpgradeLockTest Contract |                 |        |        |         |         |
++==============================================================================================================+
+| Deployment Cost                                      | Deployment Size |        |        |         |         |
+|------------------------------------------------------+-----------------+--------+--------+---------+---------|
+|                                             12032031 |           60239 |        |        |         |         |
+|------------------------------------------------------+-----------------+--------+--------+---------+---------|
+|                                                      |                 |        |        |         |         |
+|------------------------------------------------------+-----------------+--------+--------+---------+---------|
+| Function Name                                        | Min             | Avg    | Median | Max     | # Calls |
+|------------------------------------------------------+-----------------+--------+--------+---------+---------|
+| deployLockExternal                                   |           81974 | 241946 |  86450 | 1656006 |      14 |
+╰------------------------------------------------------+-----------------+--------+--------+---------+---------╯
+
+
+Ran 5 test suites in 3.63s (9.91s CPU time): 76 tests passed, 0 failed, 0 skipped (76 total tests)

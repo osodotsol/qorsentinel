@@ -1,0 +1,249 @@
+TAP version 13
+# Subtest: budget
+    # Subtest: matches the amounts the chain actually consumed in Phase 0C (F-2) and the SDK's example
+    ok 1 - matches the amounts the chain actually consumed in Phase 0C (F-2) and the SDK's example
+      ---
+      duration_ms: 0.982
+      type: 'test'
+      ...
+    # Subtest: rounds up, per transaction
+    ok 2 - rounds up, per transaction
+      ---
+      duration_ms: 0.5143
+      type: 'test'
+      ...
+    # Subtest: slots equal the planned transactions plus explicit spares priced at the largest
+    ok 3 - slots equal the planned transactions plus explicit spares priced at the largest
+      ---
+      duration_ms: 0.1435
+      type: 'test'
+      ...
+    # Subtest: boundaries: gas limit, fee, value, spare, empty plan
+    ok 4 - boundaries: gas limit, fee, value, spare, empty plan
+      ---
+      duration_ms: 0.4908
+      type: 'test'
+      ...
+    1..4
+ok 1 - budget
+  ---
+  duration_ms: 3.1908
+  type: 'suite'
+  ...
+# Subtest: scope policy
+    # Subtest: accepts a scoped window and keeps the exact list
+    ok 1 - accepts a scoped window and keeps the exact list
+      ---
+      duration_ms: 1.7762
+      type: 'test'
+      ...
+    # Subtest: never opens an unscoped window by omission
+    ok 2 - never opens an unscoped window by omission
+      ---
+      duration_ms: 0.2292
+      type: 'test'
+      ...
+    # Subtest: rejects suspicious targets
+    ok 3 - rejects suspicious targets
+      ---
+      duration_ms: 6.865
+      type: 'test'
+      ...
+    # Subtest: block, transaction and value boundaries, scoped and unscoped
+    ok 4 - block, transaction and value boundaries, scoped and unscoped
+      ---
+      duration_ms: 0.9665
+      type: 'test'
+      ...
+    1..4
+ok 2 - scope policy
+  ---
+  duration_ms: 10.1942
+  type: 'suite'
+  ...
+# Subtest: window state
+    # Subtest: names each state
+    ok 1 - names each state
+      ---
+      duration_ms: 0.3966
+      type: 'test'
+      ...
+    # Subtest: ready only when scope, slots, value and remaining blocks all fit
+    ok 2 - ready only when scope, slots, value and remaining blocks all fit
+      ---
+      duration_ms: 0.821
+      type: 'test'
+      ...
+    1..2
+ok 3 - window state
+  ---
+  duration_ms: 1.3796
+  type: 'suite'
+  ...
+# Subtest: rejection classification
+    # Subtest: the live scope refusals are told apart, where the SDK says only 'exhausted' (F-3)
+    ok 1 - the live scope refusals are told apart, where the SDK says only 'exhausted' (F-3)
+      ---
+      duration_ms: 0.8613
+      type: 'test'
+      ...
+    # Subtest: the live post-close refusal, also wrapped the way viem reports it
+    ok 2 - the live post-close refusal, also wrapped the way viem reports it
+      ---
+      duration_ms: 0.238
+      type: 'test'
+      ...
+    # Subtest: other refusal classes and unrelated errors
+    ok 3 - other refusal classes and unrelated errors
+      ---
+      duration_ms: 0.4642
+      type: 'test'
+      ...
+    # Subtest: a contract revert reason that imitates the chain is not a window rejection
+    ok 4 - a contract revert reason that imitates the chain is not a window rejection
+      ---
+      duration_ms: 0.191
+      type: 'test'
+      ...
+    # Subtest: every class has a remedy
+    ok 5 - every class has a remedy
+      ---
+      duration_ms: 0.1712
+      type: 'test'
+      ...
+    1..5
+ok 4 - rejection classification
+  ---
+  duration_ms: 2.1145
+  type: 'suite'
+  ...
+# Subtest: lifecycle
+    # Subtest: plan is read-only; open sends one message with the exact scope and advances the nonce
+    ok 1 - plan is read-only; open sends one message with the exact scope and advances the nonce
+      ---
+      duration_ms: 2.5806
+      type: 'test'
+      ...
+    # Subtest: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee
+    ok 2 - refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee
+      ---
+      duration_ms: 1.0315
+      type: 'test'
+      ...
+    # Subtest: refuses to send if the nonce moved after the plan, or the key is not the sender
+    ok 3 - refuses to send if the nonce moved after the plan, or the key is not the sender
+      ---
+      duration_ms: 0.5676
+      type: 'test'
+      ...
+    # Subtest: a broadcast endpoint on another network is refused before signing, for open and close
+    ok 4 - a broadcast endpoint on another network is refused before signing, for open and close
+      ---
+      duration_ms: 1.0995
+      type: 'test'
+      ...
+    # Subtest: the endpoint is checked before the signer is called
+    ok 5 - the endpoint is checked before the signer is called
+      ---
+      duration_ms: 0.5935
+      type: 'test'
+      ...
+    # Subtest: an unknown broadcast outcome keeps the hash, is reported and never resent
+    ok 6 - an unknown broadcast outcome keeps the hash, is reported and never resent
+      ---
+      duration_ms: 0.7604
+      type: 'test'
+      ...
+    # Subtest: a CheckTx refusal is reported as the endpoint's claim, not as proof, and is not retried
+    ok 7 - a CheckTx refusal is reported as the endpoint's claim, not as proof, and is not retried
+      ---
+      duration_ms: 0.6139
+      type: 'test'
+      ...
+    # Subtest: a failed execution reported for exactly our hash is a rejection (SG2-M01 control)
+    ok 8 - a failed execution reported for exactly our hash is a rejection (SG2-M01 control)
+      ---
+      duration_ms: 0.9793
+      type: 'test'
+      ...
+    # Subtest: SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection
+    ok 9 - SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection
+      ---
+      duration_ms: 4.893
+      type: 'test'
+      ...
+    # Subtest: SG2-M01: an endpoint reporting success for another hash is unknown too
+    ok 10 - SG2-M01: an endpoint reporting success for another hash is unknown too
+      ---
+      duration_ms: 0.505
+      type: 'test'
+      ...
+    # Subtest: SG2-M01: thrown errors and odd answers are never taken as proof
+    ok 11 - SG2-M01: thrown errors and odd answers are never taken as proof
+      ---
+      duration_ms: 1.786
+      type: 'test'
+      ...
+    # Subtest: read-back must match the requested window exactly
+    ok 12 - read-back must match the requested window exactly
+      ---
+      duration_ms: 216.6539
+      type: 'test'
+      ...
+    # Subtest: an unexpected extra nonce means someone else is sending from the account
+    ok 13 - an unexpected extra nonce means someone else is sending from the account
+      ---
+      duration_ms: 0.7331
+      type: 'test'
+      ...
+    # Subtest: K1-F01: a read failure after sending keeps the hash and says it was sent
+    ok 14 - K1-F01: a read failure after sending keeps the hash and says it was sent
+      ---
+      duration_ms: 57.4745
+      type: 'test'
+      ...
+    # Subtest: K1-F01: transient read failures are retried (reads only), the send is not
+    ok 15 - K1-F01: transient read failures are retried (reads only), the send is not
+      ---
+      duration_ms: 4.8573
+      type: 'test'
+      ...
+    # Subtest: K1-F01: a failure before the hand-over says nothing was sent
+    ok 16 - K1-F01: a failure before the hand-over says nothing was sent
+      ---
+      duration_ms: 0.7054
+      type: 'test'
+      ...
+    # Subtest: K1-F01: the hash is announced before the node is contacted, and a failing reporter changes nothing
+    ok 17 - K1-F01: the hash is announced before the node is contacted, and a failing reporter changes nothing
+      ---
+      duration_ms: 0.7503
+      type: 'test'
+      ...
+    # Subtest: K1-F01: a signer can never hand over a second transaction
+    ok 18 - K1-F01: a signer can never hand over a second transaction
+      ---
+      duration_ms: 0.5252
+      type: 'test'
+      ...
+    # Subtest: close sends nothing when there is no window; otherwise closes and advances the nonce
+    ok 19 - close sends nothing when there is no window; otherwise closes and advances the nonce
+      ---
+      duration_ms: 24.525
+      type: 'test'
+      ...
+    1..19
+ok 5 - lifecycle
+  ---
+  duration_ms: 322.7246
+  type: 'suite'
+  ...
+1..5
+# tests 34
+# suites 5
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35304.355784

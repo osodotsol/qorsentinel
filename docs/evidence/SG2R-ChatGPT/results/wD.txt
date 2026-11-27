@@ -1,0 +1,15 @@
+BASELINE | 53 tests passed
+G-02 thrown error with a hash taken as a rejection | KILLED by 1 test(s), first: SG2-M01: thrown errors and odd answers are never taken as proof [224s]
+G-04 signer result not compared with the answer | KILLED by 1 test(s), first: SG2-M01: thrown errors and odd answers are never taken as proof [219s]
+G-05 signer failure after success ignored | KILLED by 1 test(s), first: SG2-M01: thrown errors and odd answers are never taken as proof [225s]
+G-06 no answer taken as success | KILLED by 1 test(s), first: SG2-M01: thrown errors and odd answers are never taken as proof [193s]
+G-07 result code type unchecked | KILLED by 2 test(s), first: SG2R R-M01: a malformed answer after the hand-over is unknown (exit 3), never a crash, rejection or success [191s]
+G-08 endpoint hash not recorded | KILLED by 3 test(s), first: SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection [191s]
+G-09 command line omits the endpoint hash | KILLED by 1 test(s), first: K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers [186s]
+G-10 endpoint text echoed into reports | KILLED by 1 test(s), first: SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection [182s]
+G-11 CheckTx refusal presented as proof | KILLED by 1 test(s), first: a CheckTx refusal is reported as the endpoint's claim, not as proof, and is not retried [197s]
+G-13 matching rejection reported as unknown | KILLED by 2 test(s), first: a failed execution reported for exactly our hash is a rejection (SG2-M01 control) [189s]
+M01R-a unreadable answer not guarded | KILLED by 1 test(s), first: SG2R R-M01: a malformed answer after the hand-over is unknown (exit 3), never a crash, rejection or success [185s]
+M01R-b result code only type-checked | KILLED by 1 test(s), first: SG2R R-M01: a malformed answer after the hand-over is unknown (exit 3), never a crash, rejection or success [187s]
+M01R-c block height unchecked | KILLED by 1 test(s), first: SG2R R-M01: a malformed answer after the hand-over is unknown (exit 3), never a crash, rejection or success [177s]
+TOTAL 13: killed 13, survived 0, invalid 0, timeout 0, broken 0

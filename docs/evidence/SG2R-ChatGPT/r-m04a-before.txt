@@ -1,0 +1,13 @@
+# R-M04-A reproduction BEFORE the fix: tools/test/e2e/arming.e2e.ts on anvil (proxy admin slot rewritten to a decoy ProxyAdmin; lock bound to the decoy)
+not ok 1 - SG2-M04: pre-arming rehearsal, gate, transfer and post-transfer checks on a local node
+# tests 1
+# pass 0
+# fail 1
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async rejects (/home/user/sg2r/t/tools/test/e2e/arming.e2e.ts:218:3)
+    async TestContext.<anonymous> (/home/user/sg2r/t/tools/test/e2e/arming.e2e.ts:340:3)
+(line 340 = the decoy case: checkBeforeTransfer did not reject)

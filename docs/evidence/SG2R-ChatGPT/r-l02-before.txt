@@ -1,0 +1,12 @@
+# R-L02 reproduction BEFORE the fix (tools/test/reads.test.ts, R-L02 test)
+      error: 'still pending after 1000 ms: the read is not bounded'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      stack: |-
+--
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# tests 1
+# pass 0
+# fail 1

@@ -1,0 +1,42 @@
+Compiling 61 files with Solc 0.8.28
+Solc 0.8.28 finished in 4.31s
+Compiler run successful!
+
+Ran 2 tests for test/unit/UpgradeLock.t.sol:UpgradeLockTest
+[PASS] testFuzz_RevertWhen_SignatureBitFlipped(uint256,uint8) (runs: 100000, μ: 1967833, ~: 1968036)
+[PASS] testFuzz_RevertWhen_SubmittedFieldsDiffer(bytes,uint256) (runs: 100000, μ: 1969819, ~: 1970695)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 370.45s (689.08s CPU time)
+
+Ran 13 tests for test/fuzz/UpgradeLockFuzz.t.sol:UpgradeLockFuzzTest
+[PASS] testFuzz_FZ01_ApprovalForAnotherNonceNeverUpgrades(uint256,uint256,bool) (runs: 100000, μ: 2006168, ~: 2005089)
+[PASS] testFuzz_FZ01_ArbitrarySignatureNeverUpgrades(bytes) (runs: 100000, μ: 475546, ~: 475348)
+[PASS] testFuzz_FZ01_OnlyTheExactApprovedTupleUpgrades(uint8,address,bytes,uint256,bytes) (runs: 100000, μ: 644142, ~: 554492)
+[PASS] testFuzz_FZ02_MutatedRegisteredKeyRejectedByPin(uint256,uint8,bool) (runs: 100000, μ: 1979316, ~: 1737974)
+[PASS] testFuzz_FZ02_SingleByteMutatedMessageSignatureRejected(uint256,uint8) (runs: 100000, μ: 3098674, ~: 3099108)
+[PASS] testFuzz_FZ02_TruncatedOrExtendedMessageRejected(uint256,bytes,bool) (runs: 100000, μ: 2026413, ~: 1948930)
+[PASS] testFuzz_FZ03_ArbitraryKeyStatusReturnSucceedsOnlyForCanonicalPinnedKey(bytes) (runs: 100000, μ: 1122801, ~: 1121668)
+[PASS] testFuzz_FZ03_ArbitraryVerifyReturnSucceedsOnlyForCanonicalTrue(bytes) (runs: 100000, μ: 924934, ~: 916057)
+[PASS] testFuzz_FZ03_EveryFaultCombinationFailsClosed(uint8,uint8) (runs: 100000, μ: 1880250, ~: 986091)
+[PASS] testFuzz_FZ03_KeyStatusFlagsAndKeyMustAllMatch(bool,uint8,bool,uint8,bytes) (runs: 100000, μ: 1060063, ~: 955218)
+[PASS] testFuzz_FZ03_VerifyReturnBombRejected(uint256) (runs: 100000, μ: 922070, ~: 905841)
+[PASS] testFuzz_FZ03_VerifyTrueWithJunkRejected(bytes,bool) (runs: 100000, μ: 959522, ~: 943758)
+[PASS] testFuzz_FZ03_VerifyWordOnlyOneIsTrue(uint256) (runs: 100000, μ: 915630, ~: 915666)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 370.45s (1750.77s CPU time)
+
+Ran 7 tests for test/unit/PqcPrecompiles.t.sol:PqcPrecompilesTest
+[PASS] testFuzz_DecodeKeyStatus_AcceptedImpliesCanonical(bytes) (runs: 100000, μ: 8550, ~: 8540)
+[PASS] testFuzz_DecodeKeyStatus_AcceptsEveryCanonicalEncoding(bool,uint8,uint256,uint8,bool) (runs: 100000, μ: 361911, ~: 320621)
+[PASS] testFuzz_DecodeKeyStatus_LengthChangeRejected(uint256,uint256,bool) (runs: 100000, μ: 447529, ~: 378522)
+[PASS] testFuzz_DecodeKeyStatus_SingleByteMutation(uint256,uint256,uint8,uint8) (runs: 100000, μ: 361188, ~: 317099)
+[PASS] testFuzz_DecodeVerify(bytes) (runs: 100000, μ: 7094, ~: 7105)
+[PASS] testFuzz_RequireValidSignature_ArbitraryReturn(bytes) (runs: 100000, μ: 619988, ~: 611112)
+[PASS] testFuzz_TryKeyStatus_ArbitraryReturn(bytes) (runs: 100000, μ: 104906, ~: 96027)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 370.45s (746.57s CPU time)
+
+Ran 3 tests for test/unit/ApprovalMessage.t.sol:ApprovalMessageTest
+[PASS] testFuzz_DistinctApprovalsGiveDistinctMessages((uint256,address,address,address,bytes32,bytes32,uint256,uint256),(uint256,address,address,address,bytes32,bytes32,uint256,uint256)) (runs: 100000, μ: 160418, ~: 161434)
+[PASS] testFuzz_ParseBackRoundTrip((uint256,address,address,address,bytes32,bytes32,uint256,uint256)) (runs: 100000, μ: 780331, ~: 784128)
+[PASS] testFuzz_SingleFieldChange((uint256,address,address,address,bytes32,bytes32,uint256,uint256),uint8,uint256) (runs: 100000, μ: 164201, ~: 164627)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 370.47s (1109.75s CPU time)
+
+Ran 4 test suites in 370.47s (1481.81s CPU time): 25 tests passed, 0 failed, 0 skipped (25 total tests)

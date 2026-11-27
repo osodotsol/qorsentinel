@@ -1,0 +1,7 @@
+# R-M02 reproduction BEFORE the fix: real solc 0.8.28 layouts of contracts/test/layout/LayoutProbes.sol (new probes), compare() from contracts/script/check-storage-layout.mjs
+LayoutEnumOld -> LayoutEnumReordered: compare() = []
+  old type t_enum(Mode)172: {"encoding":"inplace","label":"enum LayoutEnumOld.Mode","numberOfBytes":"1"}
+  new type t_enum(Mode)179: {"encoding":"inplace","label":"enum LayoutEnumReordered.Mode","numberOfBytes":"1"}
+LayoutUdvtOld -> LayoutUdvtSigned: compare() = []
+  old type t_userDefinedValueType(Amount)185: {"encoding":"inplace","label":"LayoutUdvtOld.Amount","numberOfBytes":"16"}
+  new type t_userDefinedValueType(Amount)191: {"encoding":"inplace","label":"LayoutUdvtSigned.Amount","numberOfBytes":"16"}

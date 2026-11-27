@@ -1,0 +1,26 @@
+
+> qorsentinel-tools@0.0.0 test:e2e
+> tsx --test test/e2e/*.e2e.ts
+
+TAP version 13
+# Subtest: approve CLI → SDK verification → contract acceptance, on a local node
+ok 1 - approve CLI → SDK verification → contract acceptance, on a local node
+  ---
+  duration_ms: 4638.656151
+  type: 'test'
+  ...
+# Subtest: SG2-M04: pre-arming rehearsal, gate, transfer and post-transfer checks on a local node
+ok 2 - SG2-M04: pre-arming rehearsal, gate, transfer and post-transfer checks on a local node
+  ---
+  duration_ms: 1443.832024
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6176.209892

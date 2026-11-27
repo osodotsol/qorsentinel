@@ -1,0 +1,860 @@
+Compiling 68 files with Solc 0.8.28
+Solc 0.8.28 finished in 6.82s
+Compiler run successful!
+
+Ran 11 tests for test/scaffold/ScaffoldAssumptions.t.sol:ScaffoldAssumptionsTest
+[PASS] test_Scaffold_AdminCannotCallImplementationFunctionsThroughProxy() (gas: 326235)
+[PASS] test_Scaffold_CancunOpcodesAndChainIdAvailable() (gas: 370)
+[PASS] test_Scaffold_Erc1967SlotConstantsMatchDocs() (gas: 648)
+[PASS] test_Scaffold_GuardedReinitialiserRunsOnlyThroughUpgradeAndCall() (gas: 462134)
+[PASS] test_Scaffold_GuardedReinitialiserWithEmptyDataStaysUninitialised() (gas: 394260)
+[PASS] test_Scaffold_ImplementationInitializersAreDisabled() (gas: 223856)
+[PASS] test_Scaffold_InitializableSlotMatchesErc7201Derivation() (gas: 482)
+[PASS] test_Scaffold_PrecompileAddressesAreLowercaseConstants() (gas: 308)
+[PASS] test_Scaffold_ProxyAdminOwnershipIsSingleStep() (gas: 41517)
+[PASS] test_Scaffold_ProxyCreatesItsOwnProxyAdminOwnedByInitialOwner() (gas: 36517)
+[PASS] test_Scaffold_UnguardedReinitialiserIsCallableByAnyone() (gas: 369301)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 2.84ms (1.16ms CPU time)
+
+Ran 18 tests for test/unit/DemoVaults.t.sol:DemoVaultsTest
+[PASS] test_DemoImplementations_PassStaticCompatibilityScan() (gas: 1466583)
+[PASS] test_MaliciousV2_HasDifferentCodeHashFromV2() (gas: 20095)
+[PASS] test_MaliciousV2_LetsAnyoneDrainOnceInstalled() (gas: 255336)
+[PASS] test_NoDemoFunctionWritesErc1967Slots() (gas: 596754)
+[PASS] test_RecorderDetectsAProtectedSlotWrite() (gas: 812216)
+[PASS] test_RevertWhen_InitialiseWithZeroOwner() (gas: 113631)
+[PASS] test_RevertWhen_InitialisingImplementationsDirectly() (gas: 121375)
+[PASS] test_RevertWhen_InitialisingProxyASecondTime() (gas: 141928)
+[PASS] test_RevertWhen_PayoutRecipientRejectsValue_StateRollsBack() (gas: 415853)
+[PASS] test_RevertWhen_WithdrawingMoreThanOwnBalance() (gas: 184414)
+[PASS] test_StaticScan_FlagsRealHazards() (gas: 14485)
+[PASS] test_StorageLayout_V1StateSurvivesUpgradeBitForBit() (gas: 353471)
+[PASS] test_UupsAndUpgradeSelectorsAreNotReachableThroughTheProxy() (gas: 164671)
+[PASS] test_V1_DepositAndWithdraw() (gas: 254602)
+[PASS] test_V1_InitialisedOnceAtDeployment() (gas: 41114)
+[PASS] test_V2_CapEnforcedAndFailClosedWithoutInit() (gas: 110590)
+[PASS] test_V2_DepositCap() (gas: 335534)
+[PASS] test_Withdraw_ReentrancyCannotOverWithdraw() (gas: 979380)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 14.21ms (9.89ms CPU time)
+
+Ran 10 tests for test/regression/K1Regression.t.sol:K1RegressionTest
+[PASS] test_Regression_K1T01_StatusOwnerReturnMustBeExactlyOneCleanWord() (gas: 926428)
+[PASS] test_Regression_K1T03_CtorChainMismatchBothDirections() (gas: 476481)
+[PASS] test_Regression_K1T03_CtorKeyPinMismatchBothOrderings() (gas: 772263)
+[PASS] test_Regression_K1T03_DecoderRejectsAnyTwoDirtyHeadWords() (gas: 1323532)
+[PASS] test_Regression_K1T03_LibraryRejectsOverlongPublicKey() (gas: 15225)
+[PASS] test_Regression_K1T03_StatusKeyMatchesPinIsEqualityNotOrdering() (gas: 18037448)
+[PASS] test_Regression_K1T03_StatusOtherOwnersSmallerAndLarger() (gas: 463048)
+[PASS] test_Regression_K1T03_StatusReportsTheNonce() (gas: 248077)
+[PASS] test_Regression_K1T03_StatusShortOwnerReturnForAnAddressEndingInZero() (gas: 904405)
+[PASS] test_Regression_K1T03_ViewsRejectALargerChainId() (gas: 402614)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 19.00ms (14.18ms CPU time)
+
+Ran 10 tests for test/integration/UpgradeLockVault.t.sol:UpgradeLockVaultTest
+[PASS] test_Attack_MaliciousV2CannotBeInstalledWithoutApproval() (gas: 4717868)
+[PASS] test_Contrast_UnarmedProxyLosesEverythingToTheClassicalAdmin() (gas: 856107)
+[PASS] test_Documented_SlotGuaranteeNeedsCompatibleImpl() (gas: 3974345)
+[PASS] test_I05_BeforeUpgradeNoOneCanInitialiseV2() (gas: 219979)
+[PASS] test_I06_AfterApprovedInitNobodyCanReinitialise() (gas: 2204394)
+[PASS] test_I07_EmptyCalldataFailsClosedAndOnlyAnApprovalRepairs() (gas: 4321814)
+[PASS] test_I08_ImplementationsRejectDirectInitialisation() (gas: 87338)
+[PASS] test_I09_FrontRunAttemptsFail() (gas: 2054816)
+[PASS] test_I10_SecondInitialisationViaApprovalReverts() (gas: 4419447)
+[PASS] test_LegitimateUpgrade_PreservesStateAndAppliesBoundInit() (gas: 2174298)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 38.47ms (33.33ms CPU time)
+
+Ran 6 tests for test/regression/SG2Regression.t.sol:SG2RegressionTest
+[PASS] test_Regression_SG2L01_ConstructorQueriesExactlyTheGuardian() (gas: 3494428)
+[PASS] test_Regression_SG2L01_ConstructorRefusesWhenOnlyAnotherAccountIsValid() (gas: 1794104)
+[PASS] test_Regression_SG2L01_ExecutionQueriesExactlyTheGuardian() (gas: 2876565)
+[PASS] test_Regression_SG2L01_ExecutionRefusesWhenOnlyAnotherAccountIsValid() (gas: 5198319)
+[PASS] test_Regression_SG2L01_StatusProbeUsesTheRegisteredKeyOnlyAtExactLength() (gas: 7422138)
+[PASS] test_Regression_SG2L01_StatusReportsTheGuardiansEntry() (gas: 5085013)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 37.49ms (24.87ms CPU time)
+
+Ran 43 tests for test/unit/PqcPrecompiles.t.sol:PqcPrecompilesTest
+[PASS] testFuzz_DecodeKeyStatus_AcceptedImpliesCanonical(bytes) (runs: 256, μ: 8549, ~: 8540)
+[PASS] testFuzz_DecodeKeyStatus_AcceptsEveryCanonicalEncoding(bool,uint8,uint256,uint8,bool) (runs: 256, μ: 360467, ~: 280149)
+[PASS] testFuzz_DecodeKeyStatus_LengthChangeRejected(uint256,uint256,bool) (runs: 256, μ: 452436, ~: 399463)
+[PASS] testFuzz_DecodeKeyStatus_SingleByteMutation(uint256,uint256,uint8,uint8) (runs: 256, μ: 334234, ~: 295706)
+[PASS] testFuzz_DecodeVerify(bytes) (runs: 256, μ: 7092, ~: 7088)
+[PASS] testFuzz_RequireValidSignature_ArbitraryReturn(bytes) (runs: 256, μ: 619029, ~: 611112)
+[PASS] testFuzz_TryKeyStatus_ArbitraryReturn(bytes) (runs: 256, μ: 103948, ~: 96027)
+[PASS] test_Constants_AddressesAndSizes() (gas: 683)
+[PASS] test_Constants_SelectorsMatchLiveAbi() (gas: 359)
+[PASS] test_DecodeVerify_RejectsWrongLengthDirectly() (gas: 34153)
+[PASS] test_GuardianKey_AcceptedWhenAllFlagsHold() (gas: 2568869)
+[PASS] test_KeyStatus_CanonicalEncodingAboveBoundRejected() (gas: 2655265)
+[PASS] test_KeyStatus_DirtyPaddingRejected() (gas: 392820)
+[PASS] test_KeyStatus_EncodesAccountArgument() (gas: 2614303)
+[PASS] test_KeyStatus_LegacyThreeOutputShapeRejected() (gas: 2577442)
+[PASS] test_KeyStatus_MaximumKeyWithinBoundAccepted() (gas: 882293)
+[PASS] test_KeyStatus_NonCanonicalMatrixRejected() (gas: 16948984)
+[PASS] test_KeyStatus_ObservedLiveShapesAccepted() (gas: 381575)
+[PASS] test_KeyStatus_UnalignedKeyWithZeroPaddingAccepted() (gas: 13834)
+[PASS] test_OverBoundReturn_NothingIsDecoded() (gas: 104991)
+[PASS] test_Regression_QSF05_LenientShapesRejectedThatAbiDecodeAccepts() (gas: 5810986)
+[PASS] test_RevertWhen_GasBelowVerifyPrecheck() (gas: 597668)
+[PASS] test_RevertWhen_KeyNotProven() (gas: 2371759)
+[PASS] test_RevertWhen_KeyNotRegistered() (gas: 2453429)
+[PASS] test_RevertWhen_KeyStatusPrecompileInactive() (gas: 29708)
+[PASS] test_RevertWhen_KeyWrongAlgorithm() (gas: 3718053)
+[PASS] test_RevertWhen_KeyWrongLength() (gas: 6338326)
+[PASS] test_RevertWhen_PrecompileConsumesAllGas() (gas: 4562113)
+[PASS] test_RevertWhen_PrecompileReverts() (gas: 3603018)
+[PASS] test_RevertWhen_PrecompilesReturnEmptyData() (gas: 618633)
+[PASS] test_RevertWhen_ReturnExceedsBound() (gas: 1379666)
+[PASS] test_RevertWhen_SignatureLengthWrong() (gas: 2714647)
+[PASS] test_RevertWhen_VerifyPrecompileInactive() (gas: 1051688)
+[PASS] test_RevertWhen_VerifyPubkeyLengthWrong() (gas: 986189)
+[PASS] test_RevertWhen_VerifyReturnHasWrongLength() (gas: 5595861)
+[PASS] test_RevertWhen_VerifyReturnsFalse() (gas: 589942)
+[PASS] test_RevertWhen_VerifyWordIsNotBoolean() (gas: 2327952)
+[PASS] test_TryFunctions_NeverRevertOnAnyBehaviour() (gas: 1073397789)
+[PASS] test_VerifyPrecheck_MatchesDocumentedCost() (gas: 1685938)
+[PASS] test_Verify_CanonicalTrueAndFalse() (gas: 1169267)
+[PASS] test_Verify_NeverUsesSdkArgumentOrder() (gas: 814315)
+[PASS] test_Verify_SucceedsWithRealisticGas() (gas: 606974)
+[PASS] test_Verify_UsesPrecompileArgumentOrder() (gas: 1356318)
+Suite result: ok. 43 passed; 0 failed; 0 skipped; finished in 1.29s (1.31s CPU time)
+
+Ran 14 tests for test/t2/GenuineSignatures.t.sol:GenuineSignaturesTest
+[PASS] test_T2_ContractMessagesEqualSignedMessages() (gas: 183297912)
+[PASS] test_T2_DomainSeparation() (gas: 110599998)
+[PASS] test_T2_FixtureRuntimesMatchTheBuild() (gas: 15477)
+[PASS] test_T2_ModifiedDeadlineRejected() (gas: 34715605)
+[PASS] test_T2_ReplayAfterExecutionRejectedAsSdkRejects() (gas: 42468336)
+[PASS] test_T2_TamperedPublicKeyRejected() (gas: 35666304)
+[PASS] test_T2_VerifierAcceptsExactlyTheSdkValidTriples() (gas: 511142338)
+[PASS] test_TCG02_GenuineSignatureOfAnotherRegisteredKeyRejectedByPin() (gas: 28195083)
+[PASS] test_TCN02_AttackerKeySignatureRejected() (gas: 34716089)
+[PASS] test_TCN03_GenuineSignatureForAnotherImplementationRejected() (gas: 34715541)
+[PASS] test_TCN05_GenuineSignatureWithModifiedCalldataRejected() (gas: 34708730)
+[PASS] test_TCN10_BitFlippedGenuineSignaturesRejected() (gas: 103756467)
+[PASS] test_TCP04_DeterministicSignatureAlsoAccepted() (gas: 69240011)
+[PASS] test_TCP04_GenuineApprovalExecutesThenGenuineRollback() (gas: 54728951)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 1.96s (1.44s CPU time)
+
+Ran 17 tests for test/fuzz/UpgradeLockFuzz.t.sol:UpgradeLockFuzzTest
+[PASS] testFuzz_FZ01_ApprovalForAnotherNonceNeverUpgrades(uint256,uint256,bool) (runs: 256, μ: 2006142, ~: 2005155)
+[PASS] testFuzz_FZ01_ArbitrarySignatureNeverUpgrades(bytes) (runs: 256, μ: 475536, ~: 475336)
+[PASS] testFuzz_FZ01_OnlyTheExactApprovedTupleUpgrades(uint8,address,bytes,uint256,bytes) (runs: 256, μ: 656326, ~: 554620)
+[PASS] testFuzz_FZ02_MutatedRegisteredKeyRejectedByPin(uint256,uint8,bool) (runs: 256, μ: 2007010, ~: 2223000)
+[PASS] testFuzz_FZ02_SingleByteMutatedMessageSignatureRejected(uint256,uint8) (runs: 256, μ: 3098767, ~: 3099108)
+[PASS] testFuzz_FZ02_TruncatedOrExtendedMessageRejected(uint256,bytes,bool) (runs: 256, μ: 2017877, ~: 1948756)
+[PASS] testFuzz_FZ03_ArbitraryKeyStatusReturnSucceedsOnlyForCanonicalPinnedKey(bytes) (runs: 256, μ: 1122722, ~: 1121668)
+[PASS] testFuzz_FZ03_ArbitraryVerifyReturnSucceedsOnlyForCanonicalTrue(bytes) (runs: 256, μ: 923966, ~: 916057)
+[PASS] testFuzz_FZ03_EveryFaultCombinationFailsClosed(uint8,uint8) (runs: 256, μ: 1960807, ~: 987800)
+[PASS] testFuzz_FZ03_KeyStatusFlagsAndKeyMustAllMatch(bool,uint8,bool,uint8,bytes) (runs: 256, μ: 1066710, ~: 956812)
+[PASS] testFuzz_FZ03_VerifyReturnBombRejected(uint256) (runs: 256, μ: 924761, ~: 912435)
+[PASS] testFuzz_FZ03_VerifyTrueWithJunkRejected(bytes,bool) (runs: 256, μ: 961013, ~: 943784)
+[PASS] testFuzz_FZ03_VerifyWordOnlyOneIsTrue(uint256) (runs: 256, μ: 915825, ~: 915702)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part1() (gas: 378050675)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part2() (gas: 378050701)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part3() (gas: 378052928)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part4() (gas: 368302835)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 2.20s (8.75s CPU time)
+
+Ran 43 tests for test/unit/UpgradeLock.t.sol:UpgradeLockTest
+[PASS] testFuzz_RevertWhen_SignatureBitFlipped(uint256,uint8) (runs: 256, μ: 1967848, ~: 1968036)
+[PASS] testFuzz_RevertWhen_SubmittedFieldsDiffer(bytes,uint256) (runs: 256, μ: 1969890, ~: 1970810)
+[PASS] test_ApprovalViews_MatchLibraryAndCurrentCode() (gas: 352583)
+[PASS] test_Constructor_BindsEverythingImmutably() (gas: 220006)
+[PASS] test_Deadline_ExactTimestampAccepted() (gas: 1978225)
+[PASS] test_ExecuteUpgrade_BoundInitRunsExactlyOnce() (gas: 3948496)
+[PASS] test_ExecuteUpgrade_SequentialApprovals() (gas: 4210913)
+[PASS] test_ExecuteUpgrade_ValidApprovalUpgrades() (gas: 2042466)
+[PASS] test_Gas_ExecuteUpgrade_Breakdown() (gas: 3244623)
+[PASS] test_LowGas_NeverPartiallyExecutes() (gas: 10595708)
+[PASS] test_PermittedSubmission_SubmitterNeverChangesTheOutcome() (gas: 4278831)
+[PASS] test_RevertWhen_AnyoneCallsProxyUpgradeDirectly() (gas: 144682)
+[PASS] test_RevertWhen_ApprovalForAnotherLock() (gas: 4670087)
+[PASS] test_RevertWhen_ApprovalNamesAnotherProxyOrChain() (gas: 3676362)
+[PASS] test_RevertWhen_ApprovalReplayed() (gas: 2449796)
+[PASS] test_RevertWhen_ApprovalViewsForEoaOrOtherChain() (gas: 35166)
+[PASS] test_RevertWhen_CalldataModified() (gas: 2367110)
+[PASS] test_RevertWhen_CallerRoleIsIrrelevantForInvalidApprovals() (gas: 3321144)
+[PASS] test_RevertWhen_ConstructorArgumentsInvalid() (gas: 2532382)
+[PASS] test_RevertWhen_ConstructorGuardianNotRegisteredOrPrecompileDown() (gas: 3613081)
+[PASS] test_RevertWhen_ConstructorKeyDoesNotMatchPin() (gas: 657049)
+[PASS] test_RevertWhen_DeadlinePassed() (gas: 1660321)
+[PASS] test_RevertWhen_ExecutedOnAnotherChain() (gas: 1664320)
+[PASS] test_RevertWhen_FormerAdminCallsProxyAdminDirectly() (gas: 132018)
+[PASS] test_RevertWhen_GuardianKeyFlagsFail() (gas: 6306842)
+[PASS] test_RevertWhen_ImplementationCodeChangedAfterSigning() (gas: 1974415)
+[PASS] test_RevertWhen_ImplementationHasNoCode() (gas: 1246728)
+[PASS] test_RevertWhen_ImplementationSwapped() (gas: 1966675)
+[PASS] test_RevertWhen_InitializerReentersExecuteUpgrade() (gas: 3911819)
+[PASS] test_RevertWhen_InitializerReverts_EverythingRollsBack() (gas: 2238371)
+[PASS] test_RevertWhen_PrecompilesUnavailableOrMalformed() (gas: 8032058)
+[PASS] test_RevertWhen_ProxyAdminNotOwnedByLock_ThenSameApprovalWorksAfterArming() (gas: 5092223)
+[PASS] test_RevertWhen_RegistryKeyDiffersFromPin() (gas: 2962807)
+[PASS] test_RevertWhen_SignatureForged() (gas: 1487888)
+[PASS] test_RevertWhen_SignatureLengthWrong() (gas: 2362589)
+[PASS] test_RevertWhen_SignedByAnotherKey() (gas: 1954777)
+[PASS] test_RevertWhen_ValueSent() (gas: 1656727)
+[PASS] test_RotationMakesLockPermanentlyInert() (gas: 3933018)
+[PASS] test_Status_AllGreenWhenArmed() (gas: 231296)
+[PASS] test_Status_DiagnosticsEdgeCases() (gas: 5451982)
+[PASS] test_Status_NeverRevertsAndReportsEachFault() (gas: 1072726898)
+[PASS] test_Surface_BytecodeHasNoDelegatecallSelfdestructOrCreate() (gas: 2593231)
+[PASS] test_Surface_NoOtherMutatingEntryPoints() (gas: 259125)
+Suite result: ok. 43 passed; 0 failed; 0 skipped; finished in 2.29s (2.03s CPU time)
+
+Ran 5 tests for test/invariant/UpgradeLockInvariants.t.sol:UpgradeLockHandlerActivityTest
+[PASS] test_Handler_ScriptedAdversarialSequenceExercisesEverything() (gas: 87694904)
+[PASS] test_Handler_SeededRandomCampaign_1() (gas: 613042571)
+[PASS] test_Handler_SeededRandomCampaign_2() (gas: 667148275)
+[PASS] test_Handler_SeededRandomCampaign_3() (gas: 587940734)
+[PASS] test_Handler_SeededRandomCampaign_4() (gas: 658348386)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 2.29s (4.98s CPU time)
+
+Ran 1 test for test/invariant/UpgradeLockInvariants.t.sol:UpgradeLockInvariantsTest
+[PASS]
+UpgradeLockInvariantsTest invariants:
+[PASS] invariant_IV01_ImplementationIsAlwaysTheLastAuthorisedUpgrade
+[PASS] invariant_IV02_NonceCountsExactlyTheSuccessfulUpgrades
+[PASS] invariant_IV03_ProxyAdminOwnerIsAlwaysTheLock
+[PASS] invariant_IV04_VaultStateSurvivesUpgradesAndRollbacks
+ UpgradeLockInvariantsTest invariants (runs: 64, calls: 2048, reverts: 0)
+
+╭-------------+-------------------+-------+---------+----------╮
+| Contract    | Selector          | Calls | Reverts | Discards |
++==============================================================+
+| LockHandler | attackAdmin       | 166   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackExpired     | 147   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackFault       | 147   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackForged      | 153   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackFutureNonce | 170   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackMutated     | 177   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackProxy       | 151   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackReplay      | 148   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackValue       | 179   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | deposit           | 137   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | upgradeApproved   | 160   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | warp              | 161   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | withdraw          | 152   | 0       | 0        |
+╰-------------+-------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 4.32s (4.31s CPU time)
+
+Ran 14 tests for test/unit/ApprovalMessage.t.sol:ApprovalMessageTest
+[PASS] testFuzz_DistinctApprovalsGiveDistinctMessages((uint256,address,address,address,bytes32,bytes32,uint256,uint256),(uint256,address,address,address,bytes32,bytes32,uint256,uint256)) (runs: 256, μ: 160768, ~: 162117)
+[PASS] testFuzz_ParseBackRoundTrip((uint256,address,address,address,bytes32,bytes32,uint256,uint256)) (runs: 256, μ: 781960, ~: 782241)
+[PASS] testFuzz_SingleFieldChange((uint256,address,address,address,bytes32,bytes32,uint256,uint256),uint8,uint256) (runs: 256, μ: 164622, ~: 164859)
+[PASS] test_Boundaries_DecimalWidths() (gas: 3902547)
+[PASS] test_Boundaries_EmptyAndNonEmptyCalldataHashesDiffer() (gas: 150505)
+[PASS] test_Boundaries_ZeroAndMaxValues() (gas: 1791154)
+[PASS] test_DomainSeparation_NoOtherReservedDomain() (gas: 181812)
+[PASS] test_EveryBoundFieldChangesTheMessage() (gas: 755998)
+[PASS] test_Gas_UpgradeMessage() (gas: 78981)
+[PASS] test_GoldenVector_HandWrittenLiteral() (gas: 196165)
+[PASS] test_GoldenVectors_Fixed() (gas: 1435708)
+[PASS] test_GoldenVectors_Random200() (gas: 213556289)
+[PASS] test_MessageIsExactlyPrefixPlusData() (gas: 152899)
+[PASS] test_PrefixAndHeader() (gas: 98039)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 5.33s (6.45s CPU time)
+
+Ran 12 test suites in 5.33s (19.80s CPU time): 192 tests passed, 0 failed, 0 skipped (192 total tests)
+Compiling 68 files with Solc 0.8.28
+Solc 0.8.28 finished in 6.50s
+Compiler run successful!
+Running mutation tests with 3 parallel workers...
+Running mutation tests for /home/user/sg2r/mw-systematic/contracts/src/UpgradeLock.sol
+  Generated 164 mutants; testing 164, adaptively skipped 0
+Running 164 mutants in parallel with 3 workers
+[3/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)` → `guardian_ == address(0) || proxy_ == address(0) && proxyAdmin_ == address(0)`
+[1/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)` → `guardian_ == address(0) || proxy_ == address(0) == proxyAdmin_ == address(0)`
+[2/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)` → `guardian_ == address(0) || proxy_ == address(0) != proxyAdmin_ == address(0)`
+[4/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0) || proxy_ == address(0)` → `guardian_ == address(0) == proxy_ == address(0)`
+[5/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0) || proxy_ == address(0)` → `guardian_ == address(0) != proxy_ == address(0)`
+[6/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0) || proxy_ == address(0)` → `guardian_ == address(0) && proxy_ == address(0)`
+[7/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0)` → `guardian_ < address(0)`
+[8/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0)` → `guardian_ <= address(0)`
+[9/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0)` → `guardian_ > address(0)`
+[10/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0)` → `guardian_ >= address(0)`
+[11/164] Testing mutant: src/UpgradeLock.sol:51: `guardian_ == address(0)` → `guardian_ != address(0)`
+[12/164] Testing mutant: src/UpgradeLock.sol:51: `proxy_ == address(0)` → `proxy_ < address(0)`
+[13/164] Testing mutant: src/UpgradeLock.sol:51: `proxy_ == address(0)` → `proxy_ <= address(0)`
+[14/164] Testing mutant: src/UpgradeLock.sol:51: `proxy_ == address(0)` → `proxy_ > address(0)`
+[15/164] Testing mutant: src/UpgradeLock.sol:51: `proxy_ == address(0)` → `proxy_ >= address(0)`
+[16/164] Testing mutant: src/UpgradeLock.sol:51: `proxy_ == address(0)` → `proxy_ != address(0)`
+[17/164] Testing mutant: src/UpgradeLock.sol:51: `proxyAdmin_ == address(0)` → `proxyAdmin_ < address(0)`
+[18/164] Testing mutant: src/UpgradeLock.sol:51: `proxyAdmin_ == address(0)` → `proxyAdmin_ <= address(0)`
+[19/164] Testing mutant: src/UpgradeLock.sol:51: `proxyAdmin_ == address(0)` → `proxyAdmin_ > address(0)`
+[20/164] Testing mutant: src/UpgradeLock.sol:51: `proxyAdmin_ == address(0)` → `proxyAdmin_ >= address(0)`
+[21/164] Testing mutant: src/UpgradeLock.sol:51: `proxyAdmin_ == address(0)` → `proxyAdmin_ != address(0)`
+[22/164] Testing mutant: src/UpgradeLock.sol:54: `guardianKeyHash_ == bytes32(0)` → `guardianKeyHash_ < bytes32(0)`
+[23/164] Testing mutant: src/UpgradeLock.sol:54: `guardianKeyHash_ == bytes32(0)` → `guardianKeyHash_ <= bytes32(0)`
+[24/164] Testing mutant: src/UpgradeLock.sol:54: `guardianKeyHash_ == bytes32(0)` → `guardianKeyHash_ > bytes32(0)`
+[25/164] Testing mutant: src/UpgradeLock.sol:54: `guardianKeyHash_ == bytes32(0)` → `guardianKeyHash_ >= bytes32(0)`
+[26/164] Testing mutant: src/UpgradeLock.sol:54: `guardianKeyHash_ == bytes32(0)` → `guardianKeyHash_ != bytes32(0)`
+[27/164] Testing mutant: src/UpgradeLock.sol:55: `block.chainid != expectedChainId_` → `block.chainid < expectedChainId_`
+[28/164] Testing mutant: src/UpgradeLock.sol:55: `block.chainid != expectedChainId_` → `block.chainid <= expectedChainId_`
+[29/164] Testing mutant: src/UpgradeLock.sol:55: `block.chainid != expectedChainId_` → `block.chainid > expectedChainId_`
+[30/164] Testing mutant: src/UpgradeLock.sol:55: `block.chainid != expectedChainId_` → `block.chainid >= expectedChainId_`
+[31/164] Testing mutant: src/UpgradeLock.sol:55: `block.chainid != expectedChainId_` → `block.chainid == expectedChainId_`
+[32/164] Testing mutant: src/UpgradeLock.sol:56: `proxy_ == proxyAdmin_` → `proxy_ < proxyAdmin_`
+[33/164] Testing mutant: src/UpgradeLock.sol:56: `proxy_ == proxyAdmin_` → `proxy_ <= proxyAdmin_`
+[34/164] Testing mutant: src/UpgradeLock.sol:56: `proxy_ == proxyAdmin_` → `proxy_ > proxyAdmin_`
+[35/164] Testing mutant: src/UpgradeLock.sol:56: `proxy_ == proxyAdmin_` → `proxy_ >= proxyAdmin_`
+[36/164] Testing mutant: src/UpgradeLock.sol:56: `proxy_ == proxyAdmin_` → `proxy_ != proxyAdmin_`
+[37/164] Testing mutant: src/UpgradeLock.sol:57: `proxy_.code.length == 0` → `proxy_.code.length < 0`
+[38/164] Testing mutant: src/UpgradeLock.sol:57: `proxy_.code.length == 0` → `proxy_.code.length <= 0`
+[39/164] Testing mutant: src/UpgradeLock.sol:57: `proxy_.code.length == 0` → `proxy_.code.length > 0`
+[40/164] Testing mutant: src/UpgradeLock.sol:57: `proxy_.code.length == 0` → `proxy_.code.length >= 0`
+[41/164] Testing mutant: src/UpgradeLock.sol:57: `proxy_.code.length == 0` → `proxy_.code.length != 0`
+[42/164] Testing mutant: src/UpgradeLock.sol:58: `proxyAdmin_.code.length == 0` → `proxyAdmin_.code.length < 0`
+[43/164] Testing mutant: src/UpgradeLock.sol:58: `proxyAdmin_.code.length == 0` → `proxyAdmin_.code.length <= 0`
+[44/164] Testing mutant: src/UpgradeLock.sol:58: `proxyAdmin_.code.length == 0` → `proxyAdmin_.code.length > 0`
+[45/164] Testing mutant: src/UpgradeLock.sol:58: `proxyAdmin_.code.length == 0` → `proxyAdmin_.code.length >= 0`
+[46/164] Testing mutant: src/UpgradeLock.sol:58: `proxyAdmin_.code.length == 0` → `proxyAdmin_.code.length != 0`
+[47/164] Testing mutant: src/UpgradeLock.sol:61: `registered != guardianKeyHash_` → `registered < guardianKeyHash_`
+[48/164] Testing mutant: src/UpgradeLock.sol:61: `registered != guardianKeyHash_` → `registered <= guardianKeyHash_`
+[49/164] Testing mutant: src/UpgradeLock.sol:61: `registered != guardianKeyHash_` → `registered > guardianKeyHash_`
+[50/164] Testing mutant: src/UpgradeLock.sol:61: `registered != guardianKeyHash_` → `registered >= guardianKeyHash_`
+[51/164] Testing mutant: src/UpgradeLock.sol:61: `registered != guardianKeyHash_` → `registered == guardianKeyHash_`
+[52/164] Testing mutant: src/UpgradeLock.sol:64: `guardianKeyHash = guardianKeyHash_` → `0`
+[53/164] Testing mutant: src/UpgradeLock.sol:67: `expectedChainId = expectedChainId_` → `0`
+[54/164] Testing mutant: src/UpgradeLock.sol:102: `{
+        // 1. chain (INV-05, T-08)
+        if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);
+        // 2. expiry (INV-04). Timestamp by design (ADR-06): validator skew of seconds is irrelevant to deadlines
+        //    of minutes to hours, and a skewed clock can only shorten or lengthen an already-authorised window.
+        // forge-lint: disable-next-line(block-timestamp)
+        if (block.timestamp > deadline) revert ApprovalExpired(deadline, block.timestamp);
+        // 3. implementation has code; code hash and calldata hash derived on chain (INV-05, ADR-07)
+        uint256 usedNonce = nonce;
+        ApprovalMessage.Upgrade memory a = _approvalFields(implementation, keccak256(data), usedNonce, deadline);
+        // 4. signature length before any precompile call (INV-07)
+        if (mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH) {
+            revert BadSignatureLength(mldsaSignature.length);
+        }
+        // Clear error before spending on the precompiles; the ProxyAdmin is a bound, trusted OZ contract.
+        if (ProxyAdmin(proxyAdmin).owner() != address(this)) revert AdminNotOwnedByLock();
+
+        // 5. guardian key from the registry (INV-06/07), equal to the pin (D-10)
+        bytes memory pubkey = PqcPrecompiles.requireGuardianKey(guardian);
+        bytes32 actual = keccak256(pubkey);
+        if (actual != guardianKeyHash) revert GuardianKeyMismatch(guardianKeyHash, actual);
+
+        // 6.–7. canonical message (INV-12) and an explicit canonical `true` from pqcVerify (INV-01, INV-08)
+        PqcPrecompiles.requireValidSignature(pubkey, mldsaSignature, ApprovalMessage.upgradeMessage(a));
+
+        // 8. effects before the interaction (INV-03, T-35)
+        nonce = usedNonce + 1;
+        emit UpgradeExecuted(usedNonce, implementation, a.implementationCodehash, a.calldataHash, msg.sender);
+
+        // 9. the single external call to the ProxyAdmin, value 0 (INV-10); a revert undoes everything (INV-11)
+        ProxyAdmin(proxyAdmin).upgradeAndCall(ITransparentUpgradeableProxy(proxy), implementation, data);
+    }` → `{}`
+[55/164] Testing mutant: src/UpgradeLock.sol:104: `block.chainid != expectedChainId` → `block.chainid < expectedChainId`
+[56/164] Testing mutant: src/UpgradeLock.sol:104: `block.chainid != expectedChainId` → `block.chainid <= expectedChainId`
+[57/164] Testing mutant: src/UpgradeLock.sol:104: `block.chainid != expectedChainId` → `block.chainid > expectedChainId`
+[58/164] Testing mutant: src/UpgradeLock.sol:104: `block.chainid != expectedChainId` → `block.chainid >= expectedChainId`
+[59/164] Testing mutant: src/UpgradeLock.sol:104: `block.chainid != expectedChainId` → `block.chainid == expectedChainId`
+[60/164] Testing mutant: src/UpgradeLock.sol:108: `block.timestamp > deadline` → `block.timestamp < deadline`
+[61/164] Testing mutant: src/UpgradeLock.sol:108: `block.timestamp > deadline` → `block.timestamp <= deadline`
+[62/164] Testing mutant: src/UpgradeLock.sol:108: `block.timestamp > deadline` → `block.timestamp >= deadline`
+[63/164] Testing mutant: src/UpgradeLock.sol:108: `block.timestamp > deadline` → `block.timestamp == deadline`
+[64/164] Testing mutant: src/UpgradeLock.sol:108: `block.timestamp > deadline` → `block.timestamp != deadline`
+[65/164] Testing mutant: src/UpgradeLock.sol:110: `uint256 usedNonce = nonce` → `0`
+[66/164] Testing mutant: src/UpgradeLock.sol:113: `mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH` → `mldsaSignature.length < PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH`
+[67/164] Testing mutant: src/UpgradeLock.sol:113: `mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH` → `mldsaSignature.length <= PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH`
+[68/164] Testing mutant: src/UpgradeLock.sol:113: `mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH` → `mldsaSignature.length > PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH`
+[69/164] Testing mutant: src/UpgradeLock.sol:113: `mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH` → `mldsaSignature.length >= PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH`
+[70/164] Testing mutant: src/UpgradeLock.sol:113: `mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH` → `mldsaSignature.length == PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH`
+[71/164] Testing mutant: src/UpgradeLock.sol:117: `ProxyAdmin(proxyAdmin).owner() != address(this)` → `ProxyAdmin(proxyAdmin).owner() < address(this)`
+[72/164] Testing mutant: src/UpgradeLock.sol:117: `ProxyAdmin(proxyAdmin).owner() != address(this)` → `ProxyAdmin(proxyAdmin).owner() <= address(this)`
+[73/164] Testing mutant: src/UpgradeLock.sol:117: `ProxyAdmin(proxyAdmin).owner() != address(this)` → `ProxyAdmin(proxyAdmin).owner() > address(this)`
+[74/164] Testing mutant: src/UpgradeLock.sol:117: `ProxyAdmin(proxyAdmin).owner() != address(this)` → `ProxyAdmin(proxyAdmin).owner() >= address(this)`
+[75/164] Testing mutant: src/UpgradeLock.sol:117: `ProxyAdmin(proxyAdmin).owner() != address(this)` → `ProxyAdmin(proxyAdmin).owner() == address(this)`
+[76/164] Testing mutant: src/UpgradeLock.sol:122: `actual != guardianKeyHash` → `actual < guardianKeyHash`
+[77/164] Testing mutant: src/UpgradeLock.sol:122: `actual != guardianKeyHash` → `actual <= guardianKeyHash`
+[78/164] Testing mutant: src/UpgradeLock.sol:122: `actual != guardianKeyHash` → `actual > guardianKeyHash`
+[79/164] Testing mutant: src/UpgradeLock.sol:122: `actual != guardianKeyHash` → `actual >= guardianKeyHash`
+[80/164] Testing mutant: src/UpgradeLock.sol:122: `actual != guardianKeyHash` → `actual == guardianKeyHash`
+[81/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce >> 1`
+[82/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce << 1`
+[83/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce & 1`
+[84/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce | 1`
+[85/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce ^ 1`
+[86/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce - 1`
+[87/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce ** 1`
+[88/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce * 1`
+[89/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce / 1`
+[90/164] Testing mutant: src/UpgradeLock.sol:128: `usedNonce + 1` → `usedNonce % 1`
+[91/164] Testing mutant: src/UpgradeLock.sol:158: `currentNonce = nonce` → `0`
+[92/164] Testing mutant: src/UpgradeLock.sol:161: `keyStatus != PqcPrecompiles.Status.OK` → `keyStatus < PqcPrecompiles.Status.OK`
+[93/164] Testing mutant: src/UpgradeLock.sol:161: `keyStatus != PqcPrecompiles.Status.OK` → `keyStatus <= PqcPrecompiles.Status.OK`
+[94/164] Testing mutant: src/UpgradeLock.sol:161: `keyStatus != PqcPrecompiles.Status.OK` → `keyStatus > PqcPrecompiles.Status.OK`
+[95/164] Testing mutant: src/UpgradeLock.sol:161: `keyStatus != PqcPrecompiles.Status.OK` → `keyStatus >= PqcPrecompiles.Status.OK`
+[96/164] Testing mutant: src/UpgradeLock.sol:161: `keyStatus != PqcPrecompiles.Status.OK` → `keyStatus == PqcPrecompiles.Status.OK`
+[97/164] Testing mutant: src/UpgradeLock.sol:165: `ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length < PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH`
+[98/164] Testing mutant: src/UpgradeLock.sol:165: `ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length <= PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH`
+[99/164] Testing mutant: src/UpgradeLock.sol:165: `ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length > PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH`
+[100/164] Testing mutant: src/UpgradeLock.sol:165: `ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length >= PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH`
+[101/164] Testing mutant: src/UpgradeLock.sol:165: `ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length != PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH`
+[102/164] Testing mutant: src/UpgradeLock.sol:171: `verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted` → `verifyStatus == PqcPrecompiles.Status.OK == !probeAccepted`
+[103/164] Testing mutant: src/UpgradeLock.sol:171: `verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted` → `verifyStatus == PqcPrecompiles.Status.OK != !probeAccepted`
+[104/164] Testing mutant: src/UpgradeLock.sol:171: `verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted` → `verifyStatus == PqcPrecompiles.Status.OK || !probeAccepted`
+[105/164] Testing mutant: src/UpgradeLock.sol:171: `verifyStatus == PqcPrecompiles.Status.OK` → `verifyStatus < PqcPrecompiles.Status.OK`
+[106/164] Testing mutant: src/UpgradeLock.sol:171: `verifyStatus == PqcPrecompiles.Status.OK` → `verifyStatus <= PqcPrecompiles.Status.OK`
+[107/164] Testing mutant: src/UpgradeLock.sol:171: `verifyStatus == PqcPrecompiles.Status.OK` → `verifyStatus > PqcPrecompiles.Status.OK`
+[108/164] Testing mutant: src/UpgradeLock.sol:171: `verifyStatus == PqcPrecompiles.Status.OK` → `verifyStatus >= PqcPrecompiles.Status.OK`
+[109/164] Testing mutant: src/UpgradeLock.sol:171: `verifyStatus == PqcPrecompiles.Status.OK` → `verifyStatus != PqcPrecompiles.Status.OK`
+[110/164] Testing mutant: src/UpgradeLock.sol:171: `!probeAccepted` → `probeAccepted`
+[111/164] Testing mutant: src/UpgradeLock.sol:177: `ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash` → `ks.pubkey.length != 0 == keccak256(ks.pubkey) == guardianKeyHash`
+[112/164] Testing mutant: src/UpgradeLock.sol:177: `ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash` → `ks.pubkey.length != 0 != keccak256(ks.pubkey) == guardianKeyHash`
+[113/164] Testing mutant: src/UpgradeLock.sol:177: `ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash` → `ks.pubkey.length != 0 || keccak256(ks.pubkey) == guardianKeyHash`
+[114/164] Testing mutant: src/UpgradeLock.sol:177: `ks.pubkey.length != 0` → `ks.pubkey.length < 0`
+[115/164] Testing mutant: src/UpgradeLock.sol:177: `ks.pubkey.length != 0` → `ks.pubkey.length <= 0`
+[116/164] Testing mutant: src/UpgradeLock.sol:177: `ks.pubkey.length != 0` → `ks.pubkey.length > 0`
+[117/164] Testing mutant: src/UpgradeLock.sol:177: `ks.pubkey.length != 0` → `ks.pubkey.length >= 0`
+[118/164] Testing mutant: src/UpgradeLock.sol:177: `ks.pubkey.length != 0` → `ks.pubkey.length == 0`
+[119/164] Testing mutant: src/UpgradeLock.sol:177: `keccak256(ks.pubkey) == guardianKeyHash` → `keccak256(ks.pubkey) < guardianKeyHash`
+[120/164] Testing mutant: src/UpgradeLock.sol:177: `keccak256(ks.pubkey) == guardianKeyHash` → `keccak256(ks.pubkey) <= guardianKeyHash`
+[121/164] Testing mutant: src/UpgradeLock.sol:177: `keccak256(ks.pubkey) == guardianKeyHash` → `keccak256(ks.pubkey) > guardianKeyHash`
+[122/164] Testing mutant: src/UpgradeLock.sol:177: `keccak256(ks.pubkey) == guardianKeyHash` → `keccak256(ks.pubkey) >= guardianKeyHash`
+[123/164] Testing mutant: src/UpgradeLock.sol:177: `keccak256(ks.pubkey) == guardianKeyHash` → `keccak256(ks.pubkey) != guardianKeyHash`
+[124/164] Testing mutant: src/UpgradeLock.sol:190: `block.chainid != expectedChainId` → `block.chainid < expectedChainId`
+[125/164] Testing mutant: src/UpgradeLock.sol:190: `block.chainid != expectedChainId` → `block.chainid <= expectedChainId`
+[126/164] Testing mutant: src/UpgradeLock.sol:190: `block.chainid != expectedChainId` → `block.chainid > expectedChainId`
+[127/164] Testing mutant: src/UpgradeLock.sol:190: `block.chainid != expectedChainId` → `block.chainid >= expectedChainId`
+[128/164] Testing mutant: src/UpgradeLock.sol:190: `block.chainid != expectedChainId` → `block.chainid == expectedChainId`
+[129/164] Testing mutant: src/UpgradeLock.sol:191: `implementation.code.length == 0` → `implementation.code.length < 0`
+[130/164] Testing mutant: src/UpgradeLock.sol:191: `implementation.code.length == 0` → `implementation.code.length <= 0`
+[131/164] Testing mutant: src/UpgradeLock.sol:191: `implementation.code.length == 0` → `implementation.code.length > 0`
+[132/164] Testing mutant: src/UpgradeLock.sol:191: `implementation.code.length == 0` → `implementation.code.length >= 0`
+[133/164] Testing mutant: src/UpgradeLock.sol:191: `implementation.code.length == 0` → `implementation.code.length != 0`
+[134/164] Testing mutant: src/UpgradeLock.sol:205: `{
+        (bool ok, bytes memory ret) = proxyAdmin.staticcall(abi.encodeWithSignature("owner()"));
+        if (!ok || ret.length != 32) return false;
+        // casting to 'bytes32' is safe because ret.length == 32 was checked above
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint256 word = uint256(bytes32(ret));
+        if (word >> 160 != 0) return false;
+        // casting to 'uint160' is safe because the upper 96 bits were checked to be zero
+        // forge-lint: disable-next-line(unsafe-typecast)
+        return address(uint160(word)) == address(this);
+    }` → `{ return true; }`
+[135/164] Testing mutant: src/UpgradeLock.sol:205: `{
+        (bool ok, bytes memory ret) = proxyAdmin.staticcall(abi.encodeWithSignature("owner()"));
+        if (!ok || ret.length != 32) return false;
+        // casting to 'bytes32' is safe because ret.length == 32 was checked above
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint256 word = uint256(bytes32(ret));
+        if (word >> 160 != 0) return false;
+        // casting to 'uint160' is safe because the upper 96 bits were checked to be zero
+        // forge-lint: disable-next-line(unsafe-typecast)
+        return address(uint160(word)) == address(this);
+    }` → `{ return false; }`
+[136/164] Testing mutant: src/UpgradeLock.sol:207: `!ok || ret.length != 32` → `!ok == ret.length != 32`
+[137/164] Testing mutant: src/UpgradeLock.sol:207: `!ok || ret.length != 32` → `!ok != ret.length != 32`
+[138/164] Testing mutant: src/UpgradeLock.sol:207: `!ok || ret.length != 32` → `!ok && ret.length != 32`
+[139/164] Testing mutant: src/UpgradeLock.sol:207: `!ok` → `ok`
+[140/164] Testing mutant: src/UpgradeLock.sol:207: `ret.length != 32` → `ret.length < 32`
+[141/164] Testing mutant: src/UpgradeLock.sol:207: `ret.length != 32` → `ret.length <= 32`
+[142/164] Testing mutant: src/UpgradeLock.sol:207: `ret.length != 32` → `ret.length > 32`
+[143/164] Testing mutant: src/UpgradeLock.sol:207: `ret.length != 32` → `ret.length >= 32`
+[144/164] Testing mutant: src/UpgradeLock.sol:207: `ret.length != 32` → `ret.length == 32`
+[145/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160 != 0` → `word >> 160 < 0`
+[146/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160 != 0` → `word >> 160 <= 0`
+[147/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160 != 0` → `word >> 160 > 0`
+[148/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160 != 0` → `word >> 160 >= 0`
+[149/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160 != 0` → `word >> 160 == 0`
+[150/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word << 160`
+[151/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word & 160`
+[152/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word | 160`
+[153/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word ^ 160`
+[154/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word + 160`
+[155/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word - 160`
+[156/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word ** 160`
+[157/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word * 160`
+[158/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word / 160`
+[159/164] Testing mutant: src/UpgradeLock.sol:211: `word >> 160` → `word % 160`
+[160/164] Testing mutant: src/UpgradeLock.sol:214: `address(uint160(word)) == address(this)` → `address(uint160(word)) < address(this)`
+[161/164] Testing mutant: src/UpgradeLock.sol:214: `address(uint160(word)) == address(this)` → `address(uint160(word)) <= address(this)`
+[162/164] Testing mutant: src/UpgradeLock.sol:214: `address(uint160(word)) == address(this)` → `address(uint160(word)) > address(this)`
+[163/164] Testing mutant: src/UpgradeLock.sol:214: `address(uint160(word)) == address(this)` → `address(uint160(word)) >= address(this)`
+[164/164] Testing mutant: src/UpgradeLock.sol:214: `address(uint160(word)) == address(this)` → `address(uint160(word)) != address(this)`
+Running mutation tests for /home/user/sg2r/mw-systematic/contracts/src/libraries/PqcPrecompiles.sol
+  Generated 331 mutants; testing 331, adaptively skipped 0
+Running 331 mutants in parallel with 3 workers
+[1/331] Testing mutant: src/libraries/PqcPrecompiles.sol:22: `uint8 internal constant ALGORITHM_ML_DSA_87 = 1;` → `0`
+[2/331] Testing mutant: src/libraries/PqcPrecompiles.sol:23: `uint256 internal constant ML_DSA_87_PUBKEY_LENGTH = 2592;` → `0`
+[3/331] Testing mutant: src/libraries/PqcPrecompiles.sol:24: `uint256 internal constant ML_DSA_87_SIGNATURE_LENGTH = 4627;` → `0`
+[4/331] Testing mutant: src/libraries/PqcPrecompiles.sol:27: `uint256 internal constant VERIFY_RETURN_BOUND = 32;` → `0`
+[5/331] Testing mutant: src/libraries/PqcPrecompiles.sol:28: `uint256 internal constant KEY_STATUS_RETURN_BOUND = 4096;` → `0`
+[6/331] Testing mutant: src/libraries/PqcPrecompiles.sol:31: `uint256 internal constant VERIFY_BASE_GAS = 25_000;` → `0`
+[7/331] Testing mutant: src/libraries/PqcPrecompiles.sol:32: `uint256 internal constant VERIFY_GAS_PER_INPUT_BYTE = 8;` → `0`
+[8/331] Testing mutant: src/libraries/PqcPrecompiles.sol:33: `uint256 internal constant KEY_STATUS_GAS = 2_500;` → `0`
+[9/331] Testing mutant: src/libraries/PqcPrecompiles.sol:35: `uint256 internal constant CALL_OVERHEAD_GAS = 5_000;` → `0`
+[10/331] Testing mutant: src/libraries/PqcPrecompiles.sol:38: `uint256 private constant KEY_STATUS_HEAD_SIZE = 160;` → `0`
+[11/331] Testing mutant: src/libraries/PqcPrecompiles.sol:39: `uint256 private constant KEY_STATUS_BYTES_OFFSET = 0x80;` → `0`
+[12/331] Testing mutant: src/libraries/PqcPrecompiles.sol:68: `!ks.registered` → `ks.registered`
+[13/331] Testing mutant: src/libraries/PqcPrecompiles.sol:69: `ks.algorithmId != ALGORITHM_ML_DSA_87` → `ks.algorithmId < ALGORITHM_ML_DSA_87`
+[14/331] Testing mutant: src/libraries/PqcPrecompiles.sol:69: `ks.algorithmId != ALGORITHM_ML_DSA_87` → `ks.algorithmId <= ALGORITHM_ML_DSA_87`
+[15/331] Testing mutant: src/libraries/PqcPrecompiles.sol:69: `ks.algorithmId != ALGORITHM_ML_DSA_87` → `ks.algorithmId > ALGORITHM_ML_DSA_87`
+[16/331] Testing mutant: src/libraries/PqcPrecompiles.sol:69: `ks.algorithmId != ALGORITHM_ML_DSA_87` → `ks.algorithmId >= ALGORITHM_ML_DSA_87`
+[17/331] Testing mutant: src/libraries/PqcPrecompiles.sol:69: `ks.algorithmId != ALGORITHM_ML_DSA_87` → `ks.algorithmId == ALGORITHM_ML_DSA_87`
+[18/331] Testing mutant: src/libraries/PqcPrecompiles.sol:70: `!ks.possessionProven` → `ks.possessionProven`
+[19/331] Testing mutant: src/libraries/PqcPrecompiles.sol:71: `ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length < ML_DSA_87_PUBKEY_LENGTH`
+[20/331] Testing mutant: src/libraries/PqcPrecompiles.sol:71: `ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length <= ML_DSA_87_PUBKEY_LENGTH`
+[21/331] Testing mutant: src/libraries/PqcPrecompiles.sol:71: `ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length > ML_DSA_87_PUBKEY_LENGTH`
+[22/331] Testing mutant: src/libraries/PqcPrecompiles.sol:71: `ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length >= ML_DSA_87_PUBKEY_LENGTH`
+[23/331] Testing mutant: src/libraries/PqcPrecompiles.sol:71: `ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `ks.pubkey.length == ML_DSA_87_PUBKEY_LENGTH`
+[24/331] Testing mutant: src/libraries/PqcPrecompiles.sol:79: `{
+        if (pubkey.length != ML_DSA_87_PUBKEY_LENGTH) revert IUpgradeLock.GuardianKeyWrongLength(pubkey.length);
+        if (signature.length != ML_DSA_87_SIGNATURE_LENGTH) {
+            revert IUpgradeLock.BadSignatureLength(signature.length);
+        }
+        (Status status, bool valid) = tryVerify(pubkey, signature, message);
+        _requireOk(status, PQC_VERIFY);
+        if (!valid) revert IUpgradeLock.InvalidPqcSignature();
+    }` → `{}`
+[25/331] Testing mutant: src/libraries/PqcPrecompiles.sol:80: `pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `pubkey.length < ML_DSA_87_PUBKEY_LENGTH`
+[26/331] Testing mutant: src/libraries/PqcPrecompiles.sol:80: `pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `pubkey.length <= ML_DSA_87_PUBKEY_LENGTH`
+[27/331] Testing mutant: src/libraries/PqcPrecompiles.sol:80: `pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `pubkey.length > ML_DSA_87_PUBKEY_LENGTH`
+[28/331] Testing mutant: src/libraries/PqcPrecompiles.sol:80: `pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `pubkey.length >= ML_DSA_87_PUBKEY_LENGTH`
+[29/331] Testing mutant: src/libraries/PqcPrecompiles.sol:80: `pubkey.length != ML_DSA_87_PUBKEY_LENGTH` → `pubkey.length == ML_DSA_87_PUBKEY_LENGTH`
+[30/331] Testing mutant: src/libraries/PqcPrecompiles.sol:81: `signature.length != ML_DSA_87_SIGNATURE_LENGTH` → `signature.length < ML_DSA_87_SIGNATURE_LENGTH`
+[31/331] Testing mutant: src/libraries/PqcPrecompiles.sol:81: `signature.length != ML_DSA_87_SIGNATURE_LENGTH` → `signature.length <= ML_DSA_87_SIGNATURE_LENGTH`
+[32/331] Testing mutant: src/libraries/PqcPrecompiles.sol:81: `signature.length != ML_DSA_87_SIGNATURE_LENGTH` → `signature.length > ML_DSA_87_SIGNATURE_LENGTH`
+[33/331] Testing mutant: src/libraries/PqcPrecompiles.sol:81: `signature.length != ML_DSA_87_SIGNATURE_LENGTH` → `signature.length >= ML_DSA_87_SIGNATURE_LENGTH`
+[34/331] Testing mutant: src/libraries/PqcPrecompiles.sol:81: `signature.length != ML_DSA_87_SIGNATURE_LENGTH` → `signature.length == ML_DSA_87_SIGNATURE_LENGTH`
+[35/331] Testing mutant: src/libraries/PqcPrecompiles.sol:86: `!valid` → `valid`
+[36/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS >> VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[37/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS << VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[38/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS & VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[39/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS | VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[40/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS ^ VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[41/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS - VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[42/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS ** VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[43/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS * VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[44/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS / VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[45/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_BASE_GAS % VERIFY_GAS_PER_INPUT_BYTE * input.length`
+[46/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE >> input.length`
+[47/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE << input.length`
+[48/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE & input.length`
+[49/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE | input.length`
+[50/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE ^ input.length`
+[51/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE + input.length`
+[52/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE - input.length`
+[53/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE ** input.length`
+[54/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE / input.length`
+[55/331] Testing mutant: src/libraries/PqcPrecompiles.sol:102: `VERIFY_GAS_PER_INPUT_BYTE * input.length` → `VERIFY_GAS_PER_INPUT_BYTE % input.length`
+[56/331] Testing mutant: src/libraries/PqcPrecompiles.sol:104: `status != Status.OK` → `status < Status.OK`
+[57/331] Testing mutant: src/libraries/PqcPrecompiles.sol:104: `status != Status.OK` → `status <= Status.OK`
+[58/331] Testing mutant: src/libraries/PqcPrecompiles.sol:104: `status != Status.OK` → `status > Status.OK`
+[59/331] Testing mutant: src/libraries/PqcPrecompiles.sol:104: `status != Status.OK` → `status >= Status.OK`
+[60/331] Testing mutant: src/libraries/PqcPrecompiles.sol:104: `status != Status.OK` → `status == Status.OK`
+[61/331] Testing mutant: src/libraries/PqcPrecompiles.sol:114: `status != Status.OK` → `status < Status.OK`
+[62/331] Testing mutant: src/libraries/PqcPrecompiles.sol:114: `status != Status.OK` → `status <= Status.OK`
+[63/331] Testing mutant: src/libraries/PqcPrecompiles.sol:114: `status != Status.OK` → `status > Status.OK`
+[64/331] Testing mutant: src/libraries/PqcPrecompiles.sol:114: `status != Status.OK` → `status >= Status.OK`
+[65/331] Testing mutant: src/libraries/PqcPrecompiles.sol:114: `status != Status.OK` → `status == Status.OK`
+[66/331] Testing mutant: src/libraries/PqcPrecompiles.sol:124: `raw.length != 32` → `raw.length < 32`
+[67/331] Testing mutant: src/libraries/PqcPrecompiles.sol:124: `raw.length != 32` → `raw.length <= 32`
+[68/331] Testing mutant: src/libraries/PqcPrecompiles.sol:124: `raw.length != 32` → `raw.length > 32`
+[69/331] Testing mutant: src/libraries/PqcPrecompiles.sol:124: `raw.length != 32` → `raw.length >= 32`
+[70/331] Testing mutant: src/libraries/PqcPrecompiles.sol:124: `raw.length != 32` → `raw.length == 32`
+[71/331] Testing mutant: src/libraries/PqcPrecompiles.sol:127: `add(raw, 0x20)` → `sub(raw, 0x20)`
+[72/331] Testing mutant: src/libraries/PqcPrecompiles.sol:127: `add(raw, 0x20)` → `mul(raw, 0x20)`
+[73/331] Testing mutant: src/libraries/PqcPrecompiles.sol:129: `word > 1` → `word < 1`
+[74/331] Testing mutant: src/libraries/PqcPrecompiles.sol:129: `word > 1` → `word <= 1`
+[75/331] Testing mutant: src/libraries/PqcPrecompiles.sol:129: `word > 1` → `word >= 1`
+[76/331] Testing mutant: src/libraries/PqcPrecompiles.sol:129: `word > 1` → `word == 1`
+[77/331] Testing mutant: src/libraries/PqcPrecompiles.sol:129: `word > 1` → `word != 1`
+[78/331] Testing mutant: src/libraries/PqcPrecompiles.sol:130: `word == 1` → `word < 1`
+[79/331] Testing mutant: src/libraries/PqcPrecompiles.sol:130: `word == 1` → `word <= 1`
+[80/331] Testing mutant: src/libraries/PqcPrecompiles.sol:130: `word == 1` → `word > 1`
+[81/331] Testing mutant: src/libraries/PqcPrecompiles.sol:130: `word == 1` → `word >= 1`
+[82/331] Testing mutant: src/libraries/PqcPrecompiles.sol:130: `word == 1` → `word != 1`
+[83/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0` → `size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND == size % 32 != 0`
+[84/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0` → `size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND != size % 32 != 0`
+[85/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0` → `size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND && size % 32 != 0`
+[86/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND` → `size < KEY_STATUS_HEAD_SIZE == size > KEY_STATUS_RETURN_BOUND`
+[87/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND` → `size < KEY_STATUS_HEAD_SIZE != size > KEY_STATUS_RETURN_BOUND`
+[88/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND` → `size < KEY_STATUS_HEAD_SIZE && size > KEY_STATUS_RETURN_BOUND`
+[89/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE` → `size <= KEY_STATUS_HEAD_SIZE`
+[90/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE` → `size > KEY_STATUS_HEAD_SIZE`
+[91/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE` → `size >= KEY_STATUS_HEAD_SIZE`
+[92/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE` → `size == KEY_STATUS_HEAD_SIZE`
+[93/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size < KEY_STATUS_HEAD_SIZE` → `size != KEY_STATUS_HEAD_SIZE`
+[94/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size > KEY_STATUS_RETURN_BOUND` → `size < KEY_STATUS_RETURN_BOUND`
+[95/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size > KEY_STATUS_RETURN_BOUND` → `size <= KEY_STATUS_RETURN_BOUND`
+[96/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size > KEY_STATUS_RETURN_BOUND` → `size >= KEY_STATUS_RETURN_BOUND`
+[97/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size > KEY_STATUS_RETURN_BOUND` → `size == KEY_STATUS_RETURN_BOUND`
+[98/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size > KEY_STATUS_RETURN_BOUND` → `size != KEY_STATUS_RETURN_BOUND`
+[99/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32 != 0` → `size % 32 < 0`
+[100/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32 != 0` → `size % 32 <= 0`
+[101/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32 != 0` → `size % 32 > 0`
+[102/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32 != 0` → `size % 32 >= 0`
+[103/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32 != 0` → `size % 32 == 0`
+[104/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size >> 32`
+[105/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size << 32`
+[106/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size & 32`
+[107/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size | 32`
+[108/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size ^ 32`
+[109/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size + 32`
+[110/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size - 32`
+[111/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size ** 32`
+[112/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size * 32`
+[113/331] Testing mutant: src/libraries/PqcPrecompiles.sol:139: `size % 32` → `size / 32`
+[114/331] Testing mutant: src/libraries/PqcPrecompiles.sol:148: `add(raw, 0x20)` → `sub(raw, 0x20)`
+[115/331] Testing mutant: src/libraries/PqcPrecompiles.sol:148: `add(raw, 0x20)` → `mul(raw, 0x20)`
+[116/331] Testing mutant: src/libraries/PqcPrecompiles.sol:150: `add(p, 0x20)` → `sub(p, 0x20)`
+[117/331] Testing mutant: src/libraries/PqcPrecompiles.sol:150: `add(p, 0x20)` → `mul(p, 0x20)`
+[118/331] Testing mutant: src/libraries/PqcPrecompiles.sol:151: `add(p, 0x40)` → `sub(p, 0x40)`
+[119/331] Testing mutant: src/libraries/PqcPrecompiles.sol:151: `add(p, 0x40)` → `mul(p, 0x40)`
+[120/331] Testing mutant: src/libraries/PqcPrecompiles.sol:152: `add(p, 0x60)` → `sub(p, 0x60)`
+[121/331] Testing mutant: src/libraries/PqcPrecompiles.sol:152: `add(p, 0x60)` → `mul(p, 0x60)`
+[122/331] Testing mutant: src/libraries/PqcPrecompiles.sol:153: `add(p, 0x80)` → `sub(p, 0x80)`
+[123/331] Testing mutant: src/libraries/PqcPrecompiles.sol:153: `add(p, 0x80)` → `mul(p, 0x80)`
+[124/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1` → `wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET == wProven > 1`
+[125/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1` → `wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET != wProven > 1`
+[126/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1` → `wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET && wProven > 1`
+[127/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET` → `wRegistered > 1 || wAlgorithm > type(uint8).max == wOffset != KEY_STATUS_BYTES_OFFSET`
+[128/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET` → `wRegistered > 1 || wAlgorithm > type(uint8).max != wOffset != KEY_STATUS_BYTES_OFFSET`
+[129/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET` → `wRegistered > 1 || wAlgorithm > type(uint8).max && wOffset != KEY_STATUS_BYTES_OFFSET`
+[130/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1 || wAlgorithm > type(uint8).max` → `wRegistered > 1 == wAlgorithm > type(uint8).max`
+[131/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1 || wAlgorithm > type(uint8).max` → `wRegistered > 1 != wAlgorithm > type(uint8).max`
+[132/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1 || wAlgorithm > type(uint8).max` → `wRegistered > 1 && wAlgorithm > type(uint8).max`
+[133/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1` → `wRegistered < 1`
+[134/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1` → `wRegistered <= 1`
+[135/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1` → `wRegistered >= 1`
+[136/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1` → `wRegistered == 1`
+[137/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wRegistered > 1` → `wRegistered != 1`
+[138/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wAlgorithm > type(uint8).max` → `wAlgorithm < type(uint8).max`
+[139/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wAlgorithm > type(uint8).max` → `wAlgorithm <= type(uint8).max`
+[140/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wAlgorithm > type(uint8).max` → `wAlgorithm >= type(uint8).max`
+[141/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wAlgorithm > type(uint8).max` → `wAlgorithm == type(uint8).max`
+[142/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wAlgorithm > type(uint8).max` → `wAlgorithm != type(uint8).max`
+[143/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wOffset != KEY_STATUS_BYTES_OFFSET` → `wOffset < KEY_STATUS_BYTES_OFFSET`
+[144/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wOffset != KEY_STATUS_BYTES_OFFSET` → `wOffset <= KEY_STATUS_BYTES_OFFSET`
+[145/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wOffset != KEY_STATUS_BYTES_OFFSET` → `wOffset > KEY_STATUS_BYTES_OFFSET`
+[146/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wOffset != KEY_STATUS_BYTES_OFFSET` → `wOffset >= KEY_STATUS_BYTES_OFFSET`
+[147/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wOffset != KEY_STATUS_BYTES_OFFSET` → `wOffset == KEY_STATUS_BYTES_OFFSET`
+[148/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wProven > 1` → `wProven < 1`
+[149/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wProven > 1` → `wProven <= 1`
+[150/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wProven > 1` → `wProven >= 1`
+[151/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wProven > 1` → `wProven == 1`
+[152/331] Testing mutant: src/libraries/PqcPrecompiles.sol:155: `wProven > 1` → `wProven != 1`
+[153/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `keyLength > size - KEY_STATUS_HEAD_SIZE` → `keyLength < size - KEY_STATUS_HEAD_SIZE`
+[154/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `keyLength > size - KEY_STATUS_HEAD_SIZE` → `keyLength <= size - KEY_STATUS_HEAD_SIZE`
+[155/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `keyLength > size - KEY_STATUS_HEAD_SIZE` → `keyLength >= size - KEY_STATUS_HEAD_SIZE`
+[156/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `keyLength > size - KEY_STATUS_HEAD_SIZE` → `keyLength == size - KEY_STATUS_HEAD_SIZE`
+[157/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `keyLength > size - KEY_STATUS_HEAD_SIZE` → `keyLength != size - KEY_STATUS_HEAD_SIZE`
+[158/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size >> KEY_STATUS_HEAD_SIZE`
+[159/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size << KEY_STATUS_HEAD_SIZE`
+[160/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size & KEY_STATUS_HEAD_SIZE`
+[161/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size | KEY_STATUS_HEAD_SIZE`
+[162/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size ^ KEY_STATUS_HEAD_SIZE`
+[163/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size + KEY_STATUS_HEAD_SIZE`
+[164/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size ** KEY_STATUS_HEAD_SIZE`
+[165/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size * KEY_STATUS_HEAD_SIZE`
+[166/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size / KEY_STATUS_HEAD_SIZE`
+[167/331] Testing mutant: src/libraries/PqcPrecompiles.sol:159: `size - KEY_STATUS_HEAD_SIZE` → `size % KEY_STATUS_HEAD_SIZE`
+[168/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) >> ~uint256(31)`
+[169/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) << ~uint256(31)`
+[170/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) | ~uint256(31)`
+[171/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) ^ ~uint256(31)`
+[172/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) + ~uint256(31)`
+[173/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) - ~uint256(31)`
+[174/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) ** ~uint256(31)`
+[175/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) * ~uint256(31)`
+[176/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) / ~uint256(31)`
+[177/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `(keyLength + 31) & ~uint256(31)` → `(keyLength + 31) % ~uint256(31)`
+[178/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength >> 31`
+[179/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength << 31`
+[180/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength & 31`
+[181/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength | 31`
+[182/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength ^ 31`
+[183/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength - 31`
+[184/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength ** 31`
+[185/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength * 31`
+[186/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength / 31`
+[187/331] Testing mutant: src/libraries/PqcPrecompiles.sol:160: `keyLength + 31` → `keyLength % 31`
+[188/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `size != KEY_STATUS_HEAD_SIZE + paddedLength` → `size < KEY_STATUS_HEAD_SIZE + paddedLength`
+[189/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `size != KEY_STATUS_HEAD_SIZE + paddedLength` → `size <= KEY_STATUS_HEAD_SIZE + paddedLength`
+[190/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `size != KEY_STATUS_HEAD_SIZE + paddedLength` → `size > KEY_STATUS_HEAD_SIZE + paddedLength`
+[191/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `size != KEY_STATUS_HEAD_SIZE + paddedLength` → `size >= KEY_STATUS_HEAD_SIZE + paddedLength`
+[192/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `size != KEY_STATUS_HEAD_SIZE + paddedLength` → `size == KEY_STATUS_HEAD_SIZE + paddedLength`
+[193/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE >> paddedLength`
+[194/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE << paddedLength`
+[195/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE & paddedLength`
+[196/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE | paddedLength`
+[197/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE ^ paddedLength`
+[198/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE - paddedLength`
+[199/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE ** paddedLength`
+[200/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE * paddedLength`
+[201/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE / paddedLength`
+[202/331] Testing mutant: src/libraries/PqcPrecompiles.sol:161: `KEY_STATUS_HEAD_SIZE + paddedLength` → `KEY_STATUS_HEAD_SIZE % paddedLength`
+[203/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength >> 32`
+[204/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength << 32`
+[205/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength & 32`
+[206/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength | 32`
+[207/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength ^ 32`
+[208/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength + 32`
+[209/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength - 32`
+[210/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength ** 32`
+[211/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength * 32`
+[212/331] Testing mutant: src/libraries/PqcPrecompiles.sol:163: `keyLength % 32` → `keyLength / 32`
+[213/331] Testing mutant: src/libraries/PqcPrecompiles.sol:164: `tail != 0` → `tail < 0`
+[214/331] Testing mutant: src/libraries/PqcPrecompiles.sol:164: `tail != 0` → `tail <= 0`
+[215/331] Testing mutant: src/libraries/PqcPrecompiles.sol:164: `tail != 0` → `tail > 0`
+[216/331] Testing mutant: src/libraries/PqcPrecompiles.sol:164: `tail != 0` → `tail >= 0`
+[217/331] Testing mutant: src/libraries/PqcPrecompiles.sol:164: `tail != 0` → `tail == 0`
+[218/331] Testing mutant: src/libraries/PqcPrecompiles.sol:168: `add(add(raw, 0x20), sub(add(160, paddedLength), 0x20))` → `sub(add(raw, 0x20), sub(add(160, paddedLength), 0x20))`
+[219/331] Testing mutant: src/libraries/PqcPrecompiles.sol:168: `add(add(raw, 0x20), sub(add(160, paddedLength), 0x20))` → `mul(add(raw, 0x20), sub(add(160, paddedLength), 0x20))`
+[220/331] Testing mutant: src/libraries/PqcPrecompiles.sol:168: `add(raw, 0x20)` → `sub(raw, 0x20)`
+[221/331] Testing mutant: src/libraries/PqcPrecompiles.sol:168: `add(raw, 0x20)` → `mul(raw, 0x20)`
+[222/331] Testing mutant: src/libraries/PqcPrecompiles.sol:168: `sub(add(160, paddedLength), 0x20)` → `add(add(160, paddedLength), 0x20)`
+[223/331] Testing mutant: src/libraries/PqcPrecompiles.sol:168: `sub(add(160, paddedLength), 0x20)` → `mul(add(160, paddedLength), 0x20)`
+[224/331] Testing mutant: src/libraries/PqcPrecompiles.sol:168: `sub(add(160, paddedLength), 0x20)` → `div(add(160, paddedLength), 0x20)`
+[225/331] Testing mutant: src/libraries/PqcPrecompiles.sol:168: `add(160, paddedLength)` → `sub(160, paddedLength)`
+[226/331] Testing mutant: src/libraries/PqcPrecompiles.sol:168: `add(160, paddedLength)` → `mul(160, paddedLength)`
+[227/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8) != 0` → `lastWord << (tail * 8) < 0`
+[228/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8) != 0` → `lastWord << (tail * 8) <= 0`
+[229/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8) != 0` → `lastWord << (tail * 8) > 0`
+[230/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8) != 0` → `lastWord << (tail * 8) >= 0`
+[231/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8) != 0` → `lastWord << (tail * 8) == 0`
+[232/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord >> (tail * 8)`
+[233/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord & (tail * 8)`
+[234/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord | (tail * 8)`
+[235/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord ^ (tail * 8)`
+[236/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord + (tail * 8)`
+[237/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord - (tail * 8)`
+[238/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord ** (tail * 8)`
+[239/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord * (tail * 8)`
+[240/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord / (tail * 8)`
+[241/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `lastWord << (tail * 8)` → `lastWord % (tail * 8)`
+[242/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail >> 8`
+[243/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail << 8`
+[244/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail & 8`
+[245/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail | 8`
+[246/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail ^ 8`
+[247/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail + 8`
+[248/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail - 8`
+[249/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail ** 8`
+[250/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail / 8`
+[251/331] Testing mutant: src/libraries/PqcPrecompiles.sol:170: `tail * 8` → `tail % 8`
+[252/331] Testing mutant: src/libraries/PqcPrecompiles.sol:175: `add(pubkey, 0x20)` → `sub(pubkey, 0x20)`
+[253/331] Testing mutant: src/libraries/PqcPrecompiles.sol:175: `add(pubkey, 0x20)` → `mul(pubkey, 0x20)`
+[254/331] Testing mutant: src/libraries/PqcPrecompiles.sol:175: `add(add(raw, 0x20), 160)` → `sub(add(raw, 0x20), 160)`
+[255/331] Testing mutant: src/libraries/PqcPrecompiles.sol:175: `add(add(raw, 0x20), 160)` → `mul(add(raw, 0x20), 160)`
+[256/331] Testing mutant: src/libraries/PqcPrecompiles.sol:175: `add(raw, 0x20)` → `sub(raw, 0x20)`
+[257/331] Testing mutant: src/libraries/PqcPrecompiles.sol:175: `add(raw, 0x20)` → `mul(raw, 0x20)`
+[258/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wRegistered == 1` → `wRegistered < 1`
+[259/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wRegistered == 1` → `wRegistered <= 1`
+[260/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wRegistered == 1` → `wRegistered > 1`
+[261/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wRegistered == 1` → `wRegistered >= 1`
+[262/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wRegistered == 1` → `wRegistered != 1`
+[263/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wProven == 1` → `wProven < 1`
+[264/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wProven == 1` → `wProven <= 1`
+[265/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wProven == 1` → `wProven > 1`
+[266/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wProven == 1` → `wProven >= 1`
+[267/331] Testing mutant: src/libraries/PqcPrecompiles.sol:181: `wProven == 1` → `wProven != 1`
+[268/331] Testing mutant: src/libraries/PqcPrecompiles.sol:191: `{
+        if (status == Status.UNAVAILABLE) revert IUpgradeLock.PrecompileUnavailable(precompile);
+        if (status == Status.MALFORMED) revert IUpgradeLock.MalformedPrecompileResponse(precompile);
+    }` → `{}`
+[269/331] Testing mutant: src/libraries/PqcPrecompiles.sol:192: `status == Status.UNAVAILABLE` → `status < Status.UNAVAILABLE`
+[270/331] Testing mutant: src/libraries/PqcPrecompiles.sol:192: `status == Status.UNAVAILABLE` → `status <= Status.UNAVAILABLE`
+[271/331] Testing mutant: src/libraries/PqcPrecompiles.sol:192: `status == Status.UNAVAILABLE` → `status > Status.UNAVAILABLE`
+[272/331] Testing mutant: src/libraries/PqcPrecompiles.sol:192: `status == Status.UNAVAILABLE` → `status >= Status.UNAVAILABLE`
+[273/331] Testing mutant: src/libraries/PqcPrecompiles.sol:192: `status == Status.UNAVAILABLE` → `status != Status.UNAVAILABLE`
+[274/331] Testing mutant: src/libraries/PqcPrecompiles.sol:193: `status == Status.MALFORMED` → `status < Status.MALFORMED`
+[275/331] Testing mutant: src/libraries/PqcPrecompiles.sol:193: `status == Status.MALFORMED` → `status <= Status.MALFORMED`
+[276/331] Testing mutant: src/libraries/PqcPrecompiles.sol:193: `status == Status.MALFORMED` → `status > Status.MALFORMED`
+[277/331] Testing mutant: src/libraries/PqcPrecompiles.sol:193: `status == Status.MALFORMED` → `status >= Status.MALFORMED`
+[278/331] Testing mutant: src/libraries/PqcPrecompiles.sol:193: `status == Status.MALFORMED` → `status != Status.MALFORMED`
+[279/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `gasleft() <= innerGas + innerGas / 63 + CALL_OVERHEAD_GAS`
+[280/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `gasleft() > innerGas + innerGas / 63 + CALL_OVERHEAD_GAS`
+[281/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `gasleft() >= innerGas + innerGas / 63 + CALL_OVERHEAD_GAS`
+[282/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `gasleft() == innerGas + innerGas / 63 + CALL_OVERHEAD_GAS`
+[283/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `gasleft() != innerGas + innerGas / 63 + CALL_OVERHEAD_GAS`
+[284/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 >> CALL_OVERHEAD_GAS`
+[285/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 << CALL_OVERHEAD_GAS`
+[286/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 & CALL_OVERHEAD_GAS`
+[287/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 | CALL_OVERHEAD_GAS`
+[288/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 ^ CALL_OVERHEAD_GAS`
+[289/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 - CALL_OVERHEAD_GAS`
+[290/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 ** CALL_OVERHEAD_GAS`
+[291/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 * CALL_OVERHEAD_GAS`
+[292/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 / CALL_OVERHEAD_GAS`
+[293/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63 + CALL_OVERHEAD_GAS` → `innerGas + innerGas / 63 % CALL_OVERHEAD_GAS`
+[294/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas >> innerGas / 63`
+[295/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas << innerGas / 63`
+[296/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas & innerGas / 63`
+[297/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas | innerGas / 63`
+[298/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas ^ innerGas / 63`
+[299/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas - innerGas / 63`
+[300/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas ** innerGas / 63`
+[301/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas * innerGas / 63`
+[302/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas / innerGas / 63`
+[303/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas + innerGas / 63` → `innerGas % innerGas / 63`
+[304/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas >> 63`
+[305/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas << 63`
+[306/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas & 63`
+[307/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas | 63`
+[308/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas ^ 63`
+[309/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas + 63`
+[310/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas - 63`
+[311/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas ** 63`
+[312/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas * 63`
+[313/331] Testing mutant: src/libraries/PqcPrecompiles.sol:205: `innerGas / 63` → `innerGas % 63`
+[314/331] Testing mutant: src/libraries/PqcPrecompiles.sol:210: `add(input, 0x20)` → `sub(input, 0x20)`
+[315/331] Testing mutant: src/libraries/PqcPrecompiles.sol:210: `add(input, 0x20)` → `mul(input, 0x20)`
+[316/331] Testing mutant: src/libraries/PqcPrecompiles.sol:210: `add(out, 0x20)` → `sub(out, 0x20)`
+[317/331] Testing mutant: src/libraries/PqcPrecompiles.sol:210: `add(out, 0x20)` → `mul(out, 0x20)`
+[318/331] Testing mutant: src/libraries/PqcPrecompiles.sol:213: `!ok || size == 0` → `!ok == size == 0`
+[319/331] Testing mutant: src/libraries/PqcPrecompiles.sol:213: `!ok || size == 0` → `!ok != size == 0`
+[320/331] Testing mutant: src/libraries/PqcPrecompiles.sol:213: `!ok || size == 0` → `!ok && size == 0`
+[321/331] Testing mutant: src/libraries/PqcPrecompiles.sol:213: `!ok` → `ok`
+[322/331] Testing mutant: src/libraries/PqcPrecompiles.sol:213: `size == 0` → `size < 0`
+[323/331] Testing mutant: src/libraries/PqcPrecompiles.sol:213: `size == 0` → `size <= 0`
+[324/331] Testing mutant: src/libraries/PqcPrecompiles.sol:213: `size == 0` → `size > 0`
+[325/331] Testing mutant: src/libraries/PqcPrecompiles.sol:213: `size == 0` → `size >= 0`
+[326/331] Testing mutant: src/libraries/PqcPrecompiles.sol:213: `size == 0` → `size != 0`
+[327/331] Testing mutant: src/libraries/PqcPrecompiles.sol:214: `size > maxOut` → `size < maxOut`
+[328/331] Testing mutant: src/libraries/PqcPrecompiles.sol:214: `size > maxOut` → `size <= maxOut`
+[329/331] Testing mutant: src/libraries/PqcPrecompiles.sol:214: `size > maxOut` → `size >= maxOut`
+[330/331] Testing mutant: src/libraries/PqcPrecompiles.sol:214: `size > maxOut` → `size == maxOut`
+[331/331] Testing mutant: src/libraries/PqcPrecompiles.sol:214: `size > maxOut` → `size != maxOut`
+Running mutation tests for /home/user/sg2r/mw-systematic/contracts/src/libraries/ApprovalMessage.sol
+  No mutants generated for /home/user/sg2r/mw-systematic/contracts/src/libraries/ApprovalMessage.sol
+Running mutation tests for /home/user/sg2r/mw-systematic/contracts/src/demo/DemoVaultV1.sol
+  Generated 52 mutants; testing 52, adaptively skipped 0
+Running 52 mutants in parallel with 3 workers
+[1/52] Testing mutant: src/demo/DemoVaultV1.sol:36: `owner_ == address(0)` → `owner_ < address(0)`
+[2/52] Testing mutant: src/demo/DemoVaultV1.sol:35: `{
+        if (owner_ == address(0)) revert ZeroOwner();
+        owner = owner_;
+    }` → `{}`
+[3/52] Testing mutant: src/demo/DemoVaultV1.sol:36: `owner_ == address(0)` → `owner_ <= address(0)`
+[4/52] Testing mutant: src/demo/DemoVaultV1.sol:36: `owner_ == address(0)` → `owner_ > address(0)`
+[5/52] Testing mutant: src/demo/DemoVaultV1.sol:36: `owner_ == address(0)` → `owner_ >= address(0)`
+[6/52] Testing mutant: src/demo/DemoVaultV1.sol:36: `owner_ == address(0)` → `owner_ != address(0)`
+[7/52] Testing mutant: src/demo/DemoVaultV1.sol:41: `{
+        balanceOf[msg.sender] += msg.value;
+        totalDeposits += msg.value;
+        emit Deposited(msg.sender, msg.value);
+    }` → `{}`
+[8/52] Testing mutant: src/demo/DemoVaultV1.sol:42: `balanceOf[msg.sender] += msg.value` → `balanceOf[msg.sender] >>= msg.value`
+[9/52] Testing mutant: src/demo/DemoVaultV1.sol:42: `balanceOf[msg.sender] += msg.value` → `balanceOf[msg.sender] <<= msg.value`
+[10/52] Testing mutant: src/demo/DemoVaultV1.sol:42: `balanceOf[msg.sender] += msg.value` → `balanceOf[msg.sender] &= msg.value`
+[11/52] Testing mutant: src/demo/DemoVaultV1.sol:42: `balanceOf[msg.sender] += msg.value` → `balanceOf[msg.sender] |= msg.value`

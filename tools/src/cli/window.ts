@@ -28,7 +28,15 @@ import {
   type Readers,
   type Wire,
 } from "../window/lifecycle.js";
-import { evmReader, NETWORK, requireHttps, restReader } from "../window/native.js";
+import {
+  boundedFetch,
+  boundGlobalFetch,
+  readTimeoutMs,
+  evmReader,
+  NETWORK,
+  requireHttps,
+  restReader,
+} from "../window/native.js";
 import { checkScope, checkTargets, planBudget, type PlannedTx } from "../window/policy.js";
 import { classifyRejection, remedy } from "../window/rejection.js";
 import { windowProblems, windowView } from "../window/state.js";
@@ -104,13 +112,16 @@ async function withWire<T>(
       if (key.evmAddress !== who.evm) throw new Error("the key file is not for --address");
       // Resolve the hybrid sign-bytes form first and pin it. With the SDK's "auto" it may re-sign and resend after a
       // rejection; a pinned form guarantees at most one broadcast per confirmation.
+      // Both signers get a bounded fetch: the SDK's REST lookups must not hang (SG-2).
       const signBytesVersion = await new EthNativeSigner(key.account, {
         rest: urls.rest,
+        fetch: boundedFetch(readTimeoutMs()),
       }).resolveSignBytesVersion(NETWORK.cosmosChainId);
       const signer = new EthNativeSigner(key.account, {
         signMode: "hybrid",
         rest: urls.rest,
         signBytesVersion,
+        fetch: boundedFetch(readTimeoutMs()),
       });
       const onSubmit = (txHash: string): void => {
         // printed before the node answers, so the hash survives even if this process is interrupted
@@ -279,6 +290,9 @@ async function main(): Promise<void> {
   show({ sent: true, ...result, window: windowView(result.window) });
 }
 
+// No read in this process may hang (SG-2): covers libraries that call the global fetch without a deadline.
+boundGlobalFetch(readTimeoutMs());
+
 main().catch((e: unknown) => {
   console.error(`error: ${e instanceof Error ? e.message : "unknown failure"}`);
   process.exitCode = 1;
@@ -288,6 +302,7 @@ main().catch((e: unknown) => {
       sent: e.state !== "not-sent",
       state: e.state,
       txHash: e.txHash ?? null,
+      ...(e.responseHash === undefined ? {} : { endpointReportedHash: e.responseHash }),
       message: e.message,
     });
     if (e.state === "outcome-unknown" || e.state === "applied-unconfirmed") process.exitCode = 3;

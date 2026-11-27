@@ -1,0 +1,46 @@
+Compiling 58 files with Solc 0.8.28
+Solc 0.8.28 finished in 2.73s
+Compiler run successful!
+
+Ran 1 test for test/invariant/UpgradeLockInvariants.t.sol:UpgradeLockInvariantsTest
+[PASS]
+UpgradeLockInvariantsTest invariants:
+[PASS] invariant_IV01_ImplementationIsAlwaysTheLastAuthorisedUpgrade
+[PASS] invariant_IV02_NonceCountsExactlyTheSuccessfulUpgrades
+[PASS] invariant_IV03_ProxyAdminOwnerIsAlwaysTheLock
+[PASS] invariant_IV04_VaultStateSurvivesUpgradesAndRollbacks
+ UpgradeLockInvariantsTest invariants (runs: 1024, calls: 131072, reverts: 0)
+
+╭-------------+-------------------+-------+---------+----------╮
+| Contract    | Selector          | Calls | Reverts | Discards |
++==============================================================+
+| LockHandler | attackAdmin       | 10131 | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackExpired     | 10101 | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackFault       | 10168 | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackForged      | 9892  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackFutureNonce | 10243 | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackMutated     | 10163 | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackProxy       | 9961  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackReplay      | 10154 | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackValue       | 10131 | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | deposit           | 10023 | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | upgradeApproved   | 10203 | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | warp              | 9900  | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | withdraw          | 10002 | 0       | 0        |
+╰-------------+-------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 177.58s (177.57s CPU time)
+
+Ran 1 test suite in 177.59s (177.58s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

@@ -1,0 +1,43 @@
+{
+  "mutant_count": 2,
+  "mutant_hash": 7201493724316687038,
+  "results": [
+    [
+      {
+        "path": "src/demo/MaliciousV2.sol",
+        "span": {
+          "lo": 933,
+          "hi": 1107
+        },
+        "mutation": {
+          "FunctionBody": "{}"
+        },
+        "original": "{\n        // forge-lint: disable-next-line(arbitrary-send-eth)\n        (bool ok,) = to.call{value: address(this).balance}(\"\");\n        if (!ok) revert TransferFailed();\n    }",
+        "source_line": "function drain(address to) external {",
+        "line_number": 15,
+        "column_number": 41
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/MaliciousV2.sol",
+        "span": {
+          "lo": 1072,
+          "hi": 1075
+        },
+        "mutation": {
+          "UnaryOperator": {
+            "new_expression": "ok",
+            "resulting_op_kind": "Not"
+          }
+        },
+        "original": "!ok",
+        "source_line": "if (!ok) revert TransferFailed();",
+        "line_number": 18,
+        "column_number": 13
+      },
+      "Dead"
+    ]
+  ]
+}

@@ -1,0 +1,2 @@
+ok   src/demo/DemoVaultV1.sol:DemoVaultV1 -> src/demo/DemoVaultV2.sol:DemoVaultV2 (5 -> 6 variables)
+ok   src/demo/DemoVaultV1.sol:DemoVaultV1 -> src/demo/MaliciousV2.sol:MaliciousV2 (5 -> 5 variables)

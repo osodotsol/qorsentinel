@@ -1,0 +1,21 @@
+BASELINE | 50 tests passed
+G-02 thrown error with a hash taken as a rejection | KILLED by 1 test(s), first: SG2-M01: thrown errors and odd answers are never taken as proof [178s]
+G-04 signer result not compared with the answer | KILLED by 1 test(s), first: SG2-M01: thrown errors and odd answers are never taken as proof [171s]
+G-05 signer failure after success ignored | KILLED by 1 test(s), first: SG2-M01: thrown errors and odd answers are never taken as proof [172s]
+G-06 no answer taken as success | KILLED by 1 test(s), first: SG2-M01: thrown errors and odd answers are never taken as proof [170s]
+G-07 result code type unchecked | KILLED by 1 test(s), first: SG2-M01: thrown errors and odd answers are never taken as proof [166s]
+G-08 endpoint hash not recorded | KILLED by 3 test(s), first: SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection [169s]
+G-09 command line omits the endpoint hash | KILLED by 1 test(s), first: K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers [165s]
+G-10 endpoint text echoed into reports | KILLED by 1 test(s), first: SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection [166s]
+G-11 CheckTx refusal presented as proof | KILLED by 1 test(s), first: a CheckTx refusal is reported as the endpoint's claim, not as proof, and is not retried [180s]
+G-13 matching rejection reported as unknown | KILLED by 1 test(s), first: a failed execution reported for exactly our hash is a rejection (SG2-M01 control) [182s]
+R-1 window read unbounded | BROKEN exit 1 without a named failing test [301s]
+R-2 bounded fetch drops its deadline | BROKEN exit 1 without a named failing test [301s]
+R-3 bounded fetch drops the caller's signal | SURVIVED 50 tests [152s]
+R-4 global bound not applied | KILLED by 1 test(s), first: SG-2 bounded reads: a stalled broadcast endpoint ends the command; nothing is signed or sent [301s]
+R-5 REST query deadline ignored | BROKEN exit 1 without a named failing test [301s]
+R-6 bad timeout accepted | KILLED by 1 test(s), first: boundedFetch aborts a stalled request, keeps a caller's signal and refuses a bad timeout [152s]
+R-7 command line not bounded | KILLED by 1 test(s), first: SG-2 bounded reads: a stalled broadcast endpoint ends the command; nothing is signed or sent [179s]
+R-8 environment may lengthen the deadline | KILLED by 1 test(s), first: the read deadline can only be shortened from the environment [150s]
+TOTAL 18: killed 14, survived 1, invalid 0, timeout 0, broken 3
+INCOMPLETE: 3 run(s) were not a clean kill or survival; this result is not evidence

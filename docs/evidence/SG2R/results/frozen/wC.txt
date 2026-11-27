@@ -1,0 +1,13 @@
+BASELINE | 50 tests passed
+F01-a hash not captured at hand-over | KILLED by 17 test(s), first: plan is read-only; open sends one message with the exact scope and advances the nonce [108s]
+F01-b unconfirmed error loses the hash | KILLED by 4 test(s), first: read-back must match the requested window exactly [155s]
+F01-c read errors not caught while confirming | KILLED by 2 test(s), first: K1-F01: a read failure after sending keeps the hash and says it was sent [156s]
+F01-d reads not retried | KILLED by 1 test(s), first: K1-F01: transient read failures are retried (reads only), the send is not [155s]
+F01-e second hand-over allowed | KILLED by 1 test(s), first: K1-F01: a signer can never hand over a second transaction [158s]
+F01-f unknown outcome reported as not sent | KILLED by 4 test(s), first: an unknown broadcast outcome keeps the hash, is reported and never resent [91s]
+F01-g endpoint hash mismatch ignored | KILLED by 2 test(s), first: SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection [152s]
+F01-h command line omits the report | KILLED by 1 test(s), first: K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers [89s]
+F01-i command line omits exit code 3 | KILLED by 1 test(s), first: K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers [87s]
+F01-j hash not announced before the node is asked | KILLED by 3 test(s), first: K1-F01: the hash is announced before the node is contacted, and a failing reporter changes nothing [85s]
+F01-k hash computed wrongly | KILLED by 2 test(s), first: K1-F01 with the real SDK signer: the reported hash is SHA-256 of exactly what was handed over [85s]
+TOTAL 11: killed 11, survived 0, invalid 0, timeout 0, broken 0

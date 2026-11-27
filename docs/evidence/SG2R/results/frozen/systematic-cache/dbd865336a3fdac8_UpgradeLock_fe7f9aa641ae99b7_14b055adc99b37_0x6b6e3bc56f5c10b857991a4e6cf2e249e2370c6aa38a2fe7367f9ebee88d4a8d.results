@@ -1,0 +1,3281 @@
+{
+  "mutant_count": 164,
+  "mutant_hash": 8918253042496142308,
+  "results": [
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3079
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "guardian_ < address(0)"
+          }
+        },
+        "original": "guardian_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3079
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "guardian_ >= address(0)"
+          }
+        },
+        "original": "guardian_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3079
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "guardian_ > address(0)"
+          }
+        },
+        "original": "guardian_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3079
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "guardian_ != address(0)"
+          }
+        },
+        "original": "guardian_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3079
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "guardian_ <= address(0)"
+          }
+        },
+        "original": "guardian_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "guardian_ == address(0) == proxy_ == address(0)"
+          }
+        },
+        "original": "guardian_ == address(0) || proxy_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "guardian_ == address(0) != proxy_ == address(0)"
+          }
+        },
+        "original": "guardian_ == address(0) || proxy_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "And",
+            "mutated_expr": "guardian_ == address(0) && proxy_ == address(0)"
+          }
+        },
+        "original": "guardian_ == address(0) || proxy_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3132
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "guardian_ == address(0) || proxy_ == address(0) != proxyAdmin_ == address(0)"
+          }
+        },
+        "original": "guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3132
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "guardian_ == address(0) || proxy_ == address(0) == proxyAdmin_ == address(0)"
+          }
+        },
+        "original": "guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3056,
+          "hi": 3132
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "And",
+            "mutated_expr": "guardian_ == address(0) || proxy_ == address(0) && proxyAdmin_ == address(0)"
+          }
+        },
+        "original": "guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3083,
+          "hi": 3103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "proxy_ < address(0)"
+          }
+        },
+        "original": "proxy_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 40
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3083,
+          "hi": 3103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "proxy_ > address(0)"
+          }
+        },
+        "original": "proxy_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 40
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3083,
+          "hi": 3103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "proxy_ >= address(0)"
+          }
+        },
+        "original": "proxy_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 40
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3083,
+          "hi": 3103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "proxy_ <= address(0)"
+          }
+        },
+        "original": "proxy_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 40
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3083,
+          "hi": 3103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "proxy_ != address(0)"
+          }
+        },
+        "original": "proxy_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 40
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3107,
+          "hi": 3132
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "proxyAdmin_ < address(0)"
+          }
+        },
+        "original": "proxyAdmin_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 64
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3107,
+          "hi": 3132
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "proxyAdmin_ > address(0)"
+          }
+        },
+        "original": "proxyAdmin_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 64
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3107,
+          "hi": 3132
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "proxyAdmin_ >= address(0)"
+          }
+        },
+        "original": "proxyAdmin_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 64
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3107,
+          "hi": 3132
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "proxyAdmin_ <= address(0)"
+          }
+        },
+        "original": "proxyAdmin_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 64
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3107,
+          "hi": 3132
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "proxyAdmin_ != address(0)"
+          }
+        },
+        "original": "proxyAdmin_ == address(0)",
+        "source_line": "if (guardian_ == address(0) || proxy_ == address(0) || proxyAdmin_ == address(0)) {",
+        "line_number": 51,
+        "column_number": 64
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3192,
+          "hi": 3222
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "guardianKeyHash_ < bytes32(0)"
+          }
+        },
+        "original": "guardianKeyHash_ == bytes32(0)",
+        "source_line": "if (guardianKeyHash_ == bytes32(0)) revert ZeroGuardianKeyHash();",
+        "line_number": 54,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3192,
+          "hi": 3222
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "guardianKeyHash_ > bytes32(0)"
+          }
+        },
+        "original": "guardianKeyHash_ == bytes32(0)",
+        "source_line": "if (guardianKeyHash_ == bytes32(0)) revert ZeroGuardianKeyHash();",
+        "line_number": 54,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3192,
+          "hi": 3222
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "guardianKeyHash_ >= bytes32(0)"
+          }
+        },
+        "original": "guardianKeyHash_ == bytes32(0)",
+        "source_line": "if (guardianKeyHash_ == bytes32(0)) revert ZeroGuardianKeyHash();",
+        "line_number": 54,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3192,
+          "hi": 3222
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "guardianKeyHash_ <= bytes32(0)"
+          }
+        },
+        "original": "guardianKeyHash_ == bytes32(0)",
+        "source_line": "if (guardianKeyHash_ == bytes32(0)) revert ZeroGuardianKeyHash();",
+        "line_number": 54,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3192,
+          "hi": 3222
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "guardianKeyHash_ != bytes32(0)"
+          }
+        },
+        "original": "guardianKeyHash_ == bytes32(0)",
+        "source_line": "if (guardianKeyHash_ == bytes32(0)) revert ZeroGuardianKeyHash();",
+        "line_number": 54,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3266,
+          "hi": 3299
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "block.chainid < expectedChainId_"
+          }
+        },
+        "original": "block.chainid != expectedChainId_",
+        "source_line": "if (block.chainid != expectedChainId_) revert WrongChain(expectedChainId_, block.chainid);",
+        "line_number": 55,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3266,
+          "hi": 3299
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "block.chainid <= expectedChainId_"
+          }
+        },
+        "original": "block.chainid != expectedChainId_",
+        "source_line": "if (block.chainid != expectedChainId_) revert WrongChain(expectedChainId_, block.chainid);",
+        "line_number": 55,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3266,
+          "hi": 3299
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "block.chainid > expectedChainId_"
+          }
+        },
+        "original": "block.chainid != expectedChainId_",
+        "source_line": "if (block.chainid != expectedChainId_) revert WrongChain(expectedChainId_, block.chainid);",
+        "line_number": 55,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3266,
+          "hi": 3299
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "block.chainid >= expectedChainId_"
+          }
+        },
+        "original": "block.chainid != expectedChainId_",
+        "source_line": "if (block.chainid != expectedChainId_) revert WrongChain(expectedChainId_, block.chainid);",
+        "line_number": 55,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3266,
+          "hi": 3299
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "block.chainid == expectedChainId_"
+          }
+        },
+        "original": "block.chainid != expectedChainId_",
+        "source_line": "if (block.chainid != expectedChainId_) revert WrongChain(expectedChainId_, block.chainid);",
+        "line_number": 55,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3365,
+          "hi": 3386
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "proxy_ < proxyAdmin_"
+          }
+        },
+        "original": "proxy_ == proxyAdmin_",
+        "source_line": "if (proxy_ == proxyAdmin_) revert ProxyIsProxyAdmin();",
+        "line_number": 56,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3365,
+          "hi": 3386
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "proxy_ <= proxyAdmin_"
+          }
+        },
+        "original": "proxy_ == proxyAdmin_",
+        "source_line": "if (proxy_ == proxyAdmin_) revert ProxyIsProxyAdmin();",
+        "line_number": 56,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3365,
+          "hi": 3386
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "proxy_ > proxyAdmin_"
+          }
+        },
+        "original": "proxy_ == proxyAdmin_",
+        "source_line": "if (proxy_ == proxyAdmin_) revert ProxyIsProxyAdmin();",
+        "line_number": 56,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3365,
+          "hi": 3386
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "proxy_ >= proxyAdmin_"
+          }
+        },
+        "original": "proxy_ == proxyAdmin_",
+        "source_line": "if (proxy_ == proxyAdmin_) revert ProxyIsProxyAdmin();",
+        "line_number": 56,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3365,
+          "hi": 3386
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "proxy_ != proxyAdmin_"
+          }
+        },
+        "original": "proxy_ == proxyAdmin_",
+        "source_line": "if (proxy_ == proxyAdmin_) revert ProxyIsProxyAdmin();",
+        "line_number": 56,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3428,
+          "hi": 3451
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "proxy_.code.length < 0"
+          }
+        },
+        "original": "proxy_.code.length == 0",
+        "source_line": "if (proxy_.code.length == 0) revert NotAContract(proxy_);",
+        "line_number": 57,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3428,
+          "hi": 3451
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "proxy_.code.length > 0"
+          }
+        },
+        "original": "proxy_.code.length == 0",
+        "source_line": "if (proxy_.code.length == 0) revert NotAContract(proxy_);",
+        "line_number": 57,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3428,
+          "hi": 3451
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "proxy_.code.length >= 0"
+          }
+        },
+        "original": "proxy_.code.length == 0",
+        "source_line": "if (proxy_.code.length == 0) revert NotAContract(proxy_);",
+        "line_number": 57,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3428,
+          "hi": 3451
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "proxy_.code.length <= 0"
+          }
+        },
+        "original": "proxy_.code.length == 0",
+        "source_line": "if (proxy_.code.length == 0) revert NotAContract(proxy_);",
+        "line_number": 57,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3428,
+          "hi": 3451
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "proxy_.code.length != 0"
+          }
+        },
+        "original": "proxy_.code.length == 0",
+        "source_line": "if (proxy_.code.length == 0) revert NotAContract(proxy_);",
+        "line_number": 57,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3494,
+          "hi": 3522
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "proxyAdmin_.code.length < 0"
+          }
+        },
+        "original": "proxyAdmin_.code.length == 0",
+        "source_line": "if (proxyAdmin_.code.length == 0) revert NotAContract(proxyAdmin_);",
+        "line_number": 58,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3494,
+          "hi": 3522
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "proxyAdmin_.code.length >= 0"
+          }
+        },
+        "original": "proxyAdmin_.code.length == 0",
+        "source_line": "if (proxyAdmin_.code.length == 0) revert NotAContract(proxyAdmin_);",
+        "line_number": 58,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3494,
+          "hi": 3522
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "proxyAdmin_.code.length > 0"
+          }
+        },
+        "original": "proxyAdmin_.code.length == 0",
+        "source_line": "if (proxyAdmin_.code.length == 0) revert NotAContract(proxyAdmin_);",
+        "line_number": 58,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3494,
+          "hi": 3522
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "proxyAdmin_.code.length <= 0"
+          }
+        },
+        "original": "proxyAdmin_.code.length == 0",
+        "source_line": "if (proxyAdmin_.code.length == 0) revert NotAContract(proxyAdmin_);",
+        "line_number": 58,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3494,
+          "hi": 3522
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "proxyAdmin_.code.length != 0"
+          }
+        },
+        "original": "proxyAdmin_.code.length == 0",
+        "source_line": "if (proxyAdmin_.code.length == 0) revert NotAContract(proxyAdmin_);",
+        "line_number": 58,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3770,
+          "hi": 3800
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "registered < guardianKeyHash_"
+          }
+        },
+        "original": "registered != guardianKeyHash_",
+        "source_line": "if (registered != guardianKeyHash_) revert GuardianKeyMismatch(guardianKeyHash_, registered);",
+        "line_number": 61,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3770,
+          "hi": 3800
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "registered <= guardianKeyHash_"
+          }
+        },
+        "original": "registered != guardianKeyHash_",
+        "source_line": "if (registered != guardianKeyHash_) revert GuardianKeyMismatch(guardianKeyHash_, registered);",
+        "line_number": 61,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3770,
+          "hi": 3800
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "registered > guardianKeyHash_"
+          }
+        },
+        "original": "registered != guardianKeyHash_",
+        "source_line": "if (registered != guardianKeyHash_) revert GuardianKeyMismatch(guardianKeyHash_, registered);",
+        "line_number": 61,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3770,
+          "hi": 3800
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "registered >= guardianKeyHash_"
+          }
+        },
+        "original": "registered != guardianKeyHash_",
+        "source_line": "if (registered != guardianKeyHash_) revert GuardianKeyMismatch(guardianKeyHash_, registered);",
+        "line_number": 61,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3770,
+          "hi": 3800
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "registered == guardianKeyHash_"
+          }
+        },
+        "original": "registered != guardianKeyHash_",
+        "source_line": "if (registered != guardianKeyHash_) revert GuardianKeyMismatch(guardianKeyHash_, registered);",
+        "line_number": 61,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 3917,
+          "hi": 3933
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "guardianKeyHash = guardianKeyHash_",
+        "source_line": "guardianKeyHash = guardianKeyHash_;",
+        "line_number": 64,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 4019,
+          "hi": 4035
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "expectedChainId = expectedChainId_",
+        "source_line": "expectedChainId = expectedChainId_;",
+        "line_number": 67,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5416,
+          "hi": 7533
+        },
+        "mutation": {
+          "FunctionBody": "{}"
+        },
+        "original": "{\n        // 1. chain (INV-05, T-08)\n        if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);\n        // 2. expiry (INV-04). Timestamp by design (ADR-06): validator skew of seconds is irrelevant to deadlines\n        //    of minutes to hours, and a skewed clock can only shorten or lengthen an already-authorised window.\n        // forge-lint: disable-next-line(block-timestamp)\n        if (block.timestamp > deadline) revert ApprovalExpired(deadline, block.timestamp);\n        // 3. implementation has code; code hash and calldata hash derived on chain (INV-05, ADR-07)\n        uint256 usedNonce = nonce;\n        ApprovalMessage.Upgrade memory a = _approvalFields(implementation, keccak256(data), usedNonce, deadline);\n        // 4. signature length before any precompile call (INV-07)\n        if (mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH) {\n            revert BadSignatureLength(mldsaSignature.length);\n        }\n        // Clear error before spending on the precompiles; the ProxyAdmin is a bound, trusted OZ contract.\n        if (ProxyAdmin(proxyAdmin).owner() != address(this)) revert AdminNotOwnedByLock();\n\n        // 5. guardian key from the registry (INV-06/07), equal to the pin (D-10)\n        bytes memory pubkey = PqcPrecompiles.requireGuardianKey(guardian);\n        bytes32 actual = keccak256(pubkey);\n        if (actual != guardianKeyHash) revert GuardianKeyMismatch(guardianKeyHash, actual);\n\n        // 6.–7. canonical message (INV-12) and an explicit canonical `true` from pqcVerify (INV-01, INV-08)\n        PqcPrecompiles.requireValidSignature(pubkey, mldsaSignature, ApprovalMessage.upgradeMessage(a));\n\n        // 8. effects before the interaction (INV-03, T-35)\n        nonce = usedNonce + 1;\n        emit UpgradeExecuted(usedNonce, implementation, a.implementationCodehash, a.calldataHash, msg.sender);\n\n        // 9. the single external call to the ProxyAdmin, value 0 (INV-10); a revert undoes everything (INV-11)\n        ProxyAdmin(proxyAdmin).upgradeAndCall(ITransparentUpgradeableProxy(proxy), implementation, data);\n    }",
+        "source_line": ") external nonReentrant {",
+        "line_number": 102,
+        "column_number": 29
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5465,
+          "hi": 5497
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "block.chainid <= expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5465,
+          "hi": 5497
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "block.chainid < expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5465,
+          "hi": 5497
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "block.chainid >= expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5465,
+          "hi": 5497
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "block.chainid == expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5465,
+          "hi": 5497
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "block.chainid > expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5847,
+          "hi": 5873
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "block.timestamp < deadline"
+          }
+        },
+        "original": "block.timestamp > deadline",
+        "source_line": "if (block.timestamp > deadline) revert ApprovalExpired(deadline, block.timestamp);",
+        "line_number": 108,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5847,
+          "hi": 5873
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "block.timestamp <= deadline"
+          }
+        },
+        "original": "block.timestamp > deadline",
+        "source_line": "if (block.timestamp > deadline) revert ApprovalExpired(deadline, block.timestamp);",
+        "line_number": 108,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5847,
+          "hi": 5873
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "block.timestamp >= deadline"
+          }
+        },
+        "original": "block.timestamp > deadline",
+        "source_line": "if (block.timestamp > deadline) revert ApprovalExpired(deadline, block.timestamp);",
+        "line_number": 108,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5847,
+          "hi": 5873
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "block.timestamp == deadline"
+          }
+        },
+        "original": "block.timestamp > deadline",
+        "source_line": "if (block.timestamp > deadline) revert ApprovalExpired(deadline, block.timestamp);",
+        "line_number": 108,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 5847,
+          "hi": 5873
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "block.timestamp != deadline"
+          }
+        },
+        "original": "block.timestamp > deadline",
+        "source_line": "if (block.timestamp > deadline) revert ApprovalExpired(deadline, block.timestamp);",
+        "line_number": 108,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6055,
+          "hi": 6060
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 usedNonce = nonce",
+        "source_line": "uint256 usedNonce = nonce;",
+        "line_number": 110,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6255,
+          "hi": 6321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "mldsaSignature.length <= PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 113,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6255,
+          "hi": 6321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "mldsaSignature.length < PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 113,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6255,
+          "hi": 6321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "mldsaSignature.length >= PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 113,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6255,
+          "hi": 6321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "mldsaSignature.length > PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 113,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6255,
+          "hi": 6321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "mldsaSignature.length == PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (mldsaSignature.length != PqcPrecompiles.ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 113,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6516,
+          "hi": 6563
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "ProxyAdmin(proxyAdmin).owner() < address(this)"
+          }
+        },
+        "original": "ProxyAdmin(proxyAdmin).owner() != address(this)",
+        "source_line": "if (ProxyAdmin(proxyAdmin).owner() != address(this)) revert AdminNotOwnedByLock();",
+        "line_number": 117,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6516,
+          "hi": 6563
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "ProxyAdmin(proxyAdmin).owner() <= address(this)"
+          }
+        },
+        "original": "ProxyAdmin(proxyAdmin).owner() != address(this)",
+        "source_line": "if (ProxyAdmin(proxyAdmin).owner() != address(this)) revert AdminNotOwnedByLock();",
+        "line_number": 117,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6516,
+          "hi": 6563
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "ProxyAdmin(proxyAdmin).owner() >= address(this)"
+          }
+        },
+        "original": "ProxyAdmin(proxyAdmin).owner() != address(this)",
+        "source_line": "if (ProxyAdmin(proxyAdmin).owner() != address(this)) revert AdminNotOwnedByLock();",
+        "line_number": 117,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6516,
+          "hi": 6563
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "ProxyAdmin(proxyAdmin).owner() == address(this)"
+          }
+        },
+        "original": "ProxyAdmin(proxyAdmin).owner() != address(this)",
+        "source_line": "if (ProxyAdmin(proxyAdmin).owner() != address(this)) revert AdminNotOwnedByLock();",
+        "line_number": 117,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6516,
+          "hi": 6563
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "ProxyAdmin(proxyAdmin).owner() > address(this)"
+          }
+        },
+        "original": "ProxyAdmin(proxyAdmin).owner() != address(this)",
+        "source_line": "if (ProxyAdmin(proxyAdmin).owner() != address(this)) revert AdminNotOwnedByLock();",
+        "line_number": 117,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6809,
+          "hi": 6834
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "actual < guardianKeyHash"
+          }
+        },
+        "original": "actual != guardianKeyHash",
+        "source_line": "if (actual != guardianKeyHash) revert GuardianKeyMismatch(guardianKeyHash, actual);",
+        "line_number": 122,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6809,
+          "hi": 6834
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "actual <= guardianKeyHash"
+          }
+        },
+        "original": "actual != guardianKeyHash",
+        "source_line": "if (actual != guardianKeyHash) revert GuardianKeyMismatch(guardianKeyHash, actual);",
+        "line_number": 122,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6809,
+          "hi": 6834
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "actual > guardianKeyHash"
+          }
+        },
+        "original": "actual != guardianKeyHash",
+        "source_line": "if (actual != guardianKeyHash) revert GuardianKeyMismatch(guardianKeyHash, actual);",
+        "line_number": 122,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6809,
+          "hi": 6834
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "actual >= guardianKeyHash"
+          }
+        },
+        "original": "actual != guardianKeyHash",
+        "source_line": "if (actual != guardianKeyHash) revert GuardianKeyMismatch(guardianKeyHash, actual);",
+        "line_number": 122,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 6809,
+          "hi": 6834
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "actual == guardianKeyHash"
+          }
+        },
+        "original": "actual != guardianKeyHash",
+        "source_line": "if (actual != guardianKeyHash) revert GuardianKeyMismatch(guardianKeyHash, actual);",
+        "line_number": 122,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "usedNonce >> 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "usedNonce << 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "usedNonce & 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "usedNonce | 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "usedNonce ^ 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "usedNonce - 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "usedNonce ** 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "usedNonce * 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "usedNonce / 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 7183,
+          "hi": 7196
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "usedNonce % 1"
+          }
+        },
+        "original": "usedNonce + 1",
+        "source_line": "nonce = usedNonce + 1;",
+        "line_number": 128,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8571,
+          "hi": 8576
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "currentNonce = nonce",
+        "source_line": "currentNonce = nonce;",
+        "line_number": 158,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8710,
+          "hi": 8747
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "keyStatus < PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "keyStatus != PqcPrecompiles.Status.OK",
+        "source_line": "if (keyStatus != PqcPrecompiles.Status.OK) {",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8710,
+          "hi": 8747
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "keyStatus <= PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "keyStatus != PqcPrecompiles.Status.OK",
+        "source_line": "if (keyStatus != PqcPrecompiles.Status.OK) {",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8710,
+          "hi": 8747
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "keyStatus >= PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "keyStatus != PqcPrecompiles.Status.OK",
+        "source_line": "if (keyStatus != PqcPrecompiles.Status.OK) {",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8710,
+          "hi": 8747
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "keyStatus == PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "keyStatus != PqcPrecompiles.Status.OK",
+        "source_line": "if (keyStatus != PqcPrecompiles.Status.OK) {",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8710,
+          "hi": 8747
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "keyStatus > PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "keyStatus != PqcPrecompiles.Status.OK",
+        "source_line": "if (keyStatus != PqcPrecompiles.Status.OK) {",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8881,
+          "hi": 8939
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "ks.pubkey.length < PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "bytes memory probeKey = ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "line_number": 165,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8881,
+          "hi": 8939
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "ks.pubkey.length <= PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "bytes memory probeKey = ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "line_number": 165,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8881,
+          "hi": 8939
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "ks.pubkey.length > PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "bytes memory probeKey = ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "line_number": 165,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8881,
+          "hi": 8939
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "ks.pubkey.length >= PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "bytes memory probeKey = ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "line_number": 165,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 8881,
+          "hi": 8939
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "ks.pubkey.length != PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "bytes memory probeKey = ks.pubkey.length == PqcPrecompiles.ML_DSA_87_PUBKEY_LENGTH",
+        "line_number": 165,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9255,
+          "hi": 9295
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "verifyStatus < PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "verifyStatus == PqcPrecompiles.Status.OK",
+        "source_line": "precompileLive = verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted;",
+        "line_number": 171,
+        "column_number": 26
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9255,
+          "hi": 9295
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "verifyStatus > PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "verifyStatus == PqcPrecompiles.Status.OK",
+        "source_line": "precompileLive = verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted;",
+        "line_number": 171,
+        "column_number": 26
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9255,
+          "hi": 9295
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "verifyStatus <= PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "verifyStatus == PqcPrecompiles.Status.OK",
+        "source_line": "precompileLive = verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted;",
+        "line_number": 171,
+        "column_number": 26
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9255,
+          "hi": 9295
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "verifyStatus >= PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "verifyStatus == PqcPrecompiles.Status.OK",
+        "source_line": "precompileLive = verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted;",
+        "line_number": 171,
+        "column_number": 26
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9255,
+          "hi": 9295
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "verifyStatus != PqcPrecompiles.Status.OK"
+          }
+        },
+        "original": "verifyStatus == PqcPrecompiles.Status.OK",
+        "source_line": "precompileLive = verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted;",
+        "line_number": 171,
+        "column_number": 26
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9255,
+          "hi": 9313
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "verifyStatus == PqcPrecompiles.Status.OK != !probeAccepted"
+          }
+        },
+        "original": "verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted",
+        "source_line": "precompileLive = verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted;",
+        "line_number": 171,
+        "column_number": 26
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9255,
+          "hi": 9313
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Or",
+            "mutated_expr": "verifyStatus == PqcPrecompiles.Status.OK || !probeAccepted"
+          }
+        },
+        "original": "verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted",
+        "source_line": "precompileLive = verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted;",
+        "line_number": 171,
+        "column_number": 26
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9255,
+          "hi": 9313
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "verifyStatus == PqcPrecompiles.Status.OK == !probeAccepted"
+          }
+        },
+        "original": "verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted",
+        "source_line": "precompileLive = verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted;",
+        "line_number": 171,
+        "column_number": 26
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9299,
+          "hi": 9313
+        },
+        "mutation": {
+          "UnaryOperator": {
+            "new_expression": "probeAccepted",
+            "resulting_op_kind": "Not"
+          }
+        },
+        "original": "!probeAccepted",
+        "source_line": "precompileLive = verifyStatus == PqcPrecompiles.Status.OK && !probeAccepted;",
+        "line_number": 171,
+        "column_number": 70
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9496,
+          "hi": 9517
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "ks.pubkey.length < 0"
+          }
+        },
+        "original": "ks.pubkey.length != 0",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9496,
+          "hi": 9517
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "ks.pubkey.length <= 0"
+          }
+        },
+        "original": "ks.pubkey.length != 0",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9496,
+          "hi": 9517
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "ks.pubkey.length == 0"
+          }
+        },
+        "original": "ks.pubkey.length != 0",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9496,
+          "hi": 9517
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "ks.pubkey.length > 0"
+          }
+        },
+        "original": "ks.pubkey.length != 0",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9496,
+          "hi": 9517
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "ks.pubkey.length >= 0"
+          }
+        },
+        "original": "ks.pubkey.length != 0",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9496,
+          "hi": 9560
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "ks.pubkey.length != 0 == keccak256(ks.pubkey) == guardianKeyHash"
+          }
+        },
+        "original": "ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 25
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9496,
+          "hi": 9560
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "ks.pubkey.length != 0 != keccak256(ks.pubkey) == guardianKeyHash"
+          }
+        },
+        "original": "ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 25
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9496,
+          "hi": 9560
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Or",
+            "mutated_expr": "ks.pubkey.length != 0 || keccak256(ks.pubkey) == guardianKeyHash"
+          }
+        },
+        "original": "ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9521,
+          "hi": 9560
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "keccak256(ks.pubkey) < guardianKeyHash"
+          }
+        },
+        "original": "keccak256(ks.pubkey) == guardianKeyHash",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 50
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9521,
+          "hi": 9560
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "keccak256(ks.pubkey) <= guardianKeyHash"
+          }
+        },
+        "original": "keccak256(ks.pubkey) == guardianKeyHash",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 50
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9521,
+          "hi": 9560
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "keccak256(ks.pubkey) > guardianKeyHash"
+          }
+        },
+        "original": "keccak256(ks.pubkey) == guardianKeyHash",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 50
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9521,
+          "hi": 9560
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "keccak256(ks.pubkey) >= guardianKeyHash"
+          }
+        },
+        "original": "keccak256(ks.pubkey) == guardianKeyHash",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 50
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 9521,
+          "hi": 9560
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "keccak256(ks.pubkey) != guardianKeyHash"
+          }
+        },
+        "original": "keccak256(ks.pubkey) == guardianKeyHash",
+        "source_line": "keyMatchesPin = ks.pubkey.length != 0 && keccak256(ks.pubkey) == guardianKeyHash;",
+        "line_number": 177,
+        "column_number": 50
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10110,
+          "hi": 10142
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "block.chainid < expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 190,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10110,
+          "hi": 10142
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "block.chainid <= expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 190,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10110,
+          "hi": 10142
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "block.chainid >= expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 190,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10110,
+          "hi": 10142
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "block.chainid > expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 190,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10110,
+          "hi": 10142
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "block.chainid == expectedChainId"
+          }
+        },
+        "original": "block.chainid != expectedChainId",
+        "source_line": "if (block.chainid != expectedChainId) revert WrongChain(expectedChainId, block.chainid);",
+        "line_number": 190,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10207,
+          "hi": 10238
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "implementation.code.length < 0"
+          }
+        },
+        "original": "implementation.code.length == 0",
+        "source_line": "if (implementation.code.length == 0) revert NotAContract(implementation);",
+        "line_number": 191,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10207,
+          "hi": 10238
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "implementation.code.length > 0"
+          }
+        },
+        "original": "implementation.code.length == 0",
+        "source_line": "if (implementation.code.length == 0) revert NotAContract(implementation);",
+        "line_number": 191,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10207,
+          "hi": 10238
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "implementation.code.length <= 0"
+          }
+        },
+        "original": "implementation.code.length == 0",
+        "source_line": "if (implementation.code.length == 0) revert NotAContract(implementation);",
+        "line_number": 191,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10207,
+          "hi": 10238
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "implementation.code.length >= 0"
+          }
+        },
+        "original": "implementation.code.length == 0",
+        "source_line": "if (implementation.code.length == 0) revert NotAContract(implementation);",
+        "line_number": 191,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10207,
+          "hi": 10238
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "implementation.code.length != 0"
+          }
+        },
+        "original": "implementation.code.length == 0",
+        "source_line": "if (implementation.code.length == 0) revert NotAContract(implementation);",
+        "line_number": 191,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10789,
+          "hi": 11379
+        },
+        "mutation": {
+          "FunctionBody": "{ return false; }"
+        },
+        "original": "{\n        (bool ok, bytes memory ret) = proxyAdmin.staticcall(abi.encodeWithSignature(\"owner()\"));\n        if (!ok || ret.length != 32) return false;\n        // casting to 'bytes32' is safe because ret.length == 32 was checked above\n        // forge-lint: disable-next-line(unsafe-typecast)\n        uint256 word = uint256(bytes32(ret));\n        if (word >> 160 != 0) return false;\n        // casting to 'uint160' is safe because the upper 96 bits were checked to be zero\n        // forge-lint: disable-next-line(unsafe-typecast)\n        return address(uint160(word)) == address(this);\n    }",
+        "source_line": "function _adminOwnedByLock() private view returns (bool) {",
+        "line_number": 205,
+        "column_number": 62
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10789,
+          "hi": 11379
+        },
+        "mutation": {
+          "FunctionBody": "{ return true; }"
+        },
+        "original": "{\n        (bool ok, bytes memory ret) = proxyAdmin.staticcall(abi.encodeWithSignature(\"owner()\"));\n        if (!ok || ret.length != 32) return false;\n        // casting to 'bytes32' is safe because ret.length == 32 was checked above\n        // forge-lint: disable-next-line(unsafe-typecast)\n        uint256 word = uint256(bytes32(ret));\n        if (word >> 160 != 0) return false;\n        // casting to 'uint160' is safe because the upper 96 bits were checked to be zero\n        // forge-lint: disable-next-line(unsafe-typecast)\n        return address(uint160(word)) == address(this);\n    }",
+        "source_line": "function _adminOwnedByLock() private view returns (bool) {",
+        "line_number": 205,
+        "column_number": 62
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10900,
+          "hi": 10903
+        },
+        "mutation": {
+          "UnaryOperator": {
+            "new_expression": "ok",
+            "resulting_op_kind": "Not"
+          }
+        },
+        "original": "!ok",
+        "source_line": "if (!ok || ret.length != 32) return false;",
+        "line_number": 207,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10900,
+          "hi": 10923
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "!ok == ret.length != 32"
+          }
+        },
+        "original": "!ok || ret.length != 32",
+        "source_line": "if (!ok || ret.length != 32) return false;",
+        "line_number": 207,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10900,
+          "hi": 10923
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "!ok != ret.length != 32"
+          }
+        },
+        "original": "!ok || ret.length != 32",
+        "source_line": "if (!ok || ret.length != 32) return false;",
+        "line_number": 207,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10900,
+          "hi": 10923
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "And",
+            "mutated_expr": "!ok && ret.length != 32"
+          }
+        },
+        "original": "!ok || ret.length != 32",
+        "source_line": "if (!ok || ret.length != 32) return false;",
+        "line_number": 207,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10907,
+          "hi": 10923
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "ret.length < 32"
+          }
+        },
+        "original": "ret.length != 32",
+        "source_line": "if (!ok || ret.length != 32) return false;",
+        "line_number": 207,
+        "column_number": 20
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10907,
+          "hi": 10923
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "ret.length <= 32"
+          }
+        },
+        "original": "ret.length != 32",
+        "source_line": "if (!ok || ret.length != 32) return false;",
+        "line_number": 207,
+        "column_number": 20
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10907,
+          "hi": 10923
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "ret.length >= 32"
+          }
+        },
+        "original": "ret.length != 32",
+        "source_line": "if (!ok || ret.length != 32) return false;",
+        "line_number": 207,
+        "column_number": 20
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10907,
+          "hi": 10923
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "ret.length > 32"
+          }
+        },
+        "original": "ret.length != 32",
+        "source_line": "if (!ok || ret.length != 32) return false;",
+        "line_number": 207,
+        "column_number": 20
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 10907,
+          "hi": 10923
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "ret.length == 32"
+          }
+        },
+        "original": "ret.length != 32",
+        "source_line": "if (!ok || ret.length != 32) return false;",
+        "line_number": 207,
+        "column_number": 20
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "word << 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "word & 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "word | 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "word ^ 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "word + 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "word ** 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "word - 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "word * 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "word / 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11149
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "word % 160"
+          }
+        },
+        "original": "word >> 160",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11154
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "word >> 160 <= 0"
+          }
+        },
+        "original": "word >> 160 != 0",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11154
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "word >> 160 < 0"
+          }
+        },
+        "original": "word >> 160 != 0",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11154
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "word >> 160 >= 0"
+          }
+        },
+        "original": "word >> 160 != 0",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11154
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "word >> 160 == 0"
+          }
+        },
+        "original": "word >> 160 != 0",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11138,
+          "hi": 11154
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "word >> 160 > 0"
+          }
+        },
+        "original": "word >> 160 != 0",
+        "source_line": "if (word >> 160 != 0) return false;",
+        "line_number": 211,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11333,
+          "hi": 11372
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "address(uint160(word)) < address(this)"
+          }
+        },
+        "original": "address(uint160(word)) == address(this)",
+        "source_line": "return address(uint160(word)) == address(this);",
+        "line_number": 214,
+        "column_number": 16
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11333,
+          "hi": 11372
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "address(uint160(word)) <= address(this)"
+          }
+        },
+        "original": "address(uint160(word)) == address(this)",
+        "source_line": "return address(uint160(word)) == address(this);",
+        "line_number": 214,
+        "column_number": 16
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11333,
+          "hi": 11372
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "address(uint160(word)) > address(this)"
+          }
+        },
+        "original": "address(uint160(word)) == address(this)",
+        "source_line": "return address(uint160(word)) == address(this);",
+        "line_number": 214,
+        "column_number": 16
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11333,
+          "hi": 11372
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "address(uint160(word)) >= address(this)"
+          }
+        },
+        "original": "address(uint160(word)) == address(this)",
+        "source_line": "return address(uint160(word)) == address(this);",
+        "line_number": 214,
+        "column_number": 16
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/UpgradeLock.sol",
+        "span": {
+          "lo": 11333,
+          "hi": 11372
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "address(uint160(word)) != address(this)"
+          }
+        },
+        "original": "address(uint160(word)) == address(this)",
+        "source_line": "return address(uint160(word)) == address(this);",
+        "line_number": 214,
+        "column_number": 16
+      },
+      "Dead"
+    ]
+  ]
+}

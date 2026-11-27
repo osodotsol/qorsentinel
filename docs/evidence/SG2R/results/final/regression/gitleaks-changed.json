@@ -1,0 +1,45 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 12,
+  "EndLine": 12,
+  "StartColumn": 47,
+  "EndColumn": 86,
+  "Match": "key file paths, `REDACTED`",
+  "Secret": "REDACTED",
+  "File": "/home/user/sg2r/reg-changed/docs/DEPLOYMENT.md",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 3.788755,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [],
+  "Fingerprint": "/home/user/sg2r/reg-changed/docs/DEPLOYMENT.md:generic-api-key:12"
+ },
+ {
+  "RuleID": "assigned-recovery-env",
+  "Description": "Assigned recovery code environment variable",
+  "StartLine": 318,
+  "EndLine": 318,
+  "StartColumn": 130,
+  "EndColumn": 185,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "File": "/home/user/sg2r/reg-changed/docs/reviews/2026-11-27-SG2.md",
+  "SymlinkFile": "",
+  "Commit": "",
+  "Entropy": 4.0121884,
+  "Author": "",
+  "Email": "",
+  "Date": "",
+  "Message": "",
+  "Tags": [
+   "qorechain",
+   "recovery"
+  ],
+  "Fingerprint": "/home/user/sg2r/reg-changed/docs/reviews/2026-11-27-SG2.md:assigned-recovery-env:318"
+ }
+]

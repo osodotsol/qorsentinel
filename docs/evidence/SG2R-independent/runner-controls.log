@@ -1,0 +1,6 @@
+BASELINE test --fuzz-seed 1 | 193 tests passed
+C1 harmless comment | SURVIVED 193 passed [12s]
+C2 does not compile | INVALID does not compile: Error: Compiler run failed: [0s]
+C3 real kill: no verification | KILLED by 1 test(s): testFuzz_FZ01_ApprovalForAnotherNonceNeverUpgrades [10s]
+TOTAL 3: killed 1, survived 1, invalid 1, timeout 0, broken 0
+CONTROLS OK

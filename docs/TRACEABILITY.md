@@ -59,7 +59,7 @@ Purpose: the chain official requirement → product requirement → component �
 | QS-F01 pin guardian key hash; INV-19 | `guardianKeyHash` immutable; fingerprint from the guardian's file; rotation/availability limits documented | INV-06, 09, 19; ADR-03, 16; D-10, D-12; T-37, T-39 | FR-01, 03, 29 | TC-G01…G06 |
 | QS-F02 scope guarantees | INV-01 split (path vs slot); CI-1…CI-7; scoped wording | INV-01, 02, 13; ADR-17; T-21, T-40 | NFR-01, FR-26 | TC-X01, PF-01…06 |
 | QS-F03 authorised V2 reinit | `onlyProxyAdmin` + `reinitializer(2)`; fail-closed V2 | INV-14; ADR-18; T-41 | FR-21 | TC-I05…I10, LV-10 |
-| QS-F04 verify before arming | ARM-1…ARM-10; constructor sanity; rehearsal | INV-20 (proposed); ADR-19; T-29, 36, 42 | FR-28 | TC-D01…D05 |
+| QS-F04 verify before arming | ARM-1…ARM-11; K2-1…K2-9; constructor sanity; rehearsal | INV-20 (proposed); ADR-19; T-29, 36, 42 | FR-28 | TC-D01…D05 |
 | QS-F05 strict bounded decoding | one canonical-only bounded decoder for both precompiles and `status()` | INV-08; ADR-08; T-15, T-43 | FR-08, FR-12 | TC-F10…F15 |
 | QS-F06 unauthorised vs permitted | terms table; wording rule; permitted-submission evidence | INV-02, 17; ADR-04; T-09, T-44 | FR-07, FR-31 | TC-P05, TC-N12, FE-03, LV-02b |
 | QS-F07 stale/misclassified items | list in PROGRESS.md "QS-F07 reconciliation" | SOURCES E-15…E-17, X-17 | — | doc review |

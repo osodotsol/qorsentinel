@@ -182,7 +182,7 @@ interface IUpgradeLock {
 **As implemented at H4 (`contracts/src/UpgradeLock.sol`, 133 nSLOC):**
 - The steps run in the order above.
 - After step 4 there is a cheap `ProxyAdmin.owner() == this` pre-check (`AdminNotOwnedByLock`) before any precompile call. It is a STATICCALL to the bound OZ ProxyAdmin; nothing is consumed on failure, and the approval stays usable after arming.
-- The constructor performs the INV-19 a/e check on chain: it calls `requireGuardianKey(guardian)` and requires the key hash to equal the pin. This depends on A-06 (a precompile call inside a mined deployment). The fallback, if A-06 fails at L, is to remove these two lines; ARM-7/8 still cover the check.
+- The constructor performs the INV-19 a/e check on chain: it calls `requireGuardianKey(guardian)` and requires the key hash to equal the pin. This depends on A-06 (a precompile call inside a mined deployment). **The check is kept (owner instruction, 2026-11-27).** A-06 is first exercised by the rehearsal twin's deployment (D4r): if that deployment fails, stop and ask the owner; removing the constructor check is not an approved fallback.
 - `status().precompileLive` is true only if `pqcKeyStatus` decodes **and** `pqcVerify` returns a canonical `false` for an all-zero signature. A verifier that accepts it is reported as not live.
 - Measured local gas: about 357k execution and about 453k total transaction (NFR-05).
 
@@ -216,15 +216,47 @@ Implemented at H2 (`contracts/src/libraries/PqcPrecompiles.sol`): `Status {OK, U
 | ARM-1 | `eth_chainId == 9800` and `L.expectedChainId() == 9800` | RPC |
 | ARM-2 | `L.guardian()`, `guardianKeyHash()`, `proxy()`, `proxyAdmin()` equal the **intended** values from the deployment plan, not merely self-consistent | RPC vs plan |
 | ARM-3 | Runtime code of `L` equals the local build (immutables masked) | `eth_getCode` |
-| ARM-4 | ERC-1967 **admin slot of `P` == `proxyAdmin`**; `PA` and `P` runtime code match the pinned OZ build; `PA.owner()` == the expected deployer **before** the transfer; `PA.UPGRADE_INTERFACE_VERSION() == "5.0.0"` | `eth_getStorageAt`, calls |
+| ARM-4 | ERC-1967 **admin slot of `P` == `proxyAdmin`**, and **`P`'s immutable admin == `proxyAdmin`** (read from `P`'s code at the pinned build's single immutable position; OZ v5 obeys the immutable, which an earlier implementation could leave different from the slot: SG2R R-M04-A); `PA` and `P` runtime code match the pinned OZ build; `PA.owner()` == the expected deployer **before** the transfer; `PA.UPGRADE_INTERFACE_VERSION() == "5.0.0"` | `eth_getStorageAt`, calls |
 | ARM-5 | ERC-1967 **implementation slot of `P`** == the expected implementation; its code hash equals the local build; `version()` through the proxy == the expected value. **ARM-5b:** the implementation passes the preflight hazard scan (CI-1…CI-4) | slot, `eth_getCode`, call |
 | ARM-6 | **Initialisation state:** the proxy's `Initializable` slot (`0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00`, ERC-7201) shows `_initialized == 1`, `_initializing == false`; the implementation's own slot shows `_initialized == 2^64−1`; the business owner/state values equal the plan | `eth_getStorageAt` |
 | ARM-7 | `pqcKeyStatus(G) == (true,1,2592 B,true)` and `keccak256(pubkey) == K` == the fingerprint file supplied by the guardian (INV-19e); `G` ≠ deployer | `eth_call` |
-| ARM-8 | `L.status()`: `precompileLive`, `keyRegistered`, `keyProven`, `keyMatchesPin` all true; `adminOwnedByLock == false` (expected before the transfer) | `eth_call` |
-| ARM-9 | **Rehearsal:** `eth_call L.executeUpgrade(impl, 0x, deadline, 4627 random bytes)` from the deployer reverts with `InvalidPqcSignature` (proves the call path reaches `pqcVerify` with the real key) | `eth_call` against the deployed lock |
-| ARM-10 | After the transfer: `PA.owner() == L`; slots unchanged; `L.status().adminOwnedByLock == true` | RPC |
+| ARM-8 | `L.status()`: `precompileLive`, `keyRegistered`, `keyProven`, `keyMatchesPin` all true, algorithm 1, key length 2592; `adminOwnedByLock == false` (expected before the transfer) | `eth_call` |
+| ARM-8b | **Unarmed state:** `eth_call L.executeUpgrade(currentImpl, 0x, far deadline, 4627 junk bytes)` from the deployer reverts with exactly `AdminNotOwnedByLock()` (the 4-byte selector and nothing else; SG2R R-M04-C). Proves `L` is not armed and stops at its owner pre-check. It does **not** prove the signature path (that is ARM-9) | `eth_call` against the deployed lock |
+| ARM-9 | **Rehearsal twin (SG2-M04).** A second lock `R` with the same build, guardian, key pin and chain, bound to a **throwaway** proxy `P_t` and ProxyAdmin `PA_t` (never the real ones), deployed in the same session (D4r). `PA_t` is transferred to `R` first. For `R`: ARM-1…ARM-7 and ARM-8 in the armed state; then `eth_call R.executeUpgrade(…, 4627 junk bytes)` reverts with exactly `InvalidPqcSignature()` (selector only): the identical code, the real registered key and the live precompiles reach `pqcVerify` and refuse | `eth_call` against the twin |
+| ARM-9c | **Genuine rehearsal approval:** the guardian signs a real approval **bound to `R`** (lock address in the message, INV-05) for a V1→V2 upgrade of `P_t`; it is executed in a mined transaction: `R.nonce() == 1`, `P_t` runs V2. The first contract-originated `pqcVerify` inside a mined transaction with a genuine ML-DSA-87 signature, before the real transfer. The signature is useless for `L` | mined tx + reads |
+| ARM-9d | **Genuine PQ probes:** `npm run live:verify` in the same session: the 19 public FX-2 triples against the live `pqcVerify` give the SDK's verdicts | `eth_call` |
+| ARM-10 | After the transfer: `PA.owner() == L`; admin, implementation and `Initializable` slots unchanged since the gate's block; `L.status()` green with `adminOwnedByLock == true`; the read block is after the gate's block | RPC |
+| ARM-11 | After the transfer: `eth_call L.executeUpgrade(…, 4627 junk bytes)` reverts with exactly `InvalidPqcSignature()` (selector only): the deployed lock's **own** signature path | `eth_call` against the deployed lock |
 
-The single RPC endpoint is untrusted (T-31): the script records the block of every read and the evidence lists the explorer links for manual cross-checking. The first real upgrade (LV-02) is the end-to-end proof of the binding; ARM-9 is the pre-transfer substitute.
+ARM-1…ARM-9 (with 9c) for both `L` and `R` run at **one pinned block** (`armingGate`, `tools/src/arming.ts`); the transfer is allowed only if all pass **and every K2 pre-transfer gate below passes**. ARM-9d runs in the same session. ARM-10/11 run after the transfer. The single RPC endpoint is untrusted (T-31): every record lists its block for an independent cross-check, and the evidence lists the explorer links. **Local rehearsal:** `tools/test/e2e/arming.e2e.ts` runs this whole sequence on anvil with mocked precompiles in the real owner states, including every abort before the transfer (TC-D01…D03, D06); it must pass on the commit being deployed.
+
+**Why a twin (SG2-M04).** `executeUpgrade` checks `ProxyAdmin.owner() == this` before any precompile call (kept on purpose: clear error, no precompile cost while unarmed). Before the transfer, the real lock therefore cannot reach `pqcVerify`, so the original "pre-transfer `eth_call` returns `InvalidPqcSignature`" was impossible. State-override simulation is not a substitute: diana does not dispatch the precompiles under an override (X-07).
+
+**What the pre-transfer checks prove, and what they do not.** Proven before the transfer: `L`'s bindings equal the plan (ARM-2), its code is the reviewed build (ARM-3), the proxy's real admin is the bound ProxyAdmin and both are the pinned OZ build (ARM-4), the installed implementation and its initialisation state are as planned (ARM-5/6), the registry holds exactly the fingerprinted key (ARM-7), `L`'s diagnostics are green and it is unarmed (ARM-8/8b), and the same code with the same guardian and pin, once armed, reaches `pqcVerify` and refuses a junk approval (ARM-9), and shows `nonce() == 1` (ARM-9c; this proves that a genuine approval executed **only together with the K2 gates below**), with the live verifier agreeing with the SDK (ARM-9d). **Not proven before the transfer:** that `L` itself, armed, reaches `pqcVerify`. `L` and `R` differ only in their address and in the `proxy` / `proxyAdmin` immutables, which the signature path reads only to build the message and to check ownership. ARM-11 closes that gap, but only after the irreversible step.
+
+**K2 pre-transfer gates (mandatory; owner, 2026-11-27; not built).** `armingGate` compares runtime code and reads current state. It does not check how the contracts were created, nor which operation produced `nonce() == 1`: creation code can write any storage (including `nonce`) and still return the genuine runtime code, and the gate accepts whatever implementation the `twin` plan names (SG2R R-M04-B). Therefore `transferOwnership` on the real ProxyAdmin is **not authorised** until all of the following are implemented, have negative tests, and pass:
+
+| Gate | Requirement (every comparison against the deployment plan and the local build; any missing or mismatching item aborts) |
+|---|---|
+| K2-1 Creation bytecode | For `R`, `L`, the throwaway proxy `P_t`, the real proxy `P` and the V1 and V2 implementations: the creation transaction's input starts with exactly the local build's **creation** bytecode |
+| K2-2 Constructor arguments | The rest of that input is exactly the ABI encoding of the planned arguments (locks: guardian, key hash, proxy, ProxyAdmin, 9800; proxies: V1, ACC-D, the planned init data) |
+| K2-3 Deployment provenance | Each creation is a direct transaction (no factory) from the planned deployer, with a successful receipt whose `contractAddress` is the address used by the gate; the ProxyAdmin is the one that proxy's own creation produced |
+| K2-4 Initial V1 state | Before the rehearsal upgrade, `P_t` runs V1 (`version() == "1"`, `Initializable` 1, planned owner) and `R.nonce() == 0`. Evidence: reads recorded **before** the rehearsal is submitted, plus the creation input and no earlier `Upgraded` or `UpgradeExecuted` after creation |
+| K2-5 Genuine V1→V2 approval | The signed message is rebuilt from the planned fields (lock `R`, proxy `P_t`, implementation V2, its code hash, the `initializeV2(cap)` calldata, nonce 0, deadline) and the ML-DSA-87 signature verifies offline under the guardian's fingerprinted public key |
+| K2-6 Receipt | The rehearsal transaction has status 1, is sent to `R`, and its calldata decodes to exactly that implementation, calldata, deadline and signature; its block is not after the gate's block |
+| K2-7 Events | In that receipt: exactly one `R.UpgradeExecuted` (nonce 0, V2, code hash, data hash, submitter), `P_t.Upgraded(V2)`, `P_t.Initialized(2)` and `P_t.DepositCapSet(cap)`. No other `UpgradeExecuted` from `R` |
+| K2-8 Resulting V2 state | `P_t`'s implementation slot is V2, `version() == "2"`, `Initializable` 2, `depositCap` equals the signed cap, owner and balances preserved, `R.nonce() == 1` |
+| K2-9 Previously stated obligations | ARM-5b preflight bound to the exact artefact (a hand-supplied pass defeats INV-20); ARM-9d in the same session |
+
+The creation inputs, receipts and logs come from the same untrusted RPC (T-31): record them and cross-check them against a second source (the explorer) before the transfer. After the transfer, ARM-10/11 and the first genuine approval on the real lock are recorded.
+
+**Residual risks of the irreversible transfer** (accepted only by the owner, before D5):
+- **ARM-11 or the first real upgrade fails after the transfer** for a reason the twin could not show (an `L`-specific deployment defect not caught by ARM-2/3/4, or a platform change between the gate and D5). Then `P` can never be upgraded again: the lock has no exit (FR-15, D-12). For the demo, redeploy a new stack and mark the old one inert in the evidence; for a real protocol this is a permanent loss of upgradeability.
+- **Time between the gate and D5:** a guardian key rotation, a registry change or a precompile change in that interval is not seen by the gate. D4r, D4a and D5 run in one session; both blocks are recorded.
+- **One untrusted RPC** (T-31): a lying endpoint could make every read look correct. Mitigation: the explorer cross-check of the recorded blocks; no automated second source yet.
+- **The twin's own transfer** of `PA_t` is irreversible too; `P_t` is throwaway and holds no value.
+- **The guardian signs one extra approval** (for `R`). It is bound to `R`'s address, so it cannot authorise anything on `L`; the guardian must still read it before signing.
+- **Preflight (ARM-5b) is not built**, so the gate cannot pass today; supplying a passing preflight record by hand would defeat INV-20.
 
 ### 5.4 Rotation and availability limits of the pinned key *[QS-F01]*
 
@@ -295,10 +327,11 @@ sequenceDiagram
   D->>P: deploy impl V1, V2, MaliciousV2; deploy proxy(V1, initialOwner=D, initData)
   P-->>PA: constructor creates ProxyAdmin(owner=D)
   D->>L: deploy UpgradeLock(guardian, guardianKeyHash, proxy, proxyAdmin, 9800)
-  D->>D: ARM-1…ARM-9 (§5.3); abort on any failure
+  D->>D: D4r: deploy throwaway proxy P_t and twin R (same build, guardian, pin); arm R; guardian approval executed on R
+  D->>D: ARM-1…ARM-9 for L and R at one block, then K2-1…K2-9 (§5.3); abort on any failure
   D->>PA: transferOwnership(L) (irreversible)
   Note over D,PA: From here the classical key has no upgrade power
-  D->>D: ARM-10: PA.owner()==L, proxy admin slot==PA, L.status() green
+  D->>D: ARM-10/11: PA.owner()==L, slots unchanged, L.status() green, junk approval refused by pqcVerify
   D->>D: close window
 ```
 
@@ -379,9 +412,10 @@ Verified in Phase 0C (E-15): scope and no-window refusals produce an RPC error t
 ```mermaid
 stateDiagram-v2
   [*] --> Deployed: constructor (bindings and key pin immutable)
-  Deployed --> Verified: ARM-1…ARM-9 pass (off-chain, recorded)
+  Deployed --> Verified: ARM-1…ARM-9 and K2-1…K2-9 pass for the lock and its rehearsal twin (off-chain, recorded)
   Deployed --> Misconfigured: any ARM check fails (do NOT transfer ownership)
-  Verified --> Armed: ProxyAdmin.transferOwnership(lock) (irreversible)
+  Verified --> Armed: ProxyAdmin.transferOwnership(lock) (irreversible); ARM-10/11 confirm
+  Verified --> Inert: transfer done but ARM-11 fails (residual risk, §5.3)
   Armed --> Armed: executeUpgrade (valid approval) / nonce++
   Armed --> Inert: key unregistered / unproven / precompile inactive / registered key != pinned hash
   Inert --> Armed: only if the platform again reports the pinned key (not known to be possible) / precompile active
@@ -445,7 +479,7 @@ ERC-1967 slots: implementation `0x360894a13ba1a3210667c828492db98dca3e2076cc3735
 | Registered key differs from the pinned hash (rotation, hijack, registry change) | `keccak256(pubkey) != guardianKeyHash` | Revert `GuardianKeyMismatch`; console shows "lock inert: key mismatch". Permanent for this deployment (§5.4). |
 | Non-canonical or over-long precompile return | decoder rules (§5.2) | Revert `MalformedPrecompileResponse`; `status()` shows `precompileLive=false`. |
 | Reinitialiser called directly | `msg.sender != PA` | Revert `NotProxyAdmin` (INV-14); V2 state functions revert `NotInitializedV2` if V2's data was never applied. |
-| Lock armed against the wrong proxy, key hash, implementation or init state | ARM-1…ARM-9 before `transferOwnership` | Abort; do not transfer; redeploy the lock (cheap before arming). After arming it is permanent. |
+| Lock armed against the wrong proxy, key hash, implementation or init state | ARM-1…ARM-9 and K2-1…K2-9 before `transferOwnership` | Abort; do not transfer; redeploy the lock (cheap before arming). After arming it is permanent. |
 | RPC down | timeout | Console shows "network unavailable"; never shows stale data as current. |
 | Guardian key lost | — | Upgrades are impossible (fail closed). This is an availability risk; mitigated post-MVP by multi-guardian (ROADMAP). Documented in SECURITY.md. |
 

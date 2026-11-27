@@ -1,0 +1,214 @@
+// Mutation definitions for the command-line tools. Run by run.sh inside a throwaway copy of tools/ (cwd).
+//   node tools-mutants.mjs signing|window|arming [name-filter-regex]
+// Verdicts are strict (runner.mjs): a mutant is KILLED only when a named test fails for an assertion. Each pattern
+// must match exactly once. The 24 signing and 40 window definitions are those of K1R, with the K1-F01 patterns updated
+// to the SG2-M01 rewrite of send(); S-, G-, R- and A- definitions are new at SG2R.
+import fs from "node:fs";
+import { applyOnce, nodeVerdict, runChild, Tally, timeoutMs, withSources } from "./runner.mjs";
+
+const AP = "src/approve.ts";
+const APC = "src/cli/approve.ts";
+const KF = "src/keyfile.ts";
+const FP = "src/fingerprint.ts";
+const POL = "src/window/policy.ts";
+const ST = "src/window/state.ts";
+const REJ = "src/window/rejection.ts";
+const LC = "src/window/lifecycle.ts";
+const ACC = "src/window/account.ts";
+const WC = "src/cli/window.ts";
+const NAT = "src/window/native.ts";
+const ARM = "src/arming.ts";
+
+const SIGNING = [
+  // milestone I
+  ["I-01 on-chain message comparison removed", AP, "if (onChain.toLowerCase() !== toHexBytes(message))", 'if (onChain === "")'],
+  ["I-02 proxy binding check removed", AP, "if (boundProxy !== proxy)", 'if (boundProxy === "0x")'],
+  ["I-03 chain id check removed", AP, "if (chainId !== DIANA_EVM_CHAIN_ID)", "if (chainId === 0n)"],
+  ["I-04 pinned key hash check removed", AP, "if (key.publicKeyHash !== prepared.guardianKeyHash.toLowerCase())", 'if (key.publicKeyHash === "0x")'],
+  ["I-05 guardian address check removed", AP, "if (key.evmAddress !== prepared.guardian)", 'if (key.evmAddress === "0x")'],
+  ["I-06 maximum lifetime removed", AP, "if (deadline - now > MAX_TTL_SECONDS)", "if (deadline - now > MAX_TTL_SECONDS * 1000n)"],
+  ["I-07 expected code hash ignored", AP, "if (expected.toLowerCase() !== implementationCodehash)", 'if (expected === "")'],
+  ["I-08 repository-location check removed", KF, "if (isInside(root, real))", 'if (isInside(root, root + "x") && real === "")'],
+  ["I-09 file permission check removed", KF, "(st.mode & 0o077) !== 0", "(st.mode & 0o000) !== 0"],
+  ["I-10 parse error passed through", KF, /\} catch \{\n(\s+)throw new KeyFileError\("key file is not a readable JSON object"\);/, '} catch (e) {\n$1throw new KeyFileError("key file is not a readable JSON object: " + String(e));'],
+  ["I-11 network check removed", KF, 'if (record["network"] !== NETWORK_ID)', 'if (record["network"] === "")'],
+  ["I-12 registry hash comparison removed", FP, "if (actual !== fp.publicKeyKeccak256)", 'if (actual === "0x")'],
+  ["I-13 proof of possession not required", FP, "if (!s.possessionProven)", "if (s.algorithmId === 99)"],
+  ["I-14 non-canonical return accepted", FP, "if (canonical.toLowerCase() !== raw.toLowerCase())", 'if (canonical === "0x")'],
+  ["I-15 confirmation skipped", APC, "if (!process.stdin.isTTY) throw", "if (!process.stdin.isTTY) return; if (process.exitCode) throw"],
+  ["I-16 out file overwritten", APC, '{ flag: "wx" }', '{ flag: "w" }'],
+  // K1-F02: independent time
+  ["F02-a clock skew check removed", AP, "if (skew > MAX_CLOCK_SKEW_SECONDS)", "if (skew < 0n)"],
+  ["F02-b skew checked in one direction only", AP, "const skew = chainNow > now ? chainNow - now : now - chainNow;", "const skew = chainNow - now;"],
+  ["F02-c time taken from the RPC again", AP, "const now = clock();", "const now = chainNow + 0n * clock();"],
+  ["F02-d deadline already past for the chain accepted", AP, "if (deadline <= now || deadline <= chainNow)", "if (deadline <= now)"],
+  ["F02-e skew limit loosened", AP, "export const MAX_CLOCK_SKEW_SECONDS = 120n;", "export const MAX_CLOCK_SKEW_SECONDS = 86_400n;"],
+  // K1-F03: intended nonce
+  ["F03-a nonce comparison removed", AP, "if (nonce !== expectedNonce) {", "if (nonce < 0n) {"],
+  ["F03-b missing expected nonce tolerated", AP, 'if (typeof expectedNonce !== "bigint" || expectedNonce < 0n) {', 'if (typeof expectedNonce === "symbol") {'],
+  ["F03-c command line defaults the nonce", APC, 'expectedNonce: uint("expect-nonce", required("expect-nonce", values["expect-nonce"])),', 'expectedNonce: uint("expect-nonce", values["expect-nonce"] ?? "0"),'],
+  // SG2-L02: a record is valid only as a whole
+  ["S-1 message not rebuilt from the fields", AP, "  if (toHexBytes(rebuilt) !== v.message.toLowerCase()) {", "  if (false) {"],
+  ["S-2 calldata hash unchecked", AP, "  if (keccak256(v.calldata).toLowerCase() !== v.calldataHash.toLowerCase()) {", "  if (false) {"],
+  ["S-3 public key hash unchecked", AP, "  if (keccak256(publicKey).toLowerCase() !== v.guardianKeyHash.toLowerCase()) {", "  if (false) {"],
+  ["S-4 chain id unchecked", AP, '  if (BigInt(v.evmChainId) !== DIANA_EVM_CHAIN_ID) return "evmChainId is not diana";', ""],
+  ["S-5 schema unchecked", AP, '  if (v.schema !== APPROVAL_SCHEMA) return "unknown schema";', ""],
+  ["S-6 record check is pair-only again", AP, "  return checkApprovalRecord(record, publicKey) === undefined;", "  return pqcVerify(publicKey, hexToBytes(record.message), hexToBytes(record.signature));"],
+  ["S-7 field set unchecked", AP, '  if (keys.join() !== [...RECORD_FIELDS].sort().join()) return "unexpected or missing fields";', ""],
+  ["S-8 signature length unchecked", AP, '  if (signature.length !== ML_DSA_87_SIGNATURE_BYTES) return "signature is not 4627 bytes";', ""],
+];
+
+const WINDOW = [
+  // milestone J
+  ["J-01 empty target list allowed", POL, "if (targets.length === 0) {", "if (targets.length < 0) {"],
+  ["J-02 precompile and zero targets allowed", POL, "if (BigInt(address) <= 0xffffn) {", "if (BigInt(address) < 0n) {"],
+  ["J-03 duplicate targets allowed", POL, "if (seen.has(lower)) throw", 'if (lower === "") throw'],
+  ["J-04 limits ignored", POL, "if (value > max || (chainMax !== undefined && value > chainMax)) {", "if (value < 0n && max < 0n && chainMax === 0n) {"],
+  ["J-05 unscoped uses scoped limits", POL, "unscopedForDeployment ? LIMITS.unscopedDeploy : LIMITS.scoped", "LIMITS.scoped"],
+  ["J-06 cost rounds down", POL, "(wei + WEI_PER_UQOR - 1n) / WEI_PER_UQOR", "wei / WEI_PER_UQOR"],
+  ["J-07 value not charged", POL, "weiToUqorCeil(tx.value + tx.gasLimit * tx.maxFeePerGas)", "weiToUqorCeil(tx.gasLimit * tx.maxFeePerGas)"],
+  ["J-08 spare priced at zero", POL, "+ largest * BigInt(spare)", "+ largest * 0n"],
+  ["J-09 scope comparison ignores extras", ST, "return a.length === b.length && norm(a) === norm(b);", "return b.every((x) => a.map((y) => y.toLowerCase()).includes(x.toLowerCase()));"],
+  ["J-10 expiry ignored", ST, 'if (w.live && w.remainingBlocks > 0n && w.remainingTxs > 0n) return "live";', 'if (w.live) return "live";'],
+  ["J-11 minimum blocks ignored", ST, "if (w.remainingBlocks < expect.minBlocks) {", "if (w.remainingBlocks < 0n) {"],
+  ["J-12 revert imitation accepted", REJ, 'if (texts.some((t) => /execution reverted/i.test(t))) return { kind: "not-a-window-rejection" };', ""],
+  ["J-13 network not checked", LC, "if (network !== NETWORK.cosmosChainId) {\n    throw new WindowError(`REST", 'if (network === "") {\n    throw new WindowError(`REST'],
+  ["J-14 in-flight nonce ignored", LC, "if (pending !== info.sequence) {", "if (pending < 0n) {"],
+  ["J-15 live window silently replaced", LC, 'if (windowState(previous) === "live" && !options.replace) {', 'if (windowState(previous) === "live" && options.replace === undefined) {'],
+  ["J-16 dead target accepted", LC, 'if ((await readers.evm.code(target)) === "0x") {', 'if ((await readers.evm.code(target)) === "") {'],
+  ["J-17 stale plan sent", LC, "if (info.sequence !== plan.sequence) {", "if (info.sequence < 0n) {"],
+  ["J-18 read-back scope not checked", LC, "sameTargets(w.allowedTargets, plan.scope.targets);", "true;"],
+  ["J-19 native-only read-back ignored", LC, "!w.nativeOnly &&\n", ""],
+  ["J-20 unknown outcome treated as a plain error", LC, "    new UnknownOutcomeError(\n      hash!,", "    new (WindowError as never as typeof UnknownOutcomeError)(\n      hash!,"],
+  ["J-21 close sends with no window", LC, "if (!(await readers.native.window(sender.cosmos)).found) return undefined;", ""],
+  ["J-22 guardian key accepted", ACC, 'role.toLowerCase().includes("guardian")', 'role === "never"'],
+  ["J-23 dry run accepts a key flag", WC, 'if (!values.broadcast && (values["key-file"] !== undefined || values.yes)) {', "if (!values.broadcast && values.yes === undefined) {"],
+  ["J-24 broadcast without confirmation", WC, /if \(!process\.stdin\.isTTY\)\s+throw new Error\("not a terminal: nothing was sent \(pass --yes to send\)"\);/, "if (!process.stdin.isTTY) return;"],
+  // broadcast-endpoint network check
+  ["E-1 endpoint check removed for open", LC, "  await assertEndpoint(wire.endpointNetwork);\n  await assertTestnet(readers);\n  const info = await readNonce(readers, plan.sender);", "  await assertTestnet(readers);\n  const info = await readNonce(readers, plan.sender);"],
+  ["E-2 endpoint check removed for close", LC, "  await assertEndpoint(wire.endpointNetwork);\n  await assertTestnet(readers);\n  if (!(await", "  await assertTestnet(readers);\n  if (!(await"],
+  ["E-3 any endpoint network accepted", LC, "if (network !== NETWORK.cosmosChainId) {\n    throw new WindowError(\n      `broadcast", "if (network === null) {\n    throw new WindowError(\n      `broadcast"],
+  ["E-4 unreadable endpoint tolerated", LC, "  } catch {\n    throw new WindowError(\n      \"cannot read", "  } catch {\n    network = NETWORK.cosmosChainId;\n    void new WindowError(\n      \"cannot read"],
+  ["E-5 command-line check before the key removed", WC, "    await assertEndpoint(endpointNetwork);\n", ""],
+  // K1-F01: broadcast state survives failures
+  ["F01-a hash not captured at hand-over", LC, "      hash = txHashOf(bytes);\n", ""],
+  ["F01-b unconfirmed error loses the hash", LC, "      \"applied-unconfirmed\",\n      sent.hash,", "      \"applied-unconfirmed\",\n      undefined,"],
+  ["F01-c read errors not caught while confirming", LC, 'readError = e instanceof Error ? e.message.slice(0, 200) : "read failed";', "throw e;"],
+  ["F01-d reads not retried", LC, "if (attempt >= 20) {", "if (attempt >= 0) {"],
+  ["F01-e second hand-over allowed", LC, '      if (hash !== undefined) {\n        secondHandOver = true;\n        throw new Error("refusing to hand over a second transaction");\n      }\n', ""],
+  ["F01-f unknown outcome reported as not sent", LC, "    throw unknown(text(e));\n  }", "    throw new BroadcastError(\"not-sent\", undefined, text(e));\n  }"],
+  ["F01-g endpoint hash mismatch ignored", LC, "    reported.toUpperCase() !== hash\n", "    false\n"],
+  ["F01-h command line omits the report", WC, "  if (e instanceof BroadcastError) {", "  if (e instanceof BroadcastError && e.state === undefined) {"],
+  ["F01-i command line omits exit code 3", WC, 'if (e.state === "outcome-unknown" || e.state === "applied-unconfirmed") process.exitCode = 3;', ""],
+  ["F01-j hash not announced before the node is asked", LC, "        wire.onSubmit?.(hash);\n", ""],
+  ["F01-k hash computed wrongly", LC, 'createHash("sha256")', 'createHash("sha3-256")'],
+  // SG2-M01: only an answer about exactly our hash is believed
+  ["G-02 thrown error with a hash taken as a rejection", LC, "    throw unknown(text(e));\n  }", "    if (typeof e === \"object\" && e !== null && \"transactionHash\" in e)\n      throw new BroadcastError(\"rejected-by-chain\", hash, \"the chain rejected\");\n    throw unknown(text(e));\n  }"],
+  ["G-04 signer result not compared with the answer", LC, "  if (result !== reply.answered)\n", "  if (result === undefined)\n"],
+  ["G-05 signer failure after success ignored", LC, "  if (signerFailed)\n    throw unknown(`the signer failed after a successful answer: ${text(signerError)}`);\n", ""],
+  ["G-06 no answer taken as success", LC, '  if (reply === undefined) throw unknown("the endpoint never answered");\n', "  if (reply === undefined) return { hash, height: undefined };\n"],
+  ["G-07 result code type unchecked", LC, '  if (typeof code !== "number" || !Number.isSafeInteger(code) || code < 0)\n    throw unknown("the endpoint answered without a valid result code");\n', ""],
+  ["G-08 endpoint hash not recorded", LC, "      `the endpoint answered with hash ${describeHash(reported)}, not ${hash}`,\n      describeHash(reported),\n", "      `the endpoint answered with hash ${describeHash(reported)}, not ${hash}`,\n"],
+  ["G-09 command line omits the endpoint hash", WC, "      ...(e.responseHash === undefined ? {} : { endpointReportedHash: e.responseHash }),\n", ""],
+  ["G-10 endpoint text echoed into reports", LC, '  return /^[0-9A-Za-z]{1,128}$/.test(value) ? value : "malformed";', "  return value;"],
+  ["G-11 CheckTx refusal presented as proof", LC, "This is the endpoint's claim: before planning again, confirm from an independent source that the account sequence is still ${info.sequence} and no window changed", "nothing was applied"],
+  ["G-13 matching rejection reported as unknown", LC, '    throw new BroadcastError(\n      "rejected-by-chain",\n      hash,\n      `the chain rejected tx ${hash} at height', '    throw new BroadcastError(\n      "outcome-unknown",\n      hash,\n      `the chain rejected tx ${hash} at height'],
+  // SG2R R-M01: malformed answers after the hand-over are unknown
+  ["M01R-a unreadable answer not guarded", LC, '  if (typeof answered !== "object" || answered === null)\n    throw unknown("the endpoint gave no readable answer");\n', ""],
+  ["M01R-b result code only type-checked", LC, '  if (typeof code !== "number" || !Number.isSafeInteger(code) || code < 0)', '  if (typeof code !== "number")'],
+  ["M01R-c block height unchecked", LC, '  if (typeof height !== "number" || !Number.isSafeInteger(height) || height <= 0)\n    throw unknown("the endpoint answered without a valid block height");\n', ""],
+  // SG-2 residual: bounded reads
+  ["R-1 window read unbounded", NAT, "fetchEvmWindow({ rest: base, address, fetch: sdkFetch })", "fetchEvmWindow({ rest: base, address })"],
+  ["R-2 bounded fetch drops its deadline", NAT, "    return fetch(input, { ...init, signal: withDeadline(input, init, timeoutMs) });", "    return fetch(input, init);"],
+  ["R-3 bounded fetch drops the caller's signal", NAT, "  return caller ? AbortSignal.any([caller, deadline]) : deadline;", "  return deadline;"],
+  ["R-4 global bound not applied", NAT, "    return original(input, { ...init, signal: withDeadline(input, init, timeoutMs) });", "    return original(input, init);"],
+  ["L02R-a a Request's own signal ignored", NAT, "    init?.signal !== undefined ? init.signal : input instanceof Request ? input.signal : undefined;", "    init?.signal;"],
+  ["R-5 REST query deadline ignored", NAT, "  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });", "  const res = await fetch(url);"],
+  ["R-6 bad timeout accepted", NAT, "  if (!Number.isInteger(timeoutMs) || timeoutMs <= 0)", "  if (timeoutMs === -12345)"],
+  ["R-7 command line not bounded", WC, "boundGlobalFetch(readTimeoutMs());", "readTimeoutMs();"],
+  ["R-8 environment may lengthen the deadline", NAT, "  return Math.min(Number(raw), READ_TIMEOUT_MS);", "  return Number(raw);"],
+];
+
+// SG2-M04: arming checks (unit tests plus the local-node rehearsal; needs anvil and a contracts build)
+const ARMING = [
+  ["A-01 ARM-2 bindings not compared with the plan", ARM, "    if (!same(got[k], plan[k]))\n", "    if (false)\n"],
+  ["A-02 ARM-4 admin slot not compared", ARM, "  if (admin === undefined || !same(admin, plan.proxyAdmin)) {", "  if (admin === undefined) {"],
+  ["A-03 ARM-4 owner not compared", ARM, "  if (!same(owner, expectedOwner))\n", "  if (false)\n"],
+  ["A-04 ARM-5 implementation code not compared", ARM, "    keccak256(await r.code(plan.implementation, run.block)) !==\n    keccak256(plan.implementation_runtime)\n", "    false\n"],
+  ["A-05 ARM-5b preflight not required", ARM, "  if (plan.preflight?.passed !== true) {", "  if (false) {"],
+  ["A-06 ARM-6 proxy initialisation unchecked", ARM, "    plan.initializedVersion < 1n ||\n    (init & UINT64_MAX) !== plan.initializedVersion ||\n    init >> 64n !== 0n\n", "    false\n"],
+  ["A-07 ARM-6 implementation initializers unchecked", ARM, "  if ((implInit & UINT64_MAX) !== UINT64_MAX || implInit >> 64n !== 0n) {", "  if (false) {"],
+  ["A-08 ARM-7 key hash not compared", ARM, "  if (!same(keccak256(ks[2]), plan.guardianKeyHash)) {", "  if (false) {"],
+  ["A-09 ARM-7 flags not required", ARM, "  if (!ks[0] || ks[1] !== 1 || !ks[3])\n", "  if (false)\n"],
+  ["A-10 ARM-8 armed state not compared", ARM, "  if (adminOwnedByLock !== armed) {", "  if (false) {"],
+  ["A-11 ARM-8b any probe answer accepted", ARM, "  if (!isExactError(sel, ADMIN_NOT_OWNED_BY_LOCK))\n", "  if (false)\n"],
+  ["A-12 ARM-9 any probe answer accepted", ARM, "  if (!isExactError(sel, INVALID_PQC_SIGNATURE)) {\n", "  if (false) {\n"],
+  ["A-13 ARM-9c genuine rehearsal not required", ARM, '  if ((await run.view<bigint>(LOCK_ABI, twin.lock, "nonce")) !== 1n) {', "  if (false) {"],
+  ["A-14 twin may share the real contracts", ARM, "    if (same(twin[k], real[k]))\n", "    if (false)\n"],
+  ["A-15 ARM-11 any probe answer accepted", ARM, "  if (!isExactError(sel, INVALID_PQC_SIGNATURE))\n    run.fail(\n      \"ARM-11\"", "  if (false)\n    run.fail(\n      \"ARM-11\""],
+  ["A-16 ARM-3 lock code not compared", ARM, "  if (!maskedRuntimeEqual(await r.code(plan.lock, run.block), build.lock)) {", "  if (false) {"],
+  ["A-17 ARM-4 proxy code not compared", ARM, "  if (!maskedRuntimeEqual(proxyCode, build.proxy)) {", "  if (false) {"],
+  ["A-18 masked comparison ignores code", ARM, "    if (masked[i] === 0 && a.slice(2 * i, 2 * i + 2) !== b.slice(2 * i, 2 * i + 2)) return false;\n", ""],
+  ["A-19 revert data accepted unchecked", ARM, '        typeof raw === "string" && /^0x[0-9a-fA-F]*$/.test(raw) ? (raw as Hex) : undefined;', "        raw as Hex;"],
+  ["A-20 ARM-10 stale read block accepted", ARM, "  if (run.block <= BigInt(before.block))\n", "  if (false)\n"],
+  // SG2R R-M04: the proxy's immutable admin, and exact probe errors
+  ["A-22 ARM-4 immutable admin not compared", ARM, "  if (!same(slotAddress(effective)!, plan.proxyAdmin)) {", "  if (false) {"],
+  ["A-23 immutable references may disagree", ARM, "      if (value !== undefined && v !== value) return undefined;\n", ""],
+  ["A-24 probe error matched by prefix only", ARM, "  return data.toLowerCase() === selector.toLowerCase();", "  return data.toLowerCase().startsWith(selector.toLowerCase());"],
+  ["A-21 twin may use another guardian", ARM, "  if (!same(twin.guardian, real.guardian) || !same(twin.guardianKeyHash, real.guardianKeyHash)) {", "  if (false) {"],
+];
+
+const SETS = {
+  signing: [SIGNING, ["test/approve.test.ts", "test/keyfile.test.ts", "test/fixtures.test.ts"]],
+  window: [WINDOW, ["test/window.test.ts", "test/reads.test.ts"]],
+  arming: [ARMING, ["test/arming.test.ts", "test/e2e/arming.e2e.ts"]],
+};
+// `node tools-mutants.mjs check`: every definition must still match its source exactly once (run before a campaign).
+if (process.argv[2] === "check") {
+  let bad = 0;
+  for (const [set, [list]] of Object.entries(SETS)) {
+    for (const [name, file, from] of list) {
+      const src = fs.readFileSync(file, "utf8");
+      // counted exactly as applyOnce counts (a RegExp pattern is matched globally)
+      const n = typeof from === "string" ? src.split(from).length - 1 : (src.match(new RegExp(from, "g")) ?? []).length;
+      if (n !== 1) {
+        bad++;
+        console.log(`${set} | ${name} | pattern matched ${n} times in ${file}`);
+      }
+    }
+    console.log(`${set}: ${list.length} definitions checked`);
+  }
+  process.exit(bad === 0 ? 0 : 1);
+}
+const chosen = SETS[process.argv[2]];
+if (!chosen) throw new Error("usage: node tools-mutants.mjs signing|window|arming [name-filter-regex]");
+const [mutants, tests] = chosen;
+const limit = timeoutMs(600_000);
+const only = process.argv[3] ? new RegExp(process.argv[3]) : undefined;
+const selected = mutants.filter(([name]) => !only || only.test(name));
+const testArgs = ["--no-install", "tsx", "--test", "--test-reporter=tap", "--test-timeout=300000", ...tests];
+
+// baseline: the unmutated suite must pass, or no verdict means anything
+const base = nodeVerdict(runChild("npx", testArgs, limit));
+if (base.verdict !== "SURVIVED") {
+  console.log(`BASELINE | ${base.verdict} ${base.detail}\nINCOMPLETE: the baseline did not pass; no mutant was run`);
+  process.exit(1);
+}
+console.log(`BASELINE | ${base.detail} passed`);
+
+const tally = new Tally();
+withSources([...new Set(selected.map(([, f]) => f))], (original, restore) => {
+  for (const [name, file, from, to] of selected) {
+    restore();
+    const m = applyOnce(original(file), from, to);
+    if (m.error) {
+      tally.record(name, { verdict: "INVALID", detail: m.error });
+      continue;
+    }
+    fs.writeFileSync(file, m.out);
+    const r = runChild("npx", testArgs, limit);
+    restore();
+    tally.record(name, nodeVerdict(r, base.summary), r.seconds);
+  }
+});
+tally.finish();

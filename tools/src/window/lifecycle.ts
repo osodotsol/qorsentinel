@@ -30,12 +30,13 @@ export class WindowError extends Error {
 }
 
 /**
- * What is known about a transaction after a failure.
+ * What is known about a transaction after a failure. Every state except `not-sent` rests on what the endpoint said,
+ * and the endpoint is untrusted (T-31): it is believed only when it answers about exactly our hash (SG2-M01).
  *  not-sent                 nothing was handed to the endpoint
- *  refused-before-execution the node refused it at its first check; nothing was applied
- *  rejected-by-chain        it was put in a block and failed
- *  outcome-unknown          it was handed over and there is no definite answer
- *  applied-unconfirmed      the chain reported success, but reading the result back failed or did not match
+ *  refused-before-execution the endpoint SAYS it refused the transaction at its first check (CheckTx)
+ *  rejected-by-chain        the endpoint reported a failed execution for exactly our hash
+ *  outcome-unknown          it was handed over and there is no trustworthy answer (none, or about another hash)
+ *  applied-unconfirmed      the chain reported success for our hash, but reading the result back failed or did not match
  */
 export type BroadcastState =
   | "not-sent"
@@ -48,9 +49,11 @@ export class BroadcastError extends WindowError {
   override name = "BroadcastError";
   constructor(
     readonly state: BroadcastState,
-    /** Present whenever the bytes were handed to the endpoint. */
+    /** Present whenever the bytes were handed to the endpoint: SHA-256 of exactly those bytes, computed locally. */
     readonly txHash: string | undefined,
     message: string,
+    /** The hash the endpoint answered with, when it differs from `txHash` (never trusted). */
+    readonly responseHash?: string,
   ) {
     super(message);
   }
@@ -59,8 +62,8 @@ export class BroadcastError extends WindowError {
 /** The outcome of a broadcast could not be determined. Read the chain before doing anything else. */
 export class UnknownOutcomeError extends BroadcastError {
   override name = "UnknownOutcomeError";
-  constructor(txHash: string, message: string) {
-    super("outcome-unknown", txHash, message);
+  constructor(txHash: string, message: string, responseHash?: string) {
+    super("outcome-unknown", txHash, message, responseHash);
   }
 }
 
@@ -163,6 +166,7 @@ export function openMessage(plan: OpenPlan): ReturnType<typeof openEvmWindowMsg>
 
 export type Signer = Pick<EthNativeSigner, "address" | "signAndBroadcast">;
 export type Transport = Parameters<EthNativeSigner["signAndBroadcast"]>[0];
+type DeliverResponse = Awaited<ReturnType<Transport["broadcastTx"]>>;
 
 export interface Wire {
   signer: Signer;
@@ -203,27 +207,51 @@ export interface TxResult {
   window: EvmWindow;
 }
 
+/** A printable form of an endpoint-supplied hash: never echo arbitrary text into reports. */
+function describeHash(value: unknown): string {
+  if (typeof value !== "string") return "none";
+  return /^[0-9A-Za-z]{1,128}$/.test(value) ? value : "malformed";
+}
+
+const HASH = /^[0-9A-F]{64}$/;
+
 async function send(
   wire: Wire,
   info: { accountNumber: bigint; sequence: bigint },
   message: ReturnType<typeof closeEvmWindowMsg>,
 ): Promise<{ hash: string; height: number | undefined }> {
   let hash: string | undefined;
+  let secondHandOver = false;
+  // What the endpoint itself answered, captured here so that classification never depends on how the signer or the
+  // SDK re-packages it (the SDK copies the endpoint's hash into its errors, whatever that hash is).
+  let reply: { answered: DeliverResponse } | { threw: unknown } | undefined;
   // Observe the bytes on their way out. At most one hand-over per call, whatever the signer does.
   const transport: Transport = {
     broadcastTx: async (bytes, timeoutMs, pollIntervalMs) => {
-      if (hash !== undefined) throw new Error("refusing to hand over a second transaction");
+      if (hash !== undefined) {
+        secondHandOver = true;
+        throw new Error("refusing to hand over a second transaction");
+      }
       hash = txHashOf(bytes);
       try {
         wire.onSubmit?.(hash);
       } catch {
         // reporting must never stop or duplicate the broadcast
       }
-      return wire.transport.broadcastTx(bytes, timeoutMs, pollIntervalMs);
+      try {
+        const answered = await wire.transport.broadcastTx(bytes, timeoutMs, pollIntervalMs);
+        reply = { answered };
+        return answered;
+      } catch (e) {
+        reply = { threw: e };
+        throw e;
+      }
     },
   };
 
-  let result;
+  let result: DeliverResponse | undefined;
+  let signerError: unknown;
+  let signerFailed = false;
   try {
     result = await wire.signer.signAndBroadcast(transport, {
       chainId: NETWORK.cosmosChainId,
@@ -233,45 +261,81 @@ async function send(
       messages: [message],
     });
   } catch (e) {
-    const text = e instanceof Error ? e.message.slice(0, 400) : "unknown error";
-    if (hash === undefined) {
-      throw new BroadcastError("not-sent", undefined, `nothing was sent: ${text}`);
-    }
-    // Refused when the node first checked it (for example a stale sequence): it was never put in a block.
+    signerFailed = true;
+    signerError = e;
+  }
+  const text = (e: unknown): string =>
+    e instanceof Error ? e.message.slice(0, 400) : "unknown error";
+
+  if (hash === undefined) {
+    throw new BroadcastError(
+      "not-sent",
+      undefined,
+      signerFailed
+        ? `nothing was sent: ${text(signerError)}`
+        : "the signer returned without sending anything",
+    );
+  }
+  const unknown = (why: string, responseHash?: string): UnknownOutcomeError =>
+    new UnknownOutcomeError(
+      hash!,
+      `tx ${hash} was handed to the endpoint and its outcome is unknown (${why}). Do NOT resend: look up this hash and read the window status and account sequence from an independent source first`,
+      responseHash,
+    );
+
+  if (secondHandOver)
+    throw unknown("the signer tried to hand over a second transaction, which was refused");
+  if (reply === undefined) throw unknown("the endpoint never answered");
+  if ("threw" in reply) {
+    const e = reply.threw;
+    // The endpoint SAYS it refused the transaction at its first check. That is a claim, not proof (T-31).
     if (e instanceof BroadcastTxError) {
       throw new BroadcastError(
         "refused-before-execution",
         hash,
-        `tx ${hash} was refused before execution (code ${e.code}); nothing was applied: ${text}`,
+        `the endpoint reported that it refused tx ${hash} at its first check (code ${e.code}): ${text(e)}. This is the endpoint's claim: before planning again, confirm from an independent source that the account sequence is still ${info.sequence} and no window changed`,
       );
     }
-    // A delivery failure carries a transaction hash: the chain saw it and rejected it.
-    if (typeof e === "object" && e !== null && "transactionHash" in e) {
-      throw new BroadcastError("rejected-by-chain", hash, `the chain rejected tx ${hash}: ${text}`);
-    }
-    throw new UnknownOutcomeError(
-      hash,
-      `tx ${hash} was handed to the endpoint and its outcome is unknown (${text}). Do NOT resend: look up the hash and read the window status and account sequence first`,
+    throw unknown(text(e));
+  }
+
+  const answered = reply.answered as unknown;
+  // The endpoint is untrusted (T-31): after the hand-over, an answer we cannot read is "unknown", never a crash
+  // (which the command line would report as exit 1, "nothing applied") (SG2R R-M01).
+  if (typeof answered !== "object" || answered === null)
+    throw unknown("the endpoint gave no readable answer");
+  const { transactionHash: reported, code, height } = answered as Partial<Record<string, unknown>>;
+  // Only an answer about exactly our bytes says anything about them (SG2-M01).
+  if (
+    typeof reported !== "string" ||
+    !HASH.test(reported.toUpperCase()) ||
+    reported.toUpperCase() !== hash
+  ) {
+    throw unknown(
+      `the endpoint answered with hash ${describeHash(reported)}, not ${hash}`,
+      describeHash(reported),
     );
   }
-  if (hash === undefined) {
-    throw new BroadcastError("not-sent", undefined, "the signer returned without sending anything");
-  }
-  if (result.code !== 0) {
+  // A DeliverTx answer (pinned Stargate type) has a non-negative integer code and the positive height of the block
+  // that included the transaction. Anything else says nothing reliable about our bytes.
+  if (typeof code !== "number" || !Number.isSafeInteger(code) || code < 0)
+    throw unknown("the endpoint answered without a valid result code");
+  if (typeof height !== "number" || !Number.isSafeInteger(height) || height <= 0)
+    throw unknown("the endpoint answered without a valid block height");
+  if (code !== 0) {
+    // Still the endpoint's report about exactly our hash, not independent proof (DEPLOYMENT §3a, exit 1).
     throw new BroadcastError(
       "rejected-by-chain",
       hash,
-      `the chain rejected tx ${hash} (code ${result.code})`,
+      `the chain rejected tx ${hash} at height ${height} (code ${code}${signerFailed ? `: ${text(signerError)}` : ""})`,
     );
   }
-  if (result.transactionHash.toUpperCase() !== hash) {
-    throw new BroadcastError(
-      "applied-unconfirmed",
-      hash,
-      `the endpoint reported hash ${result.transactionHash} for tx ${hash}. Do NOT resend: check both`,
-    );
-  }
-  return { hash, height: result.height };
+  // The endpoint reported success for our hash; anything else the signer does is unexpected.
+  if (signerFailed)
+    throw unknown(`the signer failed after a successful answer: ${text(signerError)}`);
+  if (result !== reply.answered)
+    throw unknown("the signer returned a result the endpoint did not give");
+  return { hash, height };
 }
 
 /**

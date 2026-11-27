@@ -1,0 +1,17 @@
+BASELINE | 50 tests passed
+J-10 expiry ignored | KILLED by 1 test(s), first: names each state [177s]
+J-11 minimum blocks ignored | KILLED by 1 test(s), first: ready only when scope, slots, value and remaining blocks all fit [172s]
+J-12 revert imitation accepted | KILLED by 1 test(s), first: a contract revert reason that imitates the chain is not a window rejection [172s]
+J-13 network not checked | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [171s]
+J-14 in-flight nonce ignored | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [165s]
+J-15 live window silently replaced | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [169s]
+J-16 dead target accepted | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [166s]
+J-17 stale plan sent | KILLED by 1 test(s), first: refuses to send if the nonce moved after the plan, or the key is not the sender [168s]
+J-18 read-back scope not checked | KILLED by 1 test(s), first: read-back must match the requested window exactly [182s]
+J-19 native-only read-back ignored | KILLED by 1 test(s), first: read-back must match the requested window exactly [180s]
+J-20 unknown outcome treated as a plain error | KILLED by 7 test(s), first: an unknown broadcast outcome keeps the hash, is reported and never resent [103s]
+J-21 close sends with no window | KILLED by 1 test(s), first: close sends nothing when there is no window; otherwise closes and advances the nonce [162s]
+J-22 guardian key accepted | KILLED by 1 test(s), first: loads the account; refuses a guardian key file and bad contents with fixed messages [161s]
+J-23 dry run accepts a key flag | KILLED by 1 test(s), first: broadcasting needs --broadcast, a key file and confirmation [147s]
+J-24 broadcast without confirmation | KILLED by 1 test(s), first: broadcasting needs --broadcast, a key file and confirmation [151s]
+TOTAL 15: killed 15, survived 0, invalid 0, timeout 0, broken 0

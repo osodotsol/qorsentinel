@@ -1,0 +1,1038 @@
+{
+  "mutant_count": 52,
+  "mutant_hash": 13617111629298510187,
+  "results": [
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 1958,
+          "hi": 2043
+        },
+        "mutation": {
+          "FunctionBody": "{}"
+        },
+        "original": "{\n        if (owner_ == address(0)) revert ZeroOwner();\n        owner = owner_;\n    }",
+        "source_line": "function initialize(address owner_) external initializer {",
+        "line_number": 35,
+        "column_number": 62
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 1972,
+          "hi": 1992
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "owner_ < address(0)"
+          }
+        },
+        "original": "owner_ == address(0)",
+        "source_line": "if (owner_ == address(0)) revert ZeroOwner();",
+        "line_number": 36,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 1972,
+          "hi": 1992
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "owner_ > address(0)"
+          }
+        },
+        "original": "owner_ == address(0)",
+        "source_line": "if (owner_ == address(0)) revert ZeroOwner();",
+        "line_number": 36,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 1972,
+          "hi": 1992
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "owner_ <= address(0)"
+          }
+        },
+        "original": "owner_ == address(0)",
+        "source_line": "if (owner_ == address(0)) revert ZeroOwner();",
+        "line_number": 36,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 1972,
+          "hi": 1992
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "owner_ >= address(0)"
+          }
+        },
+        "original": "owner_ == address(0)",
+        "source_line": "if (owner_ == address(0)) revert ZeroOwner();",
+        "line_number": 36,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 1972,
+          "hi": 1992
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "owner_ != address(0)"
+          }
+        },
+        "original": "owner_ == address(0)",
+        "source_line": "if (owner_ == address(0)) revert ZeroOwner();",
+        "line_number": 36,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2154,
+          "hi": 2288
+        },
+        "mutation": {
+          "FunctionBody": "{}"
+        },
+        "original": "{\n        balanceOf[msg.sender] += msg.value;\n        totalDeposits += msg.value;\n        emit Deposited(msg.sender, msg.value);\n    }",
+        "source_line": "function deposit() external payable virtual {",
+        "line_number": 41,
+        "column_number": 49
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2164,
+          "hi": 2198
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "balanceOf[msg.sender] >>= msg.value"
+          }
+        },
+        "original": "balanceOf[msg.sender] += msg.value",
+        "source_line": "balanceOf[msg.sender] += msg.value;",
+        "line_number": 42,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2164,
+          "hi": 2198
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "balanceOf[msg.sender] <<= msg.value"
+          }
+        },
+        "original": "balanceOf[msg.sender] += msg.value",
+        "source_line": "balanceOf[msg.sender] += msg.value;",
+        "line_number": 42,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2164,
+          "hi": 2198
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "balanceOf[msg.sender] &= msg.value"
+          }
+        },
+        "original": "balanceOf[msg.sender] += msg.value",
+        "source_line": "balanceOf[msg.sender] += msg.value;",
+        "line_number": 42,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2164,
+          "hi": 2198
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "balanceOf[msg.sender] |= msg.value"
+          }
+        },
+        "original": "balanceOf[msg.sender] += msg.value",
+        "source_line": "balanceOf[msg.sender] += msg.value;",
+        "line_number": 42,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2164,
+          "hi": 2198
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "balanceOf[msg.sender] ^= msg.value"
+          }
+        },
+        "original": "balanceOf[msg.sender] += msg.value",
+        "source_line": "balanceOf[msg.sender] += msg.value;",
+        "line_number": 42,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2164,
+          "hi": 2198
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "balanceOf[msg.sender] -= msg.value"
+          }
+        },
+        "original": "balanceOf[msg.sender] += msg.value",
+        "source_line": "balanceOf[msg.sender] += msg.value;",
+        "line_number": 42,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2164,
+          "hi": 2198
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "balanceOf[msg.sender] *= msg.value"
+          }
+        },
+        "original": "balanceOf[msg.sender] += msg.value",
+        "source_line": "balanceOf[msg.sender] += msg.value;",
+        "line_number": 42,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2164,
+          "hi": 2198
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "balanceOf[msg.sender] /= msg.value"
+          }
+        },
+        "original": "balanceOf[msg.sender] += msg.value",
+        "source_line": "balanceOf[msg.sender] += msg.value;",
+        "line_number": 42,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2164,
+          "hi": 2198
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "balanceOf[msg.sender] %= msg.value"
+          }
+        },
+        "original": "balanceOf[msg.sender] += msg.value",
+        "source_line": "balanceOf[msg.sender] += msg.value;",
+        "line_number": 42,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2208,
+          "hi": 2234
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "totalDeposits >>= msg.value"
+          }
+        },
+        "original": "totalDeposits += msg.value",
+        "source_line": "totalDeposits += msg.value;",
+        "line_number": 43,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2208,
+          "hi": 2234
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "totalDeposits <<= msg.value"
+          }
+        },
+        "original": "totalDeposits += msg.value",
+        "source_line": "totalDeposits += msg.value;",
+        "line_number": 43,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2208,
+          "hi": 2234
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "totalDeposits &= msg.value"
+          }
+        },
+        "original": "totalDeposits += msg.value",
+        "source_line": "totalDeposits += msg.value;",
+        "line_number": 43,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2208,
+          "hi": 2234
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "totalDeposits |= msg.value"
+          }
+        },
+        "original": "totalDeposits += msg.value",
+        "source_line": "totalDeposits += msg.value;",
+        "line_number": 43,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2208,
+          "hi": 2234
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "totalDeposits ^= msg.value"
+          }
+        },
+        "original": "totalDeposits += msg.value",
+        "source_line": "totalDeposits += msg.value;",
+        "line_number": 43,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2208,
+          "hi": 2234
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "totalDeposits -= msg.value"
+          }
+        },
+        "original": "totalDeposits += msg.value",
+        "source_line": "totalDeposits += msg.value;",
+        "line_number": 43,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2208,
+          "hi": 2234
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "totalDeposits *= msg.value"
+          }
+        },
+        "original": "totalDeposits += msg.value",
+        "source_line": "totalDeposits += msg.value;",
+        "line_number": 43,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2208,
+          "hi": 2234
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "totalDeposits /= msg.value"
+          }
+        },
+        "original": "totalDeposits += msg.value",
+        "source_line": "totalDeposits += msg.value;",
+        "line_number": 43,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2208,
+          "hi": 2234
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "totalDeposits %= msg.value"
+          }
+        },
+        "original": "totalDeposits += msg.value",
+        "source_line": "totalDeposits += msg.value;",
+        "line_number": 43,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2396,
+          "hi": 2761
+        },
+        "mutation": {
+          "FunctionBody": "{}"
+        },
+        "original": "{\n        uint256 available = balanceOf[msg.sender];\n        if (amount > available) revert InsufficientBalance(amount, available);\n        balanceOf[msg.sender] = available - amount;\n        totalDeposits -= amount;\n        emit Withdrawn(msg.sender, amount);\n        (bool ok,) = msg.sender.call{value: amount}(\"\");\n        if (!ok) revert TransferFailed();\n    }",
+        "source_line": "function withdraw(uint256 amount) external {",
+        "line_number": 48,
+        "column_number": 48
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2461,
+          "hi": 2479
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "amount < available"
+          }
+        },
+        "original": "amount > available",
+        "source_line": "if (amount > available) revert InsufficientBalance(amount, available);",
+        "line_number": 50,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2461,
+          "hi": 2479
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "amount <= available"
+          }
+        },
+        "original": "amount > available",
+        "source_line": "if (amount > available) revert InsufficientBalance(amount, available);",
+        "line_number": 50,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2461,
+          "hi": 2479
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "amount >= available"
+          }
+        },
+        "original": "amount > available",
+        "source_line": "if (amount > available) revert InsufficientBalance(amount, available);",
+        "line_number": 50,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2461,
+          "hi": 2479
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "amount == available"
+          }
+        },
+        "original": "amount > available",
+        "source_line": "if (amount > available) revert InsufficientBalance(amount, available);",
+        "line_number": 50,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2461,
+          "hi": 2479
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "amount != available"
+          }
+        },
+        "original": "amount > available",
+        "source_line": "if (amount > available) revert InsufficientBalance(amount, available);",
+        "line_number": 50,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "available >> amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "available << amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "available & amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "available | amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "available ^ amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "available + amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "available ** amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "available * amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "available / amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2560,
+          "hi": 2578
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "available % amount"
+          }
+        },
+        "original": "available - amount",
+        "source_line": "balanceOf[msg.sender] = available - amount;",
+        "line_number": 51,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2588,
+          "hi": 2611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "totalDeposits >>= amount"
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2588,
+          "hi": 2611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "totalDeposits &= amount"
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2588,
+          "hi": 2611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "totalDeposits <<= amount"
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2588,
+          "hi": 2611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "totalDeposits |= amount"
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2588,
+          "hi": 2611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "totalDeposits += amount"
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2588,
+          "hi": 2611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "totalDeposits ^= amount"
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2588,
+          "hi": 2611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "totalDeposits *= amount"
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2588,
+          "hi": 2611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "totalDeposits /= amount"
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2588,
+          "hi": 2611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "totalDeposits %= amount"
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2605,
+          "hi": 2611
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "totalDeposits -= amount",
+        "source_line": "totalDeposits -= amount;",
+        "line_number": 52,
+        "column_number": 9
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/demo/DemoVaultV1.sol",
+        "span": {
+          "lo": 2726,
+          "hi": 2729
+        },
+        "mutation": {
+          "UnaryOperator": {
+            "new_expression": "ok",
+            "resulting_op_kind": "Not"
+          }
+        },
+        "original": "!ok",
+        "source_line": "if (!ok) revert TransferFailed();",
+        "line_number": 55,
+        "column_number": 13
+      },
+      "Dead"
+    ]
+  ]
+}

@@ -1,0 +1,271 @@
+Compiling 68 files with Solc 0.8.28
+Solc 0.8.28 finished in 5.70s
+Compiler run successful!
+
+Ran 11 tests for test/scaffold/ScaffoldAssumptions.t.sol:ScaffoldAssumptionsTest
+[PASS] test_Scaffold_AdminCannotCallImplementationFunctionsThroughProxy() (gas: 326235)
+[PASS] test_Scaffold_CancunOpcodesAndChainIdAvailable() (gas: 370)
+[PASS] test_Scaffold_Erc1967SlotConstantsMatchDocs() (gas: 648)
+[PASS] test_Scaffold_GuardedReinitialiserRunsOnlyThroughUpgradeAndCall() (gas: 462134)
+[PASS] test_Scaffold_GuardedReinitialiserWithEmptyDataStaysUninitialised() (gas: 394260)
+[PASS] test_Scaffold_ImplementationInitializersAreDisabled() (gas: 223856)
+[PASS] test_Scaffold_InitializableSlotMatchesErc7201Derivation() (gas: 482)
+[PASS] test_Scaffold_PrecompileAddressesAreLowercaseConstants() (gas: 308)
+[PASS] test_Scaffold_ProxyAdminOwnershipIsSingleStep() (gas: 41517)
+[PASS] test_Scaffold_ProxyCreatesItsOwnProxyAdminOwnedByInitialOwner() (gas: 36517)
+[PASS] test_Scaffold_UnguardedReinitialiserIsCallableByAnyone() (gas: 369301)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 2.89ms (1.43ms CPU time)
+
+Ran 18 tests for test/unit/DemoVaults.t.sol:DemoVaultsTest
+[PASS] test_DemoImplementations_PassStaticCompatibilityScan() (gas: 1466583)
+[PASS] test_MaliciousV2_HasDifferentCodeHashFromV2() (gas: 20095)
+[PASS] test_MaliciousV2_LetsAnyoneDrainOnceInstalled() (gas: 255336)
+[PASS] test_NoDemoFunctionWritesErc1967Slots() (gas: 596754)
+[PASS] test_RecorderDetectsAProtectedSlotWrite() (gas: 812216)
+[PASS] test_RevertWhen_InitialiseWithZeroOwner() (gas: 113631)
+[PASS] test_RevertWhen_InitialisingImplementationsDirectly() (gas: 121375)
+[PASS] test_RevertWhen_InitialisingProxyASecondTime() (gas: 141928)
+[PASS] test_RevertWhen_PayoutRecipientRejectsValue_StateRollsBack() (gas: 415853)
+[PASS] test_RevertWhen_WithdrawingMoreThanOwnBalance() (gas: 184414)
+[PASS] test_StaticScan_FlagsRealHazards() (gas: 14485)
+[PASS] test_StorageLayout_V1StateSurvivesUpgradeBitForBit() (gas: 353471)
+[PASS] test_UupsAndUpgradeSelectorsAreNotReachableThroughTheProxy() (gas: 164671)
+[PASS] test_V1_DepositAndWithdraw() (gas: 254602)
+[PASS] test_V1_InitialisedOnceAtDeployment() (gas: 41114)
+[PASS] test_V2_CapEnforcedAndFailClosedWithoutInit() (gas: 110590)
+[PASS] test_V2_DepositCap() (gas: 335534)
+[PASS] test_Withdraw_ReentrancyCannotOverWithdraw() (gas: 979380)
+Suite result: ok. 18 passed; 0 failed; 0 skipped; finished in 12.93ms (9.78ms CPU time)
+
+Ran 7 tests for test/regression/SG2Regression.t.sol:SG2RegressionTest
+[PASS] test_Regression_SG2L01_ConstructorQueriesExactlyTheGuardian() (gas: 3494406)
+[PASS] test_Regression_SG2L01_ConstructorRefusesWhenOnlyAnotherAccountIsValid() (gas: 1794192)
+[PASS] test_Regression_SG2L01_ExecutionQueriesExactlyTheGuardian() (gas: 2876587)
+[PASS] test_Regression_SG2L01_ExecutionRefusesWhenOnlyAnotherAccountIsValid() (gas: 5198341)
+[PASS] test_Regression_SG2L01_StatusProbeUsesTheRegisteredKeyOnlyAtExactLength() (gas: 7422348)
+[PASS] test_Regression_SG2L01_StatusReportsTheGuardiansEntry() (gas: 5085061)
+[PASS] test_Regression_SG2_KeyStatusShorterThanTheHeadIsMalformed() (gas: 3701413)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 27.15ms (15.66ms CPU time)
+
+Ran 10 tests for test/integration/UpgradeLockVault.t.sol:UpgradeLockVaultTest
+[PASS] test_Attack_MaliciousV2CannotBeInstalledWithoutApproval() (gas: 4717868)
+[PASS] test_Contrast_UnarmedProxyLosesEverythingToTheClassicalAdmin() (gas: 856107)
+[PASS] test_Documented_SlotGuaranteeNeedsCompatibleImpl() (gas: 3974345)
+[PASS] test_I05_BeforeUpgradeNoOneCanInitialiseV2() (gas: 219979)
+[PASS] test_I06_AfterApprovedInitNobodyCanReinitialise() (gas: 2204394)
+[PASS] test_I07_EmptyCalldataFailsClosedAndOnlyAnApprovalRepairs() (gas: 4321814)
+[PASS] test_I08_ImplementationsRejectDirectInitialisation() (gas: 87338)
+[PASS] test_I09_FrontRunAttemptsFail() (gas: 2054816)
+[PASS] test_I10_SecondInitialisationViaApprovalReverts() (gas: 4419447)
+[PASS] test_LegitimateUpgrade_PreservesStateAndAppliesBoundInit() (gas: 2174298)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 80.48ms (38.25ms CPU time)
+
+Ran 43 tests for test/unit/PqcPrecompiles.t.sol:PqcPrecompilesTest
+[PASS] testFuzz_DecodeKeyStatus_AcceptedImpliesCanonical(bytes) (runs: 256, μ: 8549, ~: 8540)
+[PASS] testFuzz_DecodeKeyStatus_AcceptsEveryCanonicalEncoding(bool,uint8,uint256,uint8,bool) (runs: 256, μ: 360467, ~: 280149)
+[PASS] testFuzz_DecodeKeyStatus_LengthChangeRejected(uint256,uint256,bool) (runs: 256, μ: 452436, ~: 399463)
+[PASS] testFuzz_DecodeKeyStatus_SingleByteMutation(uint256,uint256,uint8,uint8) (runs: 256, μ: 334234, ~: 295706)
+[PASS] testFuzz_DecodeVerify(bytes) (runs: 256, μ: 7092, ~: 7090)
+[PASS] testFuzz_RequireValidSignature_ArbitraryReturn(bytes) (runs: 256, μ: 618935, ~: 611112)
+[PASS] testFuzz_TryKeyStatus_ArbitraryReturn(bytes) (runs: 256, μ: 103853, ~: 96027)
+[PASS] test_Constants_AddressesAndSizes() (gas: 683)
+[PASS] test_Constants_SelectorsMatchLiveAbi() (gas: 359)
+[PASS] test_DecodeVerify_RejectsWrongLengthDirectly() (gas: 34153)
+[PASS] test_GuardianKey_AcceptedWhenAllFlagsHold() (gas: 2568869)
+[PASS] test_KeyStatus_CanonicalEncodingAboveBoundRejected() (gas: 2655265)
+[PASS] test_KeyStatus_DirtyPaddingRejected() (gas: 392820)
+[PASS] test_KeyStatus_EncodesAccountArgument() (gas: 2614303)
+[PASS] test_KeyStatus_LegacyThreeOutputShapeRejected() (gas: 2577442)
+[PASS] test_KeyStatus_MaximumKeyWithinBoundAccepted() (gas: 882293)
+[PASS] test_KeyStatus_NonCanonicalMatrixRejected() (gas: 16948984)
+[PASS] test_KeyStatus_ObservedLiveShapesAccepted() (gas: 381575)
+[PASS] test_KeyStatus_UnalignedKeyWithZeroPaddingAccepted() (gas: 13834)
+[PASS] test_OverBoundReturn_NothingIsDecoded() (gas: 104991)
+[PASS] test_Regression_QSF05_LenientShapesRejectedThatAbiDecodeAccepts() (gas: 5810986)
+[PASS] test_RevertWhen_GasBelowVerifyPrecheck() (gas: 597668)
+[PASS] test_RevertWhen_KeyNotProven() (gas: 2371759)
+[PASS] test_RevertWhen_KeyNotRegistered() (gas: 2453429)
+[PASS] test_RevertWhen_KeyStatusPrecompileInactive() (gas: 29708)
+[PASS] test_RevertWhen_KeyWrongAlgorithm() (gas: 3718053)
+[PASS] test_RevertWhen_KeyWrongLength() (gas: 6338326)
+[PASS] test_RevertWhen_PrecompileConsumesAllGas() (gas: 4562113)
+[PASS] test_RevertWhen_PrecompileReverts() (gas: 3603018)
+[PASS] test_RevertWhen_PrecompilesReturnEmptyData() (gas: 618633)
+[PASS] test_RevertWhen_ReturnExceedsBound() (gas: 1379666)
+[PASS] test_RevertWhen_SignatureLengthWrong() (gas: 2714647)
+[PASS] test_RevertWhen_VerifyPrecompileInactive() (gas: 1051688)
+[PASS] test_RevertWhen_VerifyPubkeyLengthWrong() (gas: 986189)
+[PASS] test_RevertWhen_VerifyReturnHasWrongLength() (gas: 5595861)
+[PASS] test_RevertWhen_VerifyReturnsFalse() (gas: 589942)
+[PASS] test_RevertWhen_VerifyWordIsNotBoolean() (gas: 2327952)
+[PASS] test_TryFunctions_NeverRevertOnAnyBehaviour() (gas: 1073397789)
+[PASS] test_VerifyPrecheck_MatchesDocumentedCost() (gas: 1685938)
+[PASS] test_Verify_CanonicalTrueAndFalse() (gas: 1169267)
+[PASS] test_Verify_NeverUsesSdkArgumentOrder() (gas: 814315)
+[PASS] test_Verify_SucceedsWithRealisticGas() (gas: 606974)
+[PASS] test_Verify_UsesPrecompileArgumentOrder() (gas: 1356318)
+Suite result: ok. 43 passed; 0 failed; 0 skipped; finished in 1.06s (1.08s CPU time)
+
+Ran 14 tests for test/t2/GenuineSignatures.t.sol:GenuineSignaturesTest
+[PASS] test_T2_ContractMessagesEqualSignedMessages() (gas: 183297912)
+[PASS] test_T2_DomainSeparation() (gas: 110599998)
+[PASS] test_T2_FixtureRuntimesMatchTheBuild() (gas: 15477)
+[PASS] test_T2_ModifiedDeadlineRejected() (gas: 34715605)
+[PASS] test_T2_ReplayAfterExecutionRejectedAsSdkRejects() (gas: 42468336)
+[PASS] test_T2_TamperedPublicKeyRejected() (gas: 35666304)
+[PASS] test_T2_VerifierAcceptsExactlyTheSdkValidTriples() (gas: 511142338)
+[PASS] test_TCG02_GenuineSignatureOfAnotherRegisteredKeyRejectedByPin() (gas: 28195083)
+[PASS] test_TCN02_AttackerKeySignatureRejected() (gas: 34716089)
+[PASS] test_TCN03_GenuineSignatureForAnotherImplementationRejected() (gas: 34715541)
+[PASS] test_TCN05_GenuineSignatureWithModifiedCalldataRejected() (gas: 34708730)
+[PASS] test_TCN10_BitFlippedGenuineSignaturesRejected() (gas: 103756467)
+[PASS] test_TCP04_DeterministicSignatureAlsoAccepted() (gas: 69240011)
+[PASS] test_TCP04_GenuineApprovalExecutesThenGenuineRollback() (gas: 54728951)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 1.93s (1.52s CPU time)
+
+Ran 43 tests for test/unit/UpgradeLock.t.sol:UpgradeLockTest
+[PASS] testFuzz_RevertWhen_SignatureBitFlipped(uint256,uint8) (runs: 256, μ: 1967848, ~: 1968036)
+[PASS] testFuzz_RevertWhen_SubmittedFieldsDiffer(bytes,uint256) (runs: 256, μ: 1969892, ~: 1970826)
+[PASS] test_ApprovalViews_MatchLibraryAndCurrentCode() (gas: 352583)
+[PASS] test_Constructor_BindsEverythingImmutably() (gas: 220006)
+[PASS] test_Deadline_ExactTimestampAccepted() (gas: 1978225)
+[PASS] test_ExecuteUpgrade_BoundInitRunsExactlyOnce() (gas: 3948496)
+[PASS] test_ExecuteUpgrade_SequentialApprovals() (gas: 4210913)
+[PASS] test_ExecuteUpgrade_ValidApprovalUpgrades() (gas: 2042466)
+[PASS] test_Gas_ExecuteUpgrade_Breakdown() (gas: 3244623)
+[PASS] test_LowGas_NeverPartiallyExecutes() (gas: 10595708)
+[PASS] test_PermittedSubmission_SubmitterNeverChangesTheOutcome() (gas: 4278831)
+[PASS] test_RevertWhen_AnyoneCallsProxyUpgradeDirectly() (gas: 144682)
+[PASS] test_RevertWhen_ApprovalForAnotherLock() (gas: 4670087)
+[PASS] test_RevertWhen_ApprovalNamesAnotherProxyOrChain() (gas: 3676362)
+[PASS] test_RevertWhen_ApprovalReplayed() (gas: 2449796)
+[PASS] test_RevertWhen_ApprovalViewsForEoaOrOtherChain() (gas: 35166)
+[PASS] test_RevertWhen_CalldataModified() (gas: 2367110)
+[PASS] test_RevertWhen_CallerRoleIsIrrelevantForInvalidApprovals() (gas: 3321144)
+[PASS] test_RevertWhen_ConstructorArgumentsInvalid() (gas: 2532382)
+[PASS] test_RevertWhen_ConstructorGuardianNotRegisteredOrPrecompileDown() (gas: 3613081)
+[PASS] test_RevertWhen_ConstructorKeyDoesNotMatchPin() (gas: 657049)
+[PASS] test_RevertWhen_DeadlinePassed() (gas: 1660321)
+[PASS] test_RevertWhen_ExecutedOnAnotherChain() (gas: 1664320)
+[PASS] test_RevertWhen_FormerAdminCallsProxyAdminDirectly() (gas: 132018)
+[PASS] test_RevertWhen_GuardianKeyFlagsFail() (gas: 6306842)
+[PASS] test_RevertWhen_ImplementationCodeChangedAfterSigning() (gas: 1974415)
+[PASS] test_RevertWhen_ImplementationHasNoCode() (gas: 1246728)
+[PASS] test_RevertWhen_ImplementationSwapped() (gas: 1966675)
+[PASS] test_RevertWhen_InitializerReentersExecuteUpgrade() (gas: 3911819)
+[PASS] test_RevertWhen_InitializerReverts_EverythingRollsBack() (gas: 2238371)
+[PASS] test_RevertWhen_PrecompilesUnavailableOrMalformed() (gas: 8032058)
+[PASS] test_RevertWhen_ProxyAdminNotOwnedByLock_ThenSameApprovalWorksAfterArming() (gas: 5092223)
+[PASS] test_RevertWhen_RegistryKeyDiffersFromPin() (gas: 2962807)
+[PASS] test_RevertWhen_SignatureForged() (gas: 1487888)
+[PASS] test_RevertWhen_SignatureLengthWrong() (gas: 2362589)
+[PASS] test_RevertWhen_SignedByAnotherKey() (gas: 1954777)
+[PASS] test_RevertWhen_ValueSent() (gas: 1656727)
+[PASS] test_RotationMakesLockPermanentlyInert() (gas: 3933018)
+[PASS] test_Status_AllGreenWhenArmed() (gas: 231296)
+[PASS] test_Status_DiagnosticsEdgeCases() (gas: 5451982)
+[PASS] test_Status_NeverRevertsAndReportsEachFault() (gas: 1072726898)
+[PASS] test_Surface_BytecodeHasNoDelegatecallSelfdestructOrCreate() (gas: 2593231)
+[PASS] test_Surface_NoOtherMutatingEntryPoints() (gas: 259125)
+Suite result: ok. 43 passed; 0 failed; 0 skipped; finished in 2.09s (2.21s CPU time)
+
+Ran 5 tests for test/invariant/UpgradeLockInvariants.t.sol:UpgradeLockHandlerActivityTest
+[PASS] test_Handler_ScriptedAdversarialSequenceExercisesEverything() (gas: 87694904)
+[PASS] test_Handler_SeededRandomCampaign_1() (gas: 613042571)
+[PASS] test_Handler_SeededRandomCampaign_2() (gas: 667148275)
+[PASS] test_Handler_SeededRandomCampaign_3() (gas: 587940734)
+[PASS] test_Handler_SeededRandomCampaign_4() (gas: 658348386)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 2.09s (4.72s CPU time)
+
+Ran 17 tests for test/fuzz/UpgradeLockFuzz.t.sol:UpgradeLockFuzzTest
+[PASS] testFuzz_FZ01_ApprovalForAnotherNonceNeverUpgrades(uint256,uint256,bool) (runs: 256, μ: 2006142, ~: 2005155)
+[PASS] testFuzz_FZ01_ArbitrarySignatureNeverUpgrades(bytes) (runs: 256, μ: 475536, ~: 475336)
+[PASS] testFuzz_FZ01_OnlyTheExactApprovedTupleUpgrades(uint8,address,bytes,uint256,bytes) (runs: 256, μ: 656329, ~: 554620)
+[PASS] testFuzz_FZ02_MutatedRegisteredKeyRejectedByPin(uint256,uint8,bool) (runs: 256, μ: 2007010, ~: 2223000)
+[PASS] testFuzz_FZ02_SingleByteMutatedMessageSignatureRejected(uint256,uint8) (runs: 256, μ: 3098767, ~: 3099108)
+[PASS] testFuzz_FZ02_TruncatedOrExtendedMessageRejected(uint256,bytes,bool) (runs: 256, μ: 2017938, ~: 1948744)
+[PASS] testFuzz_FZ03_ArbitraryKeyStatusReturnSucceedsOnlyForCanonicalPinnedKey(bytes) (runs: 256, μ: 1122713, ~: 1121668)
+[PASS] testFuzz_FZ03_ArbitraryVerifyReturnSucceedsOnlyForCanonicalTrue(bytes) (runs: 256, μ: 923871, ~: 916057)
+[PASS] testFuzz_FZ03_EveryFaultCombinationFailsClosed(uint8,uint8) (runs: 256, μ: 1960807, ~: 987800)
+[PASS] testFuzz_FZ03_KeyStatusFlagsAndKeyMustAllMatch(bool,uint8,bool,uint8,bytes) (runs: 256, μ: 1066710, ~: 956812)
+[PASS] testFuzz_FZ03_VerifyReturnBombRejected(uint256) (runs: 256, μ: 924761, ~: 912435)
+[PASS] testFuzz_FZ03_VerifyTrueWithJunkRejected(bytes,bool) (runs: 256, μ: 961110, ~: 943784)
+[PASS] testFuzz_FZ03_VerifyWordOnlyOneIsTrue(uint256) (runs: 256, μ: 915825, ~: 915702)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part1() (gas: 378050675)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part2() (gas: 378050701)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part3() (gas: 378052928)
+[PASS] test_FZ02_EveryByteOfTheMessageIsBound_Part4() (gas: 368302835)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 2.09s (8.06s CPU time)
+
+Ran 10 tests for test/regression/K1Regression.t.sol:K1RegressionTest
+[PASS] test_Regression_K1T01_StatusOwnerReturnMustBeExactlyOneCleanWord() (gas: 926428)
+[PASS] test_Regression_K1T03_CtorChainMismatchBothDirections() (gas: 476481)
+[PASS] test_Regression_K1T03_CtorKeyPinMismatchBothOrderings() (gas: 772263)
+[PASS] test_Regression_K1T03_DecoderRejectsAnyTwoDirtyHeadWords() (gas: 1323532)
+[PASS] test_Regression_K1T03_LibraryRejectsOverlongPublicKey() (gas: 15225)
+[PASS] test_Regression_K1T03_StatusKeyMatchesPinIsEqualityNotOrdering() (gas: 18037448)
+[PASS] test_Regression_K1T03_StatusOtherOwnersSmallerAndLarger() (gas: 463048)
+[PASS] test_Regression_K1T03_StatusReportsTheNonce() (gas: 248077)
+[PASS] test_Regression_K1T03_StatusShortOwnerReturnForAnAddressEndingInZero() (gas: 904405)
+[PASS] test_Regression_K1T03_ViewsRejectALargerChainId() (gas: 402614)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 2.09s (12.35ms CPU time)
+
+Ran 1 test for test/invariant/UpgradeLockInvariants.t.sol:UpgradeLockInvariantsTest
+[PASS]
+UpgradeLockInvariantsTest invariants:
+[PASS] invariant_IV01_ImplementationIsAlwaysTheLastAuthorisedUpgrade
+[PASS] invariant_IV02_NonceCountsExactlyTheSuccessfulUpgrades
+[PASS] invariant_IV03_ProxyAdminOwnerIsAlwaysTheLock
+[PASS] invariant_IV04_VaultStateSurvivesUpgradesAndRollbacks
+ UpgradeLockInvariantsTest invariants (runs: 64, calls: 2048, reverts: 0)
+
+╭-------------+-------------------+-------+---------+----------╮
+| Contract    | Selector          | Calls | Reverts | Discards |
++==============================================================+
+| LockHandler | attackAdmin       | 166   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackExpired     | 147   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackFault       | 147   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackForged      | 153   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackFutureNonce | 170   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackMutated     | 177   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackProxy       | 151   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackReplay      | 148   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | attackValue       | 179   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | deposit           | 137   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | upgradeApproved   | 160   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | warp              | 161   | 0       | 0        |
+|-------------+-------------------+-------+---------+----------|
+| LockHandler | withdraw          | 152   | 0       | 0        |
+╰-------------+-------------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.89s (3.88s CPU time)
+
+Ran 14 tests for test/unit/ApprovalMessage.t.sol:ApprovalMessageTest
+[PASS] testFuzz_DistinctApprovalsGiveDistinctMessages((uint256,address,address,address,bytes32,bytes32,uint256,uint256),(uint256,address,address,address,bytes32,bytes32,uint256,uint256)) (runs: 256, μ: 160768, ~: 162117)
+[PASS] testFuzz_ParseBackRoundTrip((uint256,address,address,address,bytes32,bytes32,uint256,uint256)) (runs: 256, μ: 782119, ~: 782699)
+[PASS] testFuzz_SingleFieldChange((uint256,address,address,address,bytes32,bytes32,uint256,uint256),uint8,uint256) (runs: 256, μ: 164622, ~: 164859)
+[PASS] test_Boundaries_DecimalWidths() (gas: 3902547)
+[PASS] test_Boundaries_EmptyAndNonEmptyCalldataHashesDiffer() (gas: 150505)
+[PASS] test_Boundaries_ZeroAndMaxValues() (gas: 1791154)
+[PASS] test_DomainSeparation_NoOtherReservedDomain() (gas: 181812)
+[PASS] test_EveryBoundFieldChangesTheMessage() (gas: 755998)
+[PASS] test_Gas_UpgradeMessage() (gas: 78981)
+[PASS] test_GoldenVector_HandWrittenLiteral() (gas: 196165)
+[PASS] test_GoldenVectors_Fixed() (gas: 1435708)
+[PASS] test_GoldenVectors_Random200() (gas: 213556289)
+[PASS] test_MessageIsExactlyPrefixPlusData() (gas: 152899)
+[PASS] test_PrefixAndHeader() (gas: 98039)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 4.90s (7.21s CPU time)
+
+Ran 12 test suites in 4.92s (20.27s CPU time): 193 tests passed, 0 failed, 0 skipped (193 total tests)

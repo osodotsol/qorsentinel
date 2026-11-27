@@ -1,0 +1,33 @@
+=== arming-mutants start 16:16:19
+=== arming-mutants exit 0 end 16:17:34
+=== mutant-patterns start 16:17:34
+=== mutant-patterns exit 0 end 16:17:34
+=== build start 16:17:34
+=== build exit 0 end 16:17:40
+=== fmt start 16:17:40
+=== fmt exit 0 end 16:17:40
+=== lint start 16:17:40
+=== lint exit 0 end 16:17:40
+=== test start 16:17:40
+=== test exit 0 end 16:17:50
+=== layout-selftest start 16:17:50
+=== layout-selftest exit 0 end 16:17:53
+=== layout start 16:17:53
+=== layout exit 0 end 16:17:53
+=== typecheck start 16:17:53
+=== typecheck exit 0 end 16:17:57
+=== eslint start 16:17:57
+=== eslint exit 0 end 16:17:59
+=== prettier start 16:17:59
+=== prettier exit 0 end 16:18:00
+=== npmtest start 16:18:00
+=== npmtest exit 0 end 16:20:37
+=== e2e start 16:20:37
+=== e2e exit 0 end 16:20:44
+=== audit start 16:20:44
+=== audit exit 0 end 16:20:46
+=== gitleaks-history start 16:20:46
+=== gitleaks-history exit 0 end 16:20:48
+=== gitleaks-changed start 16:20:58
+=== gitleaks-changed exit 1 end 16:20:58
+=== ALL DONE 16:20:58

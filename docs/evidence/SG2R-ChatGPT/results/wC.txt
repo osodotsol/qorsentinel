@@ -1,0 +1,18 @@
+BASELINE | 53 tests passed
+E-1 endpoint check removed for open | KILLED by 2 test(s), first: a broadcast endpoint on another network is refused before signing, for open and close [224s]
+E-2 endpoint check removed for close | KILLED by 1 test(s), first: a broadcast endpoint on another network is refused before signing, for open and close [219s]
+E-3 any endpoint network accepted | KILLED by 2 test(s), first: a broadcast endpoint on another network is refused before signing, for open and close [212s]
+E-4 unreadable endpoint tolerated | KILLED by 1 test(s), first: a broadcast endpoint on another network is refused before signing, for open and close [188s]
+E-5 command-line check before the key removed | KILLED by 2 test(s), first: --broadcast refuses a wrong-network --rpc before confirmation, key and signing [52s]
+F01-a hash not captured at hand-over | KILLED by 19 test(s), first: plan is read-only; open sends one message with the exact scope and advances the nonce [104s]
+F01-b unconfirmed error loses the hash | KILLED by 4 test(s), first: read-back must match the requested window exactly [171s]
+F01-c read errors not caught while confirming | KILLED by 2 test(s), first: K1-F01: a read failure after sending keeps the hash and says it was sent [174s]
+F01-d reads not retried | KILLED by 1 test(s), first: K1-F01: transient read failures are retried (reads only), the send is not [169s]
+F01-e second hand-over allowed | KILLED by 1 test(s), first: K1-F01: a signer can never hand over a second transaction [174s]
+F01-f unknown outcome reported as not sent | KILLED by 4 test(s), first: an unknown broadcast outcome keeps the hash, is reported and never resent [110s]
+F01-g endpoint hash mismatch ignored | KILLED by 2 test(s), first: SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection [192s]
+F01-h command line omits the report | KILLED by 1 test(s), first: K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers [118s]
+F01-i command line omits exit code 3 | KILLED by 1 test(s), first: K1-F01 command line: a failed broadcast prints state and hash, on stdout and before the node answers [117s]
+F01-j hash not announced before the node is asked | KILLED by 3 test(s), first: K1-F01: the hash is announced before the node is contacted, and a failing reporter changes nothing [112s]
+F01-k hash computed wrongly | KILLED by 2 test(s), first: K1-F01 with the real SDK signer: the reported hash is SHA-256 of exactly what was handed over [116s]
+TOTAL 16: killed 16, survived 0, invalid 0, timeout 0, broken 0

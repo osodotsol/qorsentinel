@@ -125,7 +125,7 @@ GOAL: attacker-controlled implementation installed at P
 | T-39 | D/E | **Pinned guardian key vs registry changes.** After deployment the registry is changed (rotation, hijack attempt, platform change). Attack: hijack gains nothing (`GuardianKeyMismatch`). Cost: a legitimate rotation, key loss or a mis-pin makes the lock permanently inert and `PA` stranded | Pin `K` (INV-06, INV-19e); never rotate a live guardian; exit path FR-15 is D-12 | INV-06, INV-09, INV-19 | TC-G01…G06 |
 | T-40 | E | **Alternate upgrade path in an implementation** (CI-1…CI-7 violated) bypasses `PA`; or the *currently installed* implementation already has one | Guarantee scoped (INV-01a/b); preflight; ARM-5b scans the current implementation; guardian review (T-22) | INV-01, INV-13 | TC-X01, PF-01…PF-06 |
 | T-41 | E | **Open reinitialiser:** after an upgrade whose data omitted `initializeV2`, or before it runs, anyone initialises V2 state (owner, parameters) | `onlyProxyAdmin` + `reinitializer`; fail-closed V2 state functions (ADR-18) | INV-14 | TC-I05…I10, LV-10 |
-| T-42 | D/E | **Mis-armed lock:** irreversible `transferOwnership` to a lock bound to a wrong proxy, key hash, implementation or uninitialised state | Arming checks, lock address from the deployment record, rehearsal ARM-9 (ADR-19) | INV-20 | TC-D01…D05 |
+| T-42 | D/E | **Mis-armed lock:** irreversible `transferOwnership` to a lock bound to a wrong proxy, key hash, implementation or uninitialised state | Arming checks, lock address from the deployment record, rehearsal ARM-9 and the K2 pre-transfer gates, including creation provenance (ADR-19, ARCHITECTURE §5.3; not built) | INV-20 | TC-D01…D05 |
 | T-43 | S | **Lenient decoder accepts a non-canonical precompile return** (trailing bytes, odd offset, dirty padding), or copies unbounded data | Canonical-only bounded decoder, round-trip fuzz (ADR-08) | INV-08 | TC-F10…F15 |
 | T-44 | R/I | **Mislabelled claims:** a permitted submission shown as an attack or a bypass; the guarantee stated without its compatibility scope; refusals labelled without evidence | Terminology rule (ADR-04, INVARIANTS Terms); scoped wording; honesty tests | INV-17 | FE-03, review gate |
 
@@ -143,7 +143,7 @@ GOAL: attacker-controlled implementation installed at P
 
 ## 8. What QorSentinel protects, and what it does not
 
-**Protects.** Upgrade authority over one OZ transparent proxy from anyone lacking the guardian's ML-DSA-87 key. That includes holders of every classical key in the system, today's thieves and a future quantum adversary against ECDSA. Approvals are exact, single-use, expiring and domain-separated.
+**Protects.** Upgrade authority over one OZ transparent proxy from anyone lacking the guardian's ML-DSA-87 key. That includes holders of every classical key in the system, today's thieves and a future quantum adversary against ECDSA. Approvals are exact, single-use, expiring and domain-separated. **Scope (applies to every sentence above):** through the `ProxyAdmin` path always (INV-01a); for the implementation slot itself only while every installed implementation meets the compatibility condition (INV-01b, CI-1…CI-7); and only for a lock that was armed after the arming checks passed (INV-20, ARCHITECTURE §5.3). Before arming, the deployer's classical key can upgrade.
 
 **Does not protect.**
 - Against a malicious or buggy implementation that the guardian approves.

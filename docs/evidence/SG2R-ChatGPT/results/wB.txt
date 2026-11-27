@@ -1,0 +1,14 @@
+BASELINE | 53 tests passed
+J-13 network not checked | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [226s]
+J-14 in-flight nonce ignored | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [217s]
+J-15 live window silently replaced | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [225s]
+J-16 dead target accepted | KILLED by 1 test(s), first: refuses before sending: wrong network, wrong EVM chain, live window, in-flight nonce, dead target, no fee [193s]
+J-17 stale plan sent | KILLED by 1 test(s), first: refuses to send if the nonce moved after the plan, or the key is not the sender [190s]
+J-18 read-back scope not checked | KILLED by 1 test(s), first: read-back must match the requested window exactly [189s]
+J-19 native-only read-back ignored | KILLED by 1 test(s), first: read-back must match the requested window exactly [185s]
+J-20 unknown outcome treated as a plain error | KILLED by 8 test(s), first: an unknown broadcast outcome keeps the hash, is reported and never resent [111s]
+J-21 close sends with no window | KILLED by 1 test(s), first: close sends nothing when there is no window; otherwise closes and advances the nonce [174s]
+J-22 guardian key accepted | KILLED by 1 test(s), first: loads the account; refuses a guardian key file and bad contents with fixed messages [176s]
+J-23 dry run accepts a key flag | KILLED by 1 test(s), first: broadcasting needs --broadcast, a key file and confirmation [168s]
+J-24 broadcast without confirmation | KILLED by 1 test(s), first: broadcasting needs --broadcast, a key file and confirmation [178s]
+TOTAL 12: killed 12, survived 0, invalid 0, timeout 0, broken 0

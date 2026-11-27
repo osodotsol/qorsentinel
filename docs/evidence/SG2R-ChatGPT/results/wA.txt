@@ -1,0 +1,14 @@
+BASELINE | 53 tests passed
+J-01 empty target list allowed | KILLED by 1 test(s), first: never opens an unscoped window by omission [224s]
+J-02 precompile and zero targets allowed | KILLED by 1 test(s), first: rejects suspicious targets [219s]
+J-03 duplicate targets allowed | KILLED by 1 test(s), first: rejects suspicious targets [225s]
+J-04 limits ignored | KILLED by 1 test(s), first: block, transaction and value boundaries, scoped and unscoped [193s]
+J-05 unscoped uses scoped limits | KILLED by 1 test(s), first: block, transaction and value boundaries, scoped and unscoped [189s]
+J-06 cost rounds down | KILLED by 4 test(s), first: matches the amounts the chain actually consumed in Phase 0C (F-2) and the SDK's example [190s]
+J-07 value not charged | KILLED by 3 test(s), first: matches the amounts the chain actually consumed in Phase 0C (F-2) and the SDK's example [185s]
+J-08 spare priced at zero | KILLED by 1 test(s), first: slots equal the planned transactions plus explicit spares priced at the largest [180s]
+J-09 scope comparison ignores extras | KILLED by 2 test(s), first: ready only when scope, slots, value and remaining blocks all fit [195s]
+J-10 expiry ignored | KILLED by 1 test(s), first: names each state [189s]
+J-11 minimum blocks ignored | KILLED by 1 test(s), first: ready only when scope, slots, value and remaining blocks all fit [190s]
+J-12 revert imitation accepted | KILLED by 1 test(s), first: a contract revert reason that imitates the chain is not a window rejection [186s]
+TOTAL 12: killed 12, survived 0, invalid 0, timeout 0, broken 0

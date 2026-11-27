@@ -32,17 +32,18 @@ GUARDIAN_ADDRESS=0x0000000000000000000000000000000000000000
 | Step | Action | Window | Check (abort if it fails) |
 |---|---|---|---|
 | D0 | Script preflight: `eth_chainId == 9800`; precompiles listed; ACC-G key `(true,1,len 2592,true)`; **`keccak256(pubkey)` equals the fingerprint file the guardian computed from its own key file (`tools fingerprint`, INV-19e, FR-29)**; balances; **guardian hygiene attestation (ADR-16, T-37/T-38): registered by its owner before any exposure of its classical key; PQ secret independent of the classical secret; ACC-G ≠ ACC-D; no outside social-recovery guardians** | none (reads) | all true; attestation and `guardianKeyHash` written to `deployments.json` |
-| D1 | ACC-D opens a **short unscoped** window (contract creation is refused under `allowed_targets`, S-02): about 300 blocks, `maxTxs` = 8, value cap sized to fees | open | `fetchEvmWindow.live` |
+| D1 | ACC-D opens a **short unscoped** window (contract creation is refused under `allowed_targets`, S-02): about 300 blocks, `maxTxs` = 8 (seven creations: D2 ×3, D3, D4, D4r ×2), value cap sized to fees | open | `fetchEvmWindow.live` |
 | D2 | Deploy `DemoVaultV1`, `DemoVaultV2`, `MaliciousV2` implementations | — | code present; `_disableInitializers` (TC-I02 behaviour live via `eth_call`) |
 | D3 | Deploy `TransparentUpgradeableProxy(V1, initialOwner = ACC-D, initData)`; read the ProxyAdmin from the ERC-1967 admin slot | — | admin slot ≠ 0; `PA.owner()==ACC-D` |
-| D4 | Deploy `UpgradeLock(ACC-G, guardianKeyHash, proxy, PA, 9800)` | — | getters match the **plan** (not only each other) |
-| **D4a** | **Arming checks ARM-1…ARM-9** (ARCHITECTURE §5.3, INV-20): real proxy admin slot, implementation slot and code hash, initialisation state (`_initialized == 1` in the proxy, max in the implementation), `PA.owner()` == ACC-D, key pin, `status()`, `eth_call` rehearsal. Includes the preflight scan of the **current** implementation (ARM-5b). Block numbers recorded | — | **any failure aborts; do not run D5**; redeploy the lock (cheap before D5) |
-| D5 | `PA.transferOwnership(UpgradeLock)` (**migration**; closes the deployment gap T-29; irreversible, single-step `Ownable`). The lock address is read from the script's deployment record, never typed | — | ARM-10: `PA.owner()==lock`; slots unchanged; `lock.status()` all green |
+| D4 | Deploy `UpgradeLock(ACC-G, guardianKeyHash, proxy, PA, 9800)`. Its constructor reads the registry (A-06: the first mined use is the twin below; if the twin's deployment fails, stop) | — | getters match the **plan** (not only each other) |
+| **D4r** | **Rehearsal twin (SG2-M04, ARM-9):** deploy a **throwaway** `TransparentUpgradeableProxy(V1, ACC-D, initData)` (`P_t`, its admin `PA_t`) and `R = UpgradeLock(ACC-G, guardianKeyHash, P_t, PA_t, 9800)` from the same build. In a **scoped** window `[PA_t, R, PA]` (three calls): `PA_t.transferOwnership(R)` (irreversible, but only for the throwaway); the guardian signs a rehearsal approval **for R** (`npm run approve -- --lock R --proxy P_t --implementation V2 --data initializeV2(…) --expect-nonce 0 …`) and ACC-D submits it to `R` | open (scoped) | the twin is armed and `R.nonce() == 1`; never use the real proxy or ProxyAdmin. **Record for K2:** every creation transaction hash (D2–D4r), the V1 state of `P_t` and `R.nonce() == 0` **before** submitting, the signed record, the rehearsal transaction hash, receipt and logs, and the V2 state after |
+| **D4a** | **Arming gate ARM-1…ARM-9** (ARCHITECTURE §5.3, INV-20), `tools/src/arming.ts` `armingGate`: for the real lock ARM-1…ARM-8 and **ARM-8b** (it is unarmed and stops at its owner pre-check), for the twin ARM-1…ARM-8 armed, **ARM-9** (a junk approval reaches `pqcVerify` and is refused) and **ARM-9c** (the genuine approval ran). Both at **one pinned block**. Includes the preflight scan of the **current** implementation (ARM-5b; preflight is not built yet, so the gate cannot pass today). Also run `npm run live:verify` (19 public triples against the live `pqcVerify`, ARM-9d) in the same session. Block numbers recorded. **Then the K2 pre-transfer gates K2-1…K2-9 (ARCHITECTURE §5.3) must pass: creation bytecode, constructor arguments, deployment provenance, initial V1 state, genuine V1→V2 approval, receipt, events, resulting V2 state. They are not built, so D5 is not authorised yet** | — | **any failure aborts; do not run D5**; redeploy the lock (cheap before D5) |
+| D5 | `PA.transferOwnership(UpgradeLock)` (**migration**; closes the deployment gap T-29; irreversible, single-step `Ownable`), sent in the D4r scoped window. The lock address is read from the script's deployment record, never typed | — | ARM-10: `PA.owner()==lock`; slots unchanged; `lock.status()` all green and armed. **ARM-11:** a junk approval to the real lock is refused by `pqcVerify` (`InvalidPqcSignature`). A failure here is after the irreversible step: see ARCHITECTURE §5.3 *Residual risks* |
 | D6 | Close the window (or let it expire); record the addresses to `docs/evidence/deployments.json` and `app/src/config/diana.json` | close | `found:false` or `live:false` |
 | D7 | Bytecode match: `cast code` vs local `deployedBytecode` for each contract | — | match (immutables masked) |
 | D8 | Open the **scoped operations window** just in time for the demos: `allowed_targets=[UpgradeLock, ProxyAdmin, Proxy]` (the realistic "operator window" a leaked key could abuse), small `maxTxs`, capped value | open | read-back shows the scope |
 
-D5 runs immediately after D4 in the same session. Until D5, ACC-D (a classical key) can upgrade; the docs say so plainly.
+D4r, D4a and D5 run immediately after D4 in the same session, so the registry, the precompiles and the bindings cannot drift between the gate and the transfer (the residual gap is the time between the gate's block and D5's block; it is recorded). Until D5, ACC-D (a classical key) can upgrade; the docs say so plainly. The twin stays on chain as evidence; its proxy is not part of the product.
 
 ### 3a. Guardian approval signing (deployment rehearsals and demos)
 
@@ -77,13 +78,17 @@ Then run `npm run approve -- --rpc … --lock … --proxy … --implementation �
 
 Rules the tool enforces: diana only; no empty recipient list without `--unscoped-for-deployment`; targets must have code; ≤ 1800 blocks and ≤ 20 txs (unscoped: ≤ 300 and ≤ 8); ≤ 5 QOR budget; budget = Σ ceil(value + gas × fee cap) per planned tx; the account's sequence must equal its pending EVM nonce; the read-back must equal the request; an unknown broadcast outcome is never resent. Send follow-up EVM transactions with gas limits and fee caps no higher than planned, starting at the printed `nextNonce`.
 
-**If a broadcast fails** (K1-F01): the hash is printed (`SUBMITTING tx …`) before the node answers, and a JSON report on stdout gives `state` and `txHash`.
+**If a broadcast fails** (K1-F01, SG2-M01): the hash is printed (`SUBMITTING tx …`) before the node answers, and a JSON report on stdout gives `state` and `txHash` (SHA-256 of the exact bytes sent, computed locally). If the endpoint answered with a **different** hash it is reported separately as `endpointReportedHash` and never replaces `txHash`. Every state except `not-sent` rests on what one untrusted endpoint said (T-31).
 
-| `state` | Exit | What to do |
-|---|---|---|
-| `not-sent` | 1 | Nothing left the machine |
-| `refused-before-execution`, `rejected-by-chain` | 1 | Nothing was applied; read the reason, then plan again |
-| `outcome-unknown`, `applied-unconfirmed` | **3** | **Do not resend.** Look the hash up in the explorer, then `window status`; close the window if its scope is wrong |
+| `state` | Exit | Meaning | What to do |
+|---|---|---|---|
+| `not-sent` | 1 | Nothing was handed to the endpoint | Plan again |
+| `refused-before-execution` | 1 | The endpoint **says** it refused the transaction at its first check | Before planning again, confirm **from an independent source** (explorer or a second RPC) that the account sequence is unchanged and no window changed |
+| `rejected-by-chain` | 1 | The endpoint reported a failed execution **for exactly our hash** | Read the reason; confirm the sequence from an independent source; then plan again (a mined failure consumes the nonce) |
+| `outcome-unknown` | **3** | No trustworthy answer: none, a timeout, a thrown error, or an answer about another, missing or malformed hash | **Do not resend.** Look up `txHash` (and `endpointReportedHash`, if any) in the explorer, then `window status` and the account sequence from an independent source; close the window if its scope is wrong |
+| `applied-unconfirmed` | **3** | Success was reported for our hash, but reading it back failed or did not match | Same as `outcome-unknown` |
+
+All reads are bounded (60 s; SG-2): a stalled endpoint ends the command with an error instead of hanging it. After a failed broadcast the process can still wait up to 60 s for an upstream poll timer before exiting; the report is printed first.
 
 ## 4. Smoke and security acceptance tests (milestone L)
 

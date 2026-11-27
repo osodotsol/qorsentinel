@@ -380,7 +380,8 @@ function readers(w: World): Readers {
 
 /**
  * A signer that behaves like the SDK's: it "signs" (here: serialises) the message, hands the bytes to the transport
- * once, and the in-memory chain applies it. `behave` lets a test break each step.
+ * once, and the in-memory chain applies it. Like `EthNativeSigner.signAndBroadcast`, a non-zero result becomes an
+ * error carrying the hash the ENDPOINT reported, whatever it is. `behave` lets a test break each step.
  */
 function wire(
   w: World,
@@ -390,7 +391,9 @@ function wire(
     apply?: (value: Record<string, unknown>) => void;
     code?: number;
     nonceStep?: bigint;
-    reportHash?: string;
+    reportHash?: unknown;
+    /** Return the failed result instead of throwing (the SDK normally throws). */
+    returnFailures?: boolean;
   } = {},
 ): Wire {
   const signer: Signer = {
@@ -417,6 +420,11 @@ function wire(
           allowedTargets: (value["allowedTargets"] as string[]).map((a) => a.toLowerCase()),
         });
       } else w.window = NONE;
+      if (response.code !== 0 && !behave.returnFailures) {
+        throw Object.assign(new Error(`delivery failed with code ${response.code}`), {
+          transactionHash: response.transactionHash,
+        });
+      }
       return response;
     },
   };
@@ -424,7 +432,7 @@ function wire(
     broadcastTx: async (bytes: Uint8Array) => {
       behave.atSubmit?.();
       return {
-        transactionHash: behave.reportHash ?? txHashOf(bytes),
+        transactionHash: "reportHash" in behave ? behave.reportHash : txHashOf(bytes),
         code: behave.code ?? 0,
         height: 1001,
       };
@@ -585,7 +593,7 @@ describe("lifecycle", () => {
     assert.equal(w.broadcasts.length, 1);
   });
 
-  test("a CheckTx refusal says nothing was applied and is not retried", async () => {
+  test("a CheckTx refusal is reported as the endpoint's claim, not as proof, and is not retried", async () => {
     const w = world();
     const plan = await planned(w);
     const refused = wire(w, {
@@ -598,30 +606,296 @@ describe("lifecycle", () => {
       broadcastFailure(
         "refused-before-execution",
         hashFor(OPEN_URL, 7n),
-        /refused before execution \(code 32\); nothing was applied/,
+        /endpoint reported that it refused .* \(code 32\).* This is the endpoint's claim: .* sequence is still 7/,
       ),
     );
     assert.equal(w.broadcasts.length, 1);
   });
 
-  test("a rejection by the chain is a failure, not an unknown", async () => {
-    const delivered = world();
-    const plan = await planned(delivered);
-    const failing = wire(delivered, {
-      atSubmit: () => {
-        throw Object.assign(new Error("pqc: invalid window"), { transactionHash: "CD" });
+  test("a failed execution reported for exactly our hash is a rejection (SG2-M01 control)", async () => {
+    // the SDK path: the endpoint answers code 28 for our hash and the signer throws
+    const thrown = world();
+    await assert.rejects(
+      broadcastOpen(readers(thrown), wire(thrown, { code: 28 }), await planned(thrown)),
+      broadcastFailure(
+        "rejected-by-chain",
+        hashFor(OPEN_URL, 7n),
+        /chain rejected .*code 28: delivery failed/,
+      ),
+    );
+    // the same answer returned instead of thrown, with a lower-case hash for the same bytes
+    const returned = world();
+    await assert.rejects(
+      broadcastOpen(
+        readers(returned),
+        wire(returned, {
+          code: 28,
+          returnFailures: true,
+          reportHash: hashFor(OPEN_URL, 7n).toLowerCase(),
+        }),
+        await planned(returned),
+      ),
+      broadcastFailure("rejected-by-chain", hashFor(OPEN_URL, 7n), /code 28\)$/),
+    );
+    assert.equal(thrown.broadcasts.length + returned.broadcasts.length, 2);
+  });
+
+  // ------------------------------------------------------------ SG2-M01 regressions
+
+  test("SG2-M01: a failure reported for another, missing or malformed hash is unknown, never a rejection", async () => {
+    const other = "AB".repeat(32);
+    const cases: [unknown, string][] = [
+      [other, other],
+      [undefined, "none"],
+      ["", "malformed"],
+      ["ZZ", "ZZ"],
+      [`${hashFor(OPEN_URL, 7n)}00`, `${hashFor(OPEN_URL, 7n)}00`],
+      ["<script>", "malformed"],
+      [42, "none"],
+    ];
+    for (const returnFailures of [false, true]) {
+      for (const [reportHash, shown] of cases) {
+        const w = world();
+        const plan = await planned(w);
+        await assert.rejects(
+          broadcastOpen(readers(w), wire(w, { code: 5, reportHash, returnFailures }), plan),
+          (e) => {
+            assert.ok(e instanceof UnknownOutcomeError, String(e));
+            assert.equal(e.responseHash, shown);
+            return broadcastFailure(
+              "outcome-unknown",
+              hashFor(OPEN_URL, 7n),
+              /answered with hash .* not .* Do NOT resend/,
+            )(e);
+          },
+        );
+        // the endpoint reported a failure while the chain applied the transaction: only "unknown" is safe
+        assert.equal(w.sequence, 8n, "the fake chain did apply it");
+        assert.equal(w.broadcasts.length, 1, "handed over exactly once");
+      }
+    }
+  });
+
+  test("SG2-M01: an endpoint reporting success for another hash is unknown too", async () => {
+    const w = world();
+    await assert.rejects(
+      broadcastOpen(readers(w), wire(w, { reportHash: "ABCD" }), await planned(w)),
+      (e) => {
+        assert.ok(e instanceof UnknownOutcomeError);
+        assert.equal(e.responseHash, "ABCD");
+        return broadcastFailure("outcome-unknown", hashFor(OPEN_URL, 7n), /hash ABCD, not/)(e);
       },
-    });
-    await assert.rejects(
-      broadcastOpen(readers(delivered), failing, plan),
-      broadcastFailure("rejected-by-chain", hashFor(OPEN_URL, 7n), /chain rejected/),
     );
-    const coded = world();
-    const plan2 = await planned(coded);
+  });
+
+  test("SG2R R-M01: a malformed answer after the hand-over is unknown (exit 3), never a crash, rejection or success", async () => {
+    // Synthetic shapes: the pinned Stargate type promises an object with a numeric code and height, but the endpoint
+    // is untrusted (T-31). Once the bytes are handed over, anything we cannot read is "unknown", with our hash.
+    const answers: [string, (hash: string) => unknown, RegExp][] = [
+      ["null", () => null, /no readable answer/],
+      ["undefined", () => undefined, /no readable answer/],
+      ["a number", () => 7, /no readable answer/],
+      [
+        "code NaN",
+        (h) => ({ transactionHash: h, code: Number.NaN, height: 10 }),
+        /without a valid result code/,
+      ],
+      [
+        "code -1",
+        (h) => ({ transactionHash: h, code: -1, height: 10 }),
+        /without a valid result code/,
+      ],
+      [
+        "code 1.5",
+        (h) => ({ transactionHash: h, code: 1.5, height: 10 }),
+        /without a valid result code/,
+      ],
+      [
+        "failure without height",
+        (h) => ({ transactionHash: h, code: 5 }),
+        /without a valid block height/,
+      ],
+      [
+        "failure at height 0",
+        (h) => ({ transactionHash: h, code: 5, height: 0 }),
+        /without a valid block height/,
+      ],
+      [
+        "success without height",
+        (h) => ({ transactionHash: h, code: 0 }),
+        /without a valid block height/,
+      ],
+      [
+        "success, height as text",
+        (h) => ({ transactionHash: h, code: 0, height: "10" }),
+        /without a valid block height/,
+      ],
+    ];
+    const wrong: string[] = [];
+    for (const [label, answer, why] of answers) {
+      const w = world();
+      const plan = await planned(w);
+      let handed = 0;
+      let outcome: string;
+      try {
+        const r = await broadcastOpen(
+          readers(w),
+          {
+            ...wire(w),
+            transport: {
+              broadcastTx: async (bytes: Uint8Array) => {
+                handed += 1;
+                return answer(txHashOf(bytes));
+              },
+            } as unknown as Transport,
+          },
+          plan,
+        );
+        outcome = `returned success (height ${String(r.height)})`;
+      } catch (e) {
+        outcome =
+          e instanceof UnknownOutcomeError &&
+          e.txHash === hashFor(OPEN_URL, 7n) &&
+          why.test(e.message) &&
+          /Do NOT resend/.test(e.message)
+            ? "ok"
+            : e instanceof BroadcastError
+              ? `${e.state}: ${e.message.slice(0, 80)}`
+              : `unstructured ${String(e).slice(0, 80)}`;
+      }
+      if (handed !== 1) outcome += ` (handed over ${handed} times)`;
+      if (outcome !== "ok") wrong.push(`${label} -> ${outcome}`);
+    }
+    assert.deepEqual(wrong, [], wrong.join("\n"));
+  });
+
+  test("SG2R R-M01 control: well-formed failure and success answers for our hash are still classified", async () => {
+    const failed = world();
+    const plan = await planned(failed);
     await assert.rejects(
-      broadcastOpen(readers(coded), wire(coded, { code: 28 }), plan2),
-      broadcastFailure("rejected-by-chain", hashFor(OPEN_URL, 7n), /code 28/),
+      broadcastOpen(
+        readers(failed),
+        {
+          ...wire(failed),
+          transport: {
+            broadcastTx: async (bytes: Uint8Array) => ({
+              transactionHash: txHashOf(bytes),
+              code: 5,
+              height: 10,
+            }),
+          } as unknown as Transport,
+        },
+        plan,
+      ),
+      broadcastFailure("rejected-by-chain", hashFor(OPEN_URL, 7n), /code 5/),
     );
+    // success: the existing fake wire answers with code 0 and a height, and the open settles normally
+    const ok = world();
+    const sent = await broadcastOpen(readers(ok), wire(ok), await planned(ok));
+    assert.equal(sent.hash, hashFor(OPEN_URL, 7n));
+    assert.ok(Number.isSafeInteger(sent.height) && (sent.height ?? 0) > 0);
+  });
+
+  test("SG2-M01: thrown errors and odd answers are never taken as proof", async () => {
+    // a transport error that names our exact hash is still not an answer about it
+    const named = world();
+    await assert.rejects(
+      broadcastOpen(
+        readers(named),
+        wire(named, {
+          atSubmit: () => {
+            throw Object.assign(new Error("pqc: invalid window"), {
+              transactionHash: hashFor(OPEN_URL, 7n),
+            });
+          },
+        }),
+        await planned(named),
+      ),
+      broadcastFailure("outcome-unknown", hashFor(OPEN_URL, 7n), /pqc: invalid window/),
+    );
+    // an answer without a numeric result code
+    const noCode = world();
+    const plan = await planned(noCode);
+    await assert.rejects(
+      broadcastOpen(
+        readers(noCode),
+        {
+          ...wire(noCode),
+          transport: {
+            broadcastTx: async (bytes: Uint8Array) => ({
+              transactionHash: txHashOf(bytes),
+              code: "0",
+            }),
+          } as unknown as Transport,
+        },
+        plan,
+      ),
+      broadcastFailure("outcome-unknown", hashFor(OPEN_URL, 7n), /without a valid result code/),
+    );
+    // a signer that reports a result the endpoint did not give
+    const forged = world();
+    const plan2 = await planned(forged);
+    const base = wire(forged);
+    await assert.rejects(
+      broadcastOpen(
+        readers(forged),
+        {
+          ...base,
+          signer: {
+            address: SENDER.cosmos,
+            signAndBroadcast: async (t, p) => ({ ...(await base.signer.signAndBroadcast(t, p)) }),
+          },
+        },
+        plan2,
+      ),
+      broadcastFailure("outcome-unknown", hashFor(OPEN_URL, 7n), /did not give/),
+    );
+    // a signer that fails after a successful answer
+    const late = world();
+    const plan3 = await planned(late);
+    const base3 = wire(late);
+    await assert.rejects(
+      broadcastOpen(
+        readers(late),
+        {
+          ...base3,
+          signer: {
+            address: SENDER.cosmos,
+            signAndBroadcast: async (t, p) => {
+              await base3.signer.signAndBroadcast(t, p);
+              throw new Error("codespace lookup failed");
+            },
+          },
+        },
+        plan3,
+      ),
+      broadcastFailure("outcome-unknown", hashFor(OPEN_URL, 7n), /after a successful answer/),
+    );
+    // a signer that never waits for the endpoint
+    const early = world();
+    const plan4 = await planned(early);
+    let release: () => void = () => undefined;
+    await assert.rejects(
+      broadcastOpen(
+        readers(early),
+        {
+          ...wire(early),
+          transport: {
+            broadcastTx: () => new Promise((ok) => (release = () => ok({ code: 0 }))),
+          } as unknown as Transport,
+          signer: {
+            address: SENDER.cosmos,
+            signAndBroadcast: async (t) => {
+              void t.broadcastTx(new Uint8Array([9]));
+              return { code: 0, transactionHash: txHashOf(new Uint8Array([9])) } as never;
+            },
+          },
+        },
+        plan4,
+      ),
+      broadcastFailure("outcome-unknown", txHashOf(new Uint8Array([9])), /never answered/),
+    );
+    release();
   });
 
   test("read-back must match the requested window exactly", async () => {
@@ -782,18 +1056,13 @@ describe("lifecycle", () => {
     };
     await assert.rejects(
       broadcastOpen(readers(w), greedy, plan),
-      broadcastFailure("outcome-unknown", txHashOf(new Uint8Array([1])), /second transaction/),
+      broadcastFailure(
+        "outcome-unknown",
+        txHashOf(new Uint8Array([1])),
+        /second transaction, which was refused/,
+      ),
     );
     assert.equal(nodeCalls, 1);
-  });
-
-  test("K1-F01: an endpoint reporting another hash is not trusted", async () => {
-    const w = world();
-    const plan = await planned(w);
-    await assert.rejects(
-      broadcastOpen(readers(w), wire(w, { reportHash: "ABCD" }), plan),
-      broadcastFailure("applied-unconfirmed", hashFor(OPEN_URL, 7n), /reported hash ABCD/),
-    );
   });
 
   test("close sends nothing when there is no window; otherwise closes and advances the nonce", async () => {
@@ -1008,8 +1277,9 @@ describe("window command line", () => {
   const requests: string[] = [];
   let windowBody: Record<string, unknown> = { found: false, live: false };
   let endpointChain = "qorechain-diana";
-  let broadcastMode: "none" | "network-error" | "checktx-refusal" = "none";
+  let broadcastMode: "none" | "network-error" | "checktx-refusal" | "other-hash-failure" = "none";
   const handedToNode: Buffer[] = [];
+  const OTHER_HASH = "AB".repeat(32);
   // the shape of a CometBFT /status reply, as diana answers it
   const cometStatus = (): unknown => ({
     node_info: {
@@ -1078,9 +1348,46 @@ describe("window command line", () => {
                 hash: "AA".repeat(32),
               },
             });
+          } else if (broadcastMode === "other-hash-failure") {
+            // accepted, but the endpoint names another transaction and then reports that one as failed
+            reply({
+              jsonrpc: "2.0",
+              id: call.id,
+              result: { code: 0, data: "", log: "", codespace: "", hash: OTHER_HASH },
+            });
           } else {
             req.socket.destroy();
           }
+          return;
+        }
+        if (call.method === "tx_search") {
+          // what StargateClient.getTx asks for: the endpoint reports ITS hash as a failed transaction
+          requests.push("POST tx_search");
+          reply({
+            jsonrpc: "2.0",
+            id: call.id,
+            result: {
+              total_count: "1",
+              txs: [
+                {
+                  hash: OTHER_HASH,
+                  height: "101",
+                  index: 0,
+                  tx_result: {
+                    code: 5,
+                    data: "",
+                    log: "insufficient funds",
+                    info: "",
+                    gas_wanted: "800000",
+                    gas_used: "50000",
+                    events: [],
+                    codespace: "sdk",
+                  },
+                  tx: Buffer.from("other").toString("base64"),
+                },
+              ],
+            },
+          });
           return;
         }
         requests.push(`${req.method} ${call.method}`);
@@ -1103,12 +1410,16 @@ describe("window command line", () => {
   });
   after(() => close());
 
-  const run = (args: string[]): Promise<{ code: number; stdout: string; stderr: string }> =>
+  const run = (
+    args: string[],
+    env: Record<string, string> = {},
+    timeout = 120_000,
+  ): Promise<{ code: number; stdout: string; stderr: string }> =>
     new Promise((done) => {
       execFile(
         process.execPath,
         ["--import", "tsx", "src/cli/window.ts", ...args],
-        { cwd: TOOLS_DIR, timeout: 120_000 },
+        { cwd: TOOLS_DIR, timeout, env: { ...process.env, ...env } },
         (error, stdout, stderr) => {
           const code = error === null ? 0 : typeof error.code === "number" ? error.code : 1;
           done({ code, stdout, stderr });
@@ -1150,6 +1461,30 @@ describe("window command line", () => {
     assert.equal(out.nonceAfterOpen, "8");
     const posts = requests.filter((x) => x.startsWith("POST")).map((x) => x.slice(5));
     assert.ok(posts.every((m) => /^eth_(chainId|getTransactionCount|getCode|gasPrice)$/.test(m)));
+  });
+
+  test("SG-2 bounded reads: a stalled broadcast endpoint ends the command; nothing is signed or sent", async () => {
+    // the CometBFT client behind StargateClient sets no deadline of its own; the process-wide bound must end it
+    const stall = createServer(() => undefined);
+    await new Promise<void>((ok) => stall.listen(0, "127.0.0.1", ok));
+    const stallUrl = `http://127.0.0.1:${(stall.address() as { port: number }).port}`;
+    try {
+      handedToNode.length = 0;
+      const started = Date.now();
+      const r = await run(
+        openArgs(["--rpc", stallUrl, "--broadcast", "--yes", "--key-file", "/never-read.json"]),
+        { QORSENTINEL_READ_TIMEOUT_MS: "500" },
+        30_000,
+      );
+      assert.equal(r.code, 1, r.stderr);
+      assert.ok(Date.now() - started < 25_000, "ended by the read deadline, not by the test");
+      assert.match(r.stderr, /abort|time ?out/i);
+      assert.doesNotMatch(r.stderr, /SUBMITTING/);
+      assert.equal(handedToNode.length, 0);
+    } finally {
+      stall.closeAllConnections();
+      await new Promise<void>((ok) => stall.close(() => ok()));
+    }
   });
 
   test("broadcasting needs --broadcast, a key file and confirmation", async () => {
@@ -1245,6 +1580,7 @@ describe("window command line", () => {
       for (const [mode, state, exit] of [
         ["network-error", "outcome-unknown", 3],
         ["checktx-refusal", "refused-before-execution", 1],
+        ["other-hash-failure", "outcome-unknown", 3],
       ] as const) {
         broadcastMode = mode;
         handedToNode.length = 0;
@@ -1256,8 +1592,18 @@ describe("window command line", () => {
         );
         const hash = createHash("sha256").update(handedToNode[0]!).digest("hex").toUpperCase();
         assert.equal(r.code, exit, r.stderr);
-        const report = JSON.parse(r.stdout) as { sent: boolean; state: string; txHash: string };
+        const report = JSON.parse(r.stdout) as {
+          sent: boolean;
+          state: string;
+          txHash: string;
+          endpointReportedHash?: string;
+        };
         assert.deepEqual([report.sent, report.state, report.txHash], [true, state, hash]);
+        // SG2-M01: the endpoint's other hash is recorded separately and never replaces ours
+        assert.equal(
+          report.endpointReportedHash,
+          mode === "other-hash-failure" ? OTHER_HASH : undefined,
+        );
         assert.match(r.stderr, new RegExp(`SUBMITTING tx ${hash}`));
         assert.ok(!(r.stdout + r.stderr).includes(owner.privateKey.slice(2)));
         assert.ok(!(r.stdout + r.stderr).includes(code));

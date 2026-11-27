@@ -1,0 +1,27 @@
+=== selftest start 2026-11-27T14:50:13Z
+=== wB start 2026-11-27T14:50:13Z
+=== wC start 2026-11-27T14:50:13Z
+=== wD start 2026-11-27T14:50:13Z
+=== wA start 2026-11-27T14:50:13Z
+=== selftest exit 0 end 2026-11-27T14:51:35Z
+=== controls start 2026-11-27T14:51:35Z
+=== controls exit 0 end 2026-11-27T14:52:18Z
+=== curated start 2026-11-27T14:52:18Z
+=== curated exit 0 end 2026-11-27T15:10:46Z
+=== survivors start 2026-11-27T15:10:46Z
+=== survivors exit 0 end 2026-11-27T15:15:56Z
+=== h6 start 2026-11-27T15:15:56Z
+=== h6 exit 0 end 2026-11-27T15:20:02Z
+=== replay start 2026-11-27T15:20:02Z
+=== wB exit 0 end 2026-11-27T15:30:41Z
+=== wA exit 0 end 2026-11-27T15:32:55Z
+=== wC exit 0 end 2026-11-27T15:34:21Z
+=== replay exit 0 end 2026-11-27T15:35:07Z
+=== arming start 2026-11-27T15:35:07Z
+=== wD exit 0 end 2026-11-27T15:35:57Z
+=== arming exit 0 end 2026-11-27T15:36:48Z
+=== signing start 2026-11-27T15:36:48Z
+=== signing exit 0 end 2026-11-27T15:48:59Z
+=== wE start 2026-11-27T15:48:59Z
+=== wE exit 0 end 2026-11-27T16:15:47Z
+=== ALL DONE 2026-11-27T16:15:47Z

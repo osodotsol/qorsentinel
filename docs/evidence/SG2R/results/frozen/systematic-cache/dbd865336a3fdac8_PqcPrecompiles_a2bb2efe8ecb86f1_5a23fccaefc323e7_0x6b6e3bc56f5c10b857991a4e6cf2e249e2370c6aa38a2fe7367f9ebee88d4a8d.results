@@ -1,0 +1,6662 @@
+{
+  "mutant_count": 331,
+  "mutant_hash": 12068737317468870364,
+  "results": [
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 1318,
+          "hi": 1319
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint8 internal constant ALGORITHM_ML_DSA_87 = 1;",
+        "source_line": "uint8 internal constant ALGORITHM_ML_DSA_87 = 1;",
+        "line_number": 22,
+        "column_number": 5
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 1377,
+          "hi": 1381
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 internal constant ML_DSA_87_PUBKEY_LENGTH = 2592;",
+        "source_line": "uint256 internal constant ML_DSA_87_PUBKEY_LENGTH = 2592;",
+        "line_number": 23,
+        "column_number": 5
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 1442,
+          "hi": 1446
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 internal constant ML_DSA_87_SIGNATURE_LENGTH = 4627;",
+        "source_line": "uint256 internal constant ML_DSA_87_SIGNATURE_LENGTH = 4627;",
+        "line_number": 24,
+        "column_number": 5
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 1594,
+          "hi": 1596
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 internal constant VERIFY_RETURN_BOUND = 32;",
+        "source_line": "uint256 internal constant VERIFY_RETURN_BOUND = 32;",
+        "line_number": 27,
+        "column_number": 5
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 1654,
+          "hi": 1658
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 internal constant KEY_STATUS_RETURN_BOUND = 4096;",
+        "source_line": "uint256 internal constant KEY_STATUS_RETURN_BOUND = 4096;",
+        "line_number": 28,
+        "column_number": 5
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 1821,
+          "hi": 1827
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 internal constant VERIFY_BASE_GAS = 25_000;",
+        "source_line": "uint256 internal constant VERIFY_BASE_GAS = 25_000;",
+        "line_number": 31,
+        "column_number": 5
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 1887,
+          "hi": 1888
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 internal constant VERIFY_GAS_PER_INPUT_BYTE = 8;",
+        "source_line": "uint256 internal constant VERIFY_GAS_PER_INPUT_BYTE = 8;",
+        "line_number": 32,
+        "column_number": 5
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 1937,
+          "hi": 1942
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 internal constant KEY_STATUS_GAS = 2_500;",
+        "source_line": "uint256 internal constant KEY_STATUS_GAS = 2_500;",
+        "line_number": 33,
+        "column_number": 5
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 2097,
+          "hi": 2102
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 internal constant CALL_OVERHEAD_GAS = 5_000;",
+        "source_line": "uint256 internal constant CALL_OVERHEAD_GAS = 5_000;",
+        "line_number": 35,
+        "column_number": 5
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 2261,
+          "hi": 2264
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 private constant KEY_STATUS_HEAD_SIZE = 160;",
+        "source_line": "uint256 private constant KEY_STATUS_HEAD_SIZE = 160;",
+        "line_number": 38,
+        "column_number": 5
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 2321,
+          "hi": 2325
+        },
+        "mutation": {
+          "Assignment": {
+            "Literal": {
+              "Number": "0x0"
+            }
+          }
+        },
+        "original": "uint256 private constant KEY_STATUS_BYTES_OFFSET = 0x80;",
+        "source_line": "uint256 private constant KEY_STATUS_BYTES_OFFSET = 0x80;",
+        "line_number": 39,
+        "column_number": 5
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3671,
+          "hi": 3685
+        },
+        "mutation": {
+          "UnaryOperator": {
+            "new_expression": "ks.registered",
+            "resulting_op_kind": "Not"
+          }
+        },
+        "original": "!ks.registered",
+        "source_line": "if (!ks.registered) revert IUpgradeLock.GuardianKeyNotRegistered();",
+        "line_number": 68,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3747,
+          "hi": 3784
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "ks.algorithmId < ALGORITHM_ML_DSA_87"
+          }
+        },
+        "original": "ks.algorithmId != ALGORITHM_ML_DSA_87",
+        "source_line": "if (ks.algorithmId != ALGORITHM_ML_DSA_87) revert IUpgradeLock.GuardianKeyWrongAlgorithm(ks.algorithmId);",
+        "line_number": 69,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3747,
+          "hi": 3784
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "ks.algorithmId <= ALGORITHM_ML_DSA_87"
+          }
+        },
+        "original": "ks.algorithmId != ALGORITHM_ML_DSA_87",
+        "source_line": "if (ks.algorithmId != ALGORITHM_ML_DSA_87) revert IUpgradeLock.GuardianKeyWrongAlgorithm(ks.algorithmId);",
+        "line_number": 69,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3747,
+          "hi": 3784
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "ks.algorithmId > ALGORITHM_ML_DSA_87"
+          }
+        },
+        "original": "ks.algorithmId != ALGORITHM_ML_DSA_87",
+        "source_line": "if (ks.algorithmId != ALGORITHM_ML_DSA_87) revert IUpgradeLock.GuardianKeyWrongAlgorithm(ks.algorithmId);",
+        "line_number": 69,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3747,
+          "hi": 3784
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "ks.algorithmId >= ALGORITHM_ML_DSA_87"
+          }
+        },
+        "original": "ks.algorithmId != ALGORITHM_ML_DSA_87",
+        "source_line": "if (ks.algorithmId != ALGORITHM_ML_DSA_87) revert IUpgradeLock.GuardianKeyWrongAlgorithm(ks.algorithmId);",
+        "line_number": 69,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3747,
+          "hi": 3784
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "ks.algorithmId == ALGORITHM_ML_DSA_87"
+          }
+        },
+        "original": "ks.algorithmId != ALGORITHM_ML_DSA_87",
+        "source_line": "if (ks.algorithmId != ALGORITHM_ML_DSA_87) revert IUpgradeLock.GuardianKeyWrongAlgorithm(ks.algorithmId);",
+        "line_number": 69,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3861,
+          "hi": 3881
+        },
+        "mutation": {
+          "UnaryOperator": {
+            "new_expression": "ks.possessionProven",
+            "resulting_op_kind": "Not"
+          }
+        },
+        "original": "!ks.possessionProven",
+        "source_line": "if (!ks.possessionProven) revert IUpgradeLock.GuardianKeyNotProven();",
+        "line_number": 70,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3939,
+          "hi": 3982
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "ks.pubkey.length < ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH) {",
+        "line_number": 71,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3939,
+          "hi": 3982
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "ks.pubkey.length <= ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH) {",
+        "line_number": 71,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3939,
+          "hi": 3982
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "ks.pubkey.length > ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH) {",
+        "line_number": 71,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3939,
+          "hi": 3982
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "ks.pubkey.length >= ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH) {",
+        "line_number": 71,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 3939,
+          "hi": 3982
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "ks.pubkey.length == ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (ks.pubkey.length != ML_DSA_87_PUBKEY_LENGTH) {",
+        "line_number": 71,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4429,
+          "hi": 4871
+        },
+        "mutation": {
+          "FunctionBody": "{}"
+        },
+        "original": "{\n        if (pubkey.length != ML_DSA_87_PUBKEY_LENGTH) revert IUpgradeLock.GuardianKeyWrongLength(pubkey.length);\n        if (signature.length != ML_DSA_87_SIGNATURE_LENGTH) {\n            revert IUpgradeLock.BadSignatureLength(signature.length);\n        }\n        (Status status, bool valid) = tryVerify(pubkey, signature, message);\n        _requireOk(status, PQC_VERIFY);\n        if (!valid) revert IUpgradeLock.InvalidPqcSignature();\n    }",
+        "source_line": "function requireValidSignature(bytes memory pubkey, bytes memory signature, bytes memory message) internal view {",
+        "line_number": 79,
+        "column_number": 117
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4443,
+          "hi": 4483
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "pubkey.length < ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (pubkey.length != ML_DSA_87_PUBKEY_LENGTH) revert IUpgradeLock.GuardianKeyWrongLength(pubkey.length);",
+        "line_number": 80,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4443,
+          "hi": 4483
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "pubkey.length <= ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (pubkey.length != ML_DSA_87_PUBKEY_LENGTH) revert IUpgradeLock.GuardianKeyWrongLength(pubkey.length);",
+        "line_number": 80,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4443,
+          "hi": 4483
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "pubkey.length > ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (pubkey.length != ML_DSA_87_PUBKEY_LENGTH) revert IUpgradeLock.GuardianKeyWrongLength(pubkey.length);",
+        "line_number": 80,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4443,
+          "hi": 4483
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "pubkey.length >= ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (pubkey.length != ML_DSA_87_PUBKEY_LENGTH) revert IUpgradeLock.GuardianKeyWrongLength(pubkey.length);",
+        "line_number": 80,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4443,
+          "hi": 4483
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "pubkey.length == ML_DSA_87_PUBKEY_LENGTH"
+          }
+        },
+        "original": "pubkey.length != ML_DSA_87_PUBKEY_LENGTH",
+        "source_line": "if (pubkey.length != ML_DSA_87_PUBKEY_LENGTH) revert IUpgradeLock.GuardianKeyWrongLength(pubkey.length);",
+        "line_number": 80,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4556,
+          "hi": 4602
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "signature.length < ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "signature.length != ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (signature.length != ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 81,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4556,
+          "hi": 4602
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "signature.length <= ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "signature.length != ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (signature.length != ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 81,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4556,
+          "hi": 4602
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "signature.length > ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "signature.length != ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (signature.length != ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 81,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4556,
+          "hi": 4602
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "signature.length == ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "signature.length != ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (signature.length != ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 81,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4556,
+          "hi": 4602
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "signature.length >= ML_DSA_87_SIGNATURE_LENGTH"
+          }
+        },
+        "original": "signature.length != ML_DSA_87_SIGNATURE_LENGTH",
+        "source_line": "if (signature.length != ML_DSA_87_SIGNATURE_LENGTH) {",
+        "line_number": 81,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 4815,
+          "hi": 4821
+        },
+        "mutation": {
+          "UnaryOperator": {
+            "new_expression": "valid",
+            "resulting_op_kind": "Not"
+          }
+        },
+        "original": "!valid",
+        "source_line": "if (!valid) revert IUpgradeLock.InvalidPqcSignature();",
+        "line_number": 86,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "VERIFY_BASE_GAS >> VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "VERIFY_BASE_GAS << VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "VERIFY_BASE_GAS & VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "VERIFY_BASE_GAS | VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "VERIFY_BASE_GAS ^ VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "VERIFY_BASE_GAS - VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "VERIFY_BASE_GAS ** VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "VERIFY_BASE_GAS * VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "VERIFY_BASE_GAS / VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5665,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "VERIFY_BASE_GAS % VERIFY_GAS_PER_INPUT_BYTE * input.length"
+          }
+        },
+        "original": "VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 53
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE >> input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE << input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE & input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE | input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE ^ input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE + input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE - input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE ** input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE / input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5683,
+          "hi": 5723
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "VERIFY_GAS_PER_INPUT_BYTE % input.length"
+          }
+        },
+        "original": "VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "source_line": "PQC_VERIFY, input, VERIFY_RETURN_BOUND, VERIFY_BASE_GAS + VERIFY_GAS_PER_INPUT_BYTE * input.length",
+        "line_number": 102,
+        "column_number": 71
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5747,
+          "hi": 5766
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "status < Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, false);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5747,
+          "hi": 5766
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "status <= Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, false);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5747,
+          "hi": 5766
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "status >= Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, false);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5747,
+          "hi": 5766
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "status == Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, false);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 5747,
+          "hi": 5766
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "status > Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, false);",
+        "line_number": 104,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6263,
+          "hi": 6282
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "status < Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, ks);",
+        "line_number": 114,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6263,
+          "hi": 6282
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "status <= Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, ks);",
+        "line_number": 114,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6263,
+          "hi": 6282
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "status >= Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, ks);",
+        "line_number": 114,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6263,
+          "hi": 6282
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "status == Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, ks);",
+        "line_number": 114,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6263,
+          "hi": 6282
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "status > Status.OK"
+          }
+        },
+        "original": "status != Status.OK",
+        "source_line": "if (status != Status.OK) return (status, ks);",
+        "line_number": 114,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6795,
+          "hi": 6811
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "raw.length < 32"
+          }
+        },
+        "original": "raw.length != 32",
+        "source_line": "if (raw.length != 32) return (Status.MALFORMED, false);",
+        "line_number": 124,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6795,
+          "hi": 6811
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "raw.length <= 32"
+          }
+        },
+        "original": "raw.length != 32",
+        "source_line": "if (raw.length != 32) return (Status.MALFORMED, false);",
+        "line_number": 124,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6795,
+          "hi": 6811
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "raw.length > 32"
+          }
+        },
+        "original": "raw.length != 32",
+        "source_line": "if (raw.length != 32) return (Status.MALFORMED, false);",
+        "line_number": 124,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6795,
+          "hi": 6811
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "raw.length >= 32"
+          }
+        },
+        "original": "raw.length != 32",
+        "source_line": "if (raw.length != 32) return (Status.MALFORMED, false);",
+        "line_number": 124,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6795,
+          "hi": 6811
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "raw.length == 32"
+          }
+        },
+        "original": "raw.length != 32",
+        "source_line": "if (raw.length != 32) return (Status.MALFORMED, false);",
+        "line_number": 124,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6930,
+          "hi": 6944
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(raw, 0x20)"
+          }
+        },
+        "original": "add(raw, 0x20)",
+        "source_line": "word := mload(add(raw, 0x20))",
+        "line_number": 127,
+        "column_number": 27
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6930,
+          "hi": 6944
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(raw, 0x20)"
+          }
+        },
+        "original": "add(raw, 0x20)",
+        "source_line": "word := mload(add(raw, 0x20))",
+        "line_number": 127,
+        "column_number": 27
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6968,
+          "hi": 6976
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "word < 1"
+          }
+        },
+        "original": "word > 1",
+        "source_line": "if (word > 1) return (Status.MALFORMED, false);",
+        "line_number": 129,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6968,
+          "hi": 6976
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "word <= 1"
+          }
+        },
+        "original": "word > 1",
+        "source_line": "if (word > 1) return (Status.MALFORMED, false);",
+        "line_number": 129,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6968,
+          "hi": 6976
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "word >= 1"
+          }
+        },
+        "original": "word > 1",
+        "source_line": "if (word > 1) return (Status.MALFORMED, false);",
+        "line_number": 129,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6968,
+          "hi": 6976
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "word == 1"
+          }
+        },
+        "original": "word > 1",
+        "source_line": "if (word > 1) return (Status.MALFORMED, false);",
+        "line_number": 129,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 6968,
+          "hi": 6976
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "word != 1"
+          }
+        },
+        "original": "word > 1",
+        "source_line": "if (word > 1) return (Status.MALFORMED, false);",
+        "line_number": 129,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7039,
+          "hi": 7048
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "word < 1"
+          }
+        },
+        "original": "word == 1",
+        "source_line": "return (Status.OK, word == 1);",
+        "line_number": 130,
+        "column_number": 28
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7039,
+          "hi": 7048
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "word <= 1"
+          }
+        },
+        "original": "word == 1",
+        "source_line": "return (Status.OK, word == 1);",
+        "line_number": 130,
+        "column_number": 28
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7039,
+          "hi": 7048
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "word > 1"
+          }
+        },
+        "original": "word == 1",
+        "source_line": "return (Status.OK, word == 1);",
+        "line_number": 130,
+        "column_number": 28
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7039,
+          "hi": 7048
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "word != 1"
+          }
+        },
+        "original": "word == 1",
+        "source_line": "return (Status.OK, word == 1);",
+        "line_number": 130,
+        "column_number": 28
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7039,
+          "hi": 7048
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "word >= 1"
+          }
+        },
+        "original": "word == 1",
+        "source_line": "return (Status.OK, word == 1);",
+        "line_number": 130,
+        "column_number": 28
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "size <= KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "size > KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "size >= KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "size == KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "size != KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7719
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "size < KEY_STATUS_HEAD_SIZE == size > KEY_STATUS_RETURN_BOUND"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7719
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "And",
+            "mutated_expr": "size < KEY_STATUS_HEAD_SIZE && size > KEY_STATUS_RETURN_BOUND"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7719
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "size < KEY_STATUS_HEAD_SIZE != size > KEY_STATUS_RETURN_BOUND"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7737
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND == size % 32 != 0"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7737
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND != size % 32 != 0"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7658,
+          "hi": 7737
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "And",
+            "mutated_expr": "size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND && size % 32 != 0"
+          }
+        },
+        "original": "size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7689,
+          "hi": 7719
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "size < KEY_STATUS_RETURN_BOUND"
+          }
+        },
+        "original": "size > KEY_STATUS_RETURN_BOUND",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 44
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7689,
+          "hi": 7719
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "size <= KEY_STATUS_RETURN_BOUND"
+          }
+        },
+        "original": "size > KEY_STATUS_RETURN_BOUND",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 44
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7689,
+          "hi": 7719
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "size != KEY_STATUS_RETURN_BOUND"
+          }
+        },
+        "original": "size > KEY_STATUS_RETURN_BOUND",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 44
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7689,
+          "hi": 7719
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "size >= KEY_STATUS_RETURN_BOUND"
+          }
+        },
+        "original": "size > KEY_STATUS_RETURN_BOUND",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 44
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7689,
+          "hi": 7719
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "size == KEY_STATUS_RETURN_BOUND"
+          }
+        },
+        "original": "size > KEY_STATUS_RETURN_BOUND",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 44
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "size << 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "size & 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "size >> 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "size | 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "size ^ 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "size + 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "size - 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "size ** 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "size * 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7732
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "size / 32"
+          }
+        },
+        "original": "size % 32",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7737
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "size % 32 <= 0"
+          }
+        },
+        "original": "size % 32 != 0",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7737
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "size % 32 < 0"
+          }
+        },
+        "original": "size % 32 != 0",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7737
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "size % 32 >= 0"
+          }
+        },
+        "original": "size % 32 != 0",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7737
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "size % 32 > 0"
+          }
+        },
+        "original": "size % 32 != 0",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7723,
+          "hi": 7737
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "size % 32 == 0"
+          }
+        },
+        "original": "size % 32 != 0",
+        "source_line": "if (size < KEY_STATUS_HEAD_SIZE || size > KEY_STATUS_RETURN_BOUND || size % 32 != 0) {",
+        "line_number": 139,
+        "column_number": 78
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7984,
+          "hi": 7998
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(raw, 0x20)"
+          }
+        },
+        "original": "add(raw, 0x20)",
+        "source_line": "let p := add(raw, 0x20)",
+        "line_number": 148,
+        "column_number": 22
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 7984,
+          "hi": 7998
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(raw, 0x20)"
+          }
+        },
+        "original": "add(raw, 0x20)",
+        "source_line": "let p := add(raw, 0x20)",
+        "line_number": 148,
+        "column_number": 22
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8067,
+          "hi": 8079
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(p, 0x20)"
+          }
+        },
+        "original": "add(p, 0x20)",
+        "source_line": "wAlgorithm := mload(add(p, 0x20))",
+        "line_number": 150,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8067,
+          "hi": 8079
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(p, 0x20)"
+          }
+        },
+        "original": "add(p, 0x20)",
+        "source_line": "wAlgorithm := mload(add(p, 0x20))",
+        "line_number": 150,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8110,
+          "hi": 8122
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(p, 0x40)"
+          }
+        },
+        "original": "add(p, 0x40)",
+        "source_line": "wOffset := mload(add(p, 0x40))",
+        "line_number": 151,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8110,
+          "hi": 8122
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(p, 0x40)"
+          }
+        },
+        "original": "add(p, 0x40)",
+        "source_line": "wOffset := mload(add(p, 0x40))",
+        "line_number": 151,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8153,
+          "hi": 8165
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(p, 0x60)"
+          }
+        },
+        "original": "add(p, 0x60)",
+        "source_line": "wProven := mload(add(p, 0x60))",
+        "line_number": 152,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8153,
+          "hi": 8165
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(p, 0x60)"
+          }
+        },
+        "original": "add(p, 0x60)",
+        "source_line": "wProven := mload(add(p, 0x60))",
+        "line_number": 152,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8198,
+          "hi": 8210
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(p, 0x80)"
+          }
+        },
+        "original": "add(p, 0x80)",
+        "source_line": "keyLength := mload(add(p, 0x80))",
+        "line_number": 153,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8198,
+          "hi": 8210
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(p, 0x80)"
+          }
+        },
+        "original": "add(p, 0x80)",
+        "source_line": "keyLength := mload(add(p, 0x80))",
+        "line_number": 153,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8249
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "wRegistered < 1"
+          }
+        },
+        "original": "wRegistered > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8249
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "wRegistered <= 1"
+          }
+        },
+        "original": "wRegistered > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8249
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "wRegistered >= 1"
+          }
+        },
+        "original": "wRegistered > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8249
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "wRegistered == 1"
+          }
+        },
+        "original": "wRegistered > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8249
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "wRegistered != 1"
+          }
+        },
+        "original": "wRegistered > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8281
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "wRegistered > 1 == wAlgorithm > type(uint8).max"
+          }
+        },
+        "original": "wRegistered > 1 || wAlgorithm > type(uint8).max",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8281
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "wRegistered > 1 != wAlgorithm > type(uint8).max"
+          }
+        },
+        "original": "wRegistered > 1 || wAlgorithm > type(uint8).max",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8281
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "And",
+            "mutated_expr": "wRegistered > 1 && wAlgorithm > type(uint8).max"
+          }
+        },
+        "original": "wRegistered > 1 || wAlgorithm > type(uint8).max",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8319
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "wRegistered > 1 || wAlgorithm > type(uint8).max == wOffset != KEY_STATUS_BYTES_OFFSET"
+          }
+        },
+        "original": "wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8319
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "wRegistered > 1 || wAlgorithm > type(uint8).max != wOffset != KEY_STATUS_BYTES_OFFSET"
+          }
+        },
+        "original": "wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8319
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "And",
+            "mutated_expr": "wRegistered > 1 || wAlgorithm > type(uint8).max && wOffset != KEY_STATUS_BYTES_OFFSET"
+          }
+        },
+        "original": "wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8334
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET == wProven > 1"
+          }
+        },
+        "original": "wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8334
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET != wProven > 1"
+          }
+        },
+        "original": "wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8234,
+          "hi": 8334
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "And",
+            "mutated_expr": "wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET && wProven > 1"
+          }
+        },
+        "original": "wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8253,
+          "hi": 8281
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "wAlgorithm < type(uint8).max"
+          }
+        },
+        "original": "wAlgorithm > type(uint8).max",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8253,
+          "hi": 8281
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "wAlgorithm <= type(uint8).max"
+          }
+        },
+        "original": "wAlgorithm > type(uint8).max",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8253,
+          "hi": 8281
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "wAlgorithm >= type(uint8).max"
+          }
+        },
+        "original": "wAlgorithm > type(uint8).max",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8253,
+          "hi": 8281
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "wAlgorithm != type(uint8).max"
+          }
+        },
+        "original": "wAlgorithm > type(uint8).max",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8253,
+          "hi": 8281
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "wAlgorithm == type(uint8).max"
+          }
+        },
+        "original": "wAlgorithm > type(uint8).max",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8285,
+          "hi": 8319
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "wOffset < KEY_STATUS_BYTES_OFFSET"
+          }
+        },
+        "original": "wOffset != KEY_STATUS_BYTES_OFFSET",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 64
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8285,
+          "hi": 8319
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "wOffset <= KEY_STATUS_BYTES_OFFSET"
+          }
+        },
+        "original": "wOffset != KEY_STATUS_BYTES_OFFSET",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 64
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8285,
+          "hi": 8319
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "wOffset > KEY_STATUS_BYTES_OFFSET"
+          }
+        },
+        "original": "wOffset != KEY_STATUS_BYTES_OFFSET",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 64
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8285,
+          "hi": 8319
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "wOffset >= KEY_STATUS_BYTES_OFFSET"
+          }
+        },
+        "original": "wOffset != KEY_STATUS_BYTES_OFFSET",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 64
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8285,
+          "hi": 8319
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "wOffset == KEY_STATUS_BYTES_OFFSET"
+          }
+        },
+        "original": "wOffset != KEY_STATUS_BYTES_OFFSET",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 64
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8323,
+          "hi": 8334
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "wProven < 1"
+          }
+        },
+        "original": "wProven > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 102
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8323,
+          "hi": 8334
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "wProven <= 1"
+          }
+        },
+        "original": "wProven > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 102
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8323,
+          "hi": 8334
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "wProven >= 1"
+          }
+        },
+        "original": "wProven > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 102
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8323,
+          "hi": 8334
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "wProven == 1"
+          }
+        },
+        "original": "wProven > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 102
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8323,
+          "hi": 8334
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "wProven != 1"
+          }
+        },
+        "original": "wProven > 1",
+        "source_line": "if (wRegistered > 1 || wAlgorithm > type(uint8).max || wOffset != KEY_STATUS_BYTES_OFFSET || wProven > 1) {",
+        "line_number": 155,
+        "column_number": 102
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8496,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "keyLength < size - KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "keyLength > size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8496,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "keyLength <= size - KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "keyLength > size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8496,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "keyLength >= size - KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "keyLength > size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8496,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "keyLength == size - KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "keyLength > size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8496,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "keyLength != size - KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "keyLength > size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "size >> KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "size & KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "size << KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "size | KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "size ^ KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "size ** KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "size + KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "size / KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "size % KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8508,
+          "hi": 8535
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "size * KEY_STATUS_HEAD_SIZE"
+          }
+        },
+        "original": "size - KEY_STATUS_HEAD_SIZE",
+        "source_line": "if (keyLength > size - KEY_STATUS_HEAD_SIZE) return (Status.MALFORMED, ks);",
+        "line_number": 159,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "(keyLength + 31) >> ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "(keyLength + 31) << ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "(keyLength + 31) | ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "(keyLength + 31) ^ ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "(keyLength + 31) + ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "(keyLength + 31) - ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "(keyLength + 31) ** ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "(keyLength + 31) * ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "(keyLength + 31) / ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8599,
+          "hi": 8630
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "(keyLength + 31) % ~uint256(31)"
+          }
+        },
+        "original": "(keyLength + 31) & ~uint256(31)",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 32
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "keyLength >> 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "keyLength << 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "keyLength & 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "keyLength | 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "keyLength ^ 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "keyLength - 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "keyLength ** 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "keyLength * 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "keyLength / 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8600,
+          "hi": 8614
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "keyLength % 31"
+          }
+        },
+        "original": "keyLength + 31",
+        "source_line": "uint256 paddedLength = (keyLength + 31) & ~uint256(31);",
+        "line_number": 160,
+        "column_number": 33
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8644,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "size < KEY_STATUS_HEAD_SIZE + paddedLength"
+          }
+        },
+        "original": "size != KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8644,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "size <= KEY_STATUS_HEAD_SIZE + paddedLength"
+          }
+        },
+        "original": "size != KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8644,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "size >= KEY_STATUS_HEAD_SIZE + paddedLength"
+          }
+        },
+        "original": "size != KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8644,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "size == KEY_STATUS_HEAD_SIZE + paddedLength"
+          }
+        },
+        "original": "size != KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8644,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "size > KEY_STATUS_HEAD_SIZE + paddedLength"
+          }
+        },
+        "original": "size != KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE >> paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE << paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE & paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE | paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE ^ paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE - paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE ** paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE * paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE / paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8652,
+          "hi": 8687
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "KEY_STATUS_HEAD_SIZE % paddedLength"
+          }
+        },
+        "original": "KEY_STATUS_HEAD_SIZE + paddedLength",
+        "source_line": "if (size != KEY_STATUS_HEAD_SIZE + paddedLength) return (Status.MALFORMED, ks);",
+        "line_number": 161,
+        "column_number": 21
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "keyLength >> 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "keyLength << 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "keyLength & 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "keyLength | 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "keyLength ^ 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "keyLength + 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "keyLength - 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "keyLength ** 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "keyLength * 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8744,
+          "hi": 8758
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "keyLength / 32"
+          }
+        },
+        "original": "keyLength % 32",
+        "source_line": "uint256 tail = keyLength % 32;",
+        "line_number": 163,
+        "column_number": 24
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8772,
+          "hi": 8781
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "tail < 0"
+          }
+        },
+        "original": "tail != 0",
+        "source_line": "if (tail != 0) {",
+        "line_number": 164,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8772,
+          "hi": 8781
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "tail <= 0"
+          }
+        },
+        "original": "tail != 0",
+        "source_line": "if (tail != 0) {",
+        "line_number": 164,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8772,
+          "hi": 8781
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "tail >= 0"
+          }
+        },
+        "original": "tail != 0",
+        "source_line": "if (tail != 0) {",
+        "line_number": 164,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8772,
+          "hi": 8781
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "tail == 0"
+          }
+        },
+        "original": "tail != 0",
+        "source_line": "if (tail != 0) {",
+        "line_number": 164,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8772,
+          "hi": 8781
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "tail > 0"
+          }
+        },
+        "original": "tail != 0",
+        "source_line": "if (tail != 0) {",
+        "line_number": 164,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8990,
+          "hi": 9044
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(add(raw, 0x20), sub(add(160, paddedLength), 0x20))"
+          }
+        },
+        "original": "add(add(raw, 0x20), sub(add(160, paddedLength), 0x20))",
+        "source_line": "lastWord := mload(add(add(raw, 0x20), sub(add(160, paddedLength), 0x20)))",
+        "line_number": 168,
+        "column_number": 35
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8990,
+          "hi": 9044
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(add(raw, 0x20), sub(add(160, paddedLength), 0x20))"
+          }
+        },
+        "original": "add(add(raw, 0x20), sub(add(160, paddedLength), 0x20))",
+        "source_line": "lastWord := mload(add(add(raw, 0x20), sub(add(160, paddedLength), 0x20)))",
+        "line_number": 168,
+        "column_number": 35
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8994,
+          "hi": 9008
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(raw, 0x20)"
+          }
+        },
+        "original": "add(raw, 0x20)",
+        "source_line": "lastWord := mload(add(add(raw, 0x20), sub(add(160, paddedLength), 0x20)))",
+        "line_number": 168,
+        "column_number": 39
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 8994,
+          "hi": 9008
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(raw, 0x20)"
+          }
+        },
+        "original": "add(raw, 0x20)",
+        "source_line": "lastWord := mload(add(add(raw, 0x20), sub(add(160, paddedLength), 0x20)))",
+        "line_number": 168,
+        "column_number": 39
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9010,
+          "hi": 9043
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "sub",
+            "new_opcode": "add",
+            "mutated_expr": "add(add(160, paddedLength), 0x20)"
+          }
+        },
+        "original": "sub(add(160, paddedLength), 0x20)",
+        "source_line": "lastWord := mload(add(add(raw, 0x20), sub(add(160, paddedLength), 0x20)))",
+        "line_number": 168,
+        "column_number": 55
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9010,
+          "hi": 9043
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "sub",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(add(160, paddedLength), 0x20)"
+          }
+        },
+        "original": "sub(add(160, paddedLength), 0x20)",
+        "source_line": "lastWord := mload(add(add(raw, 0x20), sub(add(160, paddedLength), 0x20)))",
+        "line_number": 168,
+        "column_number": 55
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9010,
+          "hi": 9043
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "sub",
+            "new_opcode": "div",
+            "mutated_expr": "div(add(160, paddedLength), 0x20)"
+          }
+        },
+        "original": "sub(add(160, paddedLength), 0x20)",
+        "source_line": "lastWord := mload(add(add(raw, 0x20), sub(add(160, paddedLength), 0x20)))",
+        "line_number": 168,
+        "column_number": 55
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9014,
+          "hi": 9036
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(160, paddedLength)"
+          }
+        },
+        "original": "add(160, paddedLength)",
+        "source_line": "lastWord := mload(add(add(raw, 0x20), sub(add(160, paddedLength), 0x20)))",
+        "line_number": 168,
+        "column_number": 59
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9014,
+          "hi": 9036
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(160, paddedLength)"
+          }
+        },
+        "original": "add(160, paddedLength)",
+        "source_line": "lastWord := mload(add(add(raw, 0x20), sub(add(160, paddedLength), 0x20)))",
+        "line_number": 168,
+        "column_number": 59
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "lastWord >> (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "lastWord & (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "lastWord | (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "lastWord ^ (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "lastWord + (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "lastWord - (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "lastWord ** (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "lastWord * (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "lastWord / (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9098
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "lastWord % (tail * 8)"
+          }
+        },
+        "original": "lastWord << (tail * 8)",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "lastWord << (tail * 8) < 0"
+          }
+        },
+        "original": "lastWord << (tail * 8) != 0",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "lastWord << (tail * 8) <= 0"
+          }
+        },
+        "original": "lastWord << (tail * 8) != 0",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "lastWord << (tail * 8) >= 0"
+          }
+        },
+        "original": "lastWord << (tail * 8) != 0",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "lastWord << (tail * 8) == 0"
+          }
+        },
+        "original": "lastWord << (tail * 8) != 0",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9076,
+          "hi": 9103
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "lastWord << (tail * 8) > 0"
+          }
+        },
+        "original": "lastWord << (tail * 8) != 0",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 17
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "tail >> 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "tail << 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "tail & 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "tail | 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "tail ^ 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "tail + 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "tail ** 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "tail - 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "tail / 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9089,
+          "hi": 9097
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "tail % 8"
+          }
+        },
+        "original": "tail * 8",
+        "source_line": "if (lastWord << (tail * 8) != 0) return (Status.MALFORMED, ks);",
+        "line_number": 170,
+        "column_number": 30
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9252,
+          "hi": 9269
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(pubkey, 0x20)"
+          }
+        },
+        "original": "add(pubkey, 0x20)",
+        "source_line": "mcopy(add(pubkey, 0x20), add(add(raw, 0x20), 160), keyLength)",
+        "line_number": 175,
+        "column_number": 19
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9252,
+          "hi": 9269
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(pubkey, 0x20)"
+          }
+        },
+        "original": "add(pubkey, 0x20)",
+        "source_line": "mcopy(add(pubkey, 0x20), add(add(raw, 0x20), 160), keyLength)",
+        "line_number": 175,
+        "column_number": 19
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9271,
+          "hi": 9295
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(add(raw, 0x20), 160)"
+          }
+        },
+        "original": "add(add(raw, 0x20), 160)",
+        "source_line": "mcopy(add(pubkey, 0x20), add(add(raw, 0x20), 160), keyLength)",
+        "line_number": 175,
+        "column_number": 38
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9271,
+          "hi": 9295
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(add(raw, 0x20), 160)"
+          }
+        },
+        "original": "add(add(raw, 0x20), 160)",
+        "source_line": "mcopy(add(pubkey, 0x20), add(add(raw, 0x20), 160), keyLength)",
+        "line_number": 175,
+        "column_number": 38
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9275,
+          "hi": 9289
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(raw, 0x20)"
+          }
+        },
+        "original": "add(raw, 0x20)",
+        "source_line": "mcopy(add(pubkey, 0x20), add(add(raw, 0x20), 160), keyLength)",
+        "line_number": 175,
+        "column_number": 42
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9275,
+          "hi": 9289
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(raw, 0x20)"
+          }
+        },
+        "original": "add(raw, 0x20)",
+        "source_line": "mcopy(add(pubkey, 0x20), add(add(raw, 0x20), 160), keyLength)",
+        "line_number": 175,
+        "column_number": 42
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9595,
+          "hi": 9611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "wRegistered < 1"
+          }
+        },
+        "original": "wRegistered == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9595,
+          "hi": 9611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "wRegistered > 1"
+          }
+        },
+        "original": "wRegistered == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9595,
+          "hi": 9611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "wRegistered <= 1"
+          }
+        },
+        "original": "wRegistered == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9595,
+          "hi": 9611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "wRegistered != 1"
+          }
+        },
+        "original": "wRegistered == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9595,
+          "hi": 9611
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "wRegistered >= 1"
+          }
+        },
+        "original": "wRegistered == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9673,
+          "hi": 9685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "wProven < 1"
+          }
+        },
+        "original": "wProven == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 103
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9673,
+          "hi": 9685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "wProven > 1"
+          }
+        },
+        "original": "wProven == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 103
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9673,
+          "hi": 9685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "wProven <= 1"
+          }
+        },
+        "original": "wProven == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 103
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9673,
+          "hi": 9685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "wProven != 1"
+          }
+        },
+        "original": "wProven == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 103
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 9673,
+          "hi": 9685
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "wProven >= 1"
+          }
+        },
+        "original": "wProven == 1",
+        "source_line": "registered: wRegistered == 1, algorithmId: algorithmId, pubkey: pubkey, possessionProven: wProven == 1",
+        "line_number": 181,
+        "column_number": 103
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10104,
+          "hi": 10309
+        },
+        "mutation": {
+          "FunctionBody": "{}"
+        },
+        "original": "{\n        if (status == Status.UNAVAILABLE) revert IUpgradeLock.PrecompileUnavailable(precompile);\n        if (status == Status.MALFORMED) revert IUpgradeLock.MalformedPrecompileResponse(precompile);\n    }",
+        "source_line": "function _requireOk(Status status, address precompile) private pure {",
+        "line_number": 191,
+        "column_number": 73
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10118,
+          "hi": 10146
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "status < Status.UNAVAILABLE"
+          }
+        },
+        "original": "status == Status.UNAVAILABLE",
+        "source_line": "if (status == Status.UNAVAILABLE) revert IUpgradeLock.PrecompileUnavailable(precompile);",
+        "line_number": 192,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10118,
+          "hi": 10146
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "status <= Status.UNAVAILABLE"
+          }
+        },
+        "original": "status == Status.UNAVAILABLE",
+        "source_line": "if (status == Status.UNAVAILABLE) revert IUpgradeLock.PrecompileUnavailable(precompile);",
+        "line_number": 192,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10118,
+          "hi": 10146
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "status > Status.UNAVAILABLE"
+          }
+        },
+        "original": "status == Status.UNAVAILABLE",
+        "source_line": "if (status == Status.UNAVAILABLE) revert IUpgradeLock.PrecompileUnavailable(precompile);",
+        "line_number": 192,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10118,
+          "hi": 10146
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "status >= Status.UNAVAILABLE"
+          }
+        },
+        "original": "status == Status.UNAVAILABLE",
+        "source_line": "if (status == Status.UNAVAILABLE) revert IUpgradeLock.PrecompileUnavailable(precompile);",
+        "line_number": 192,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10118,
+          "hi": 10146
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "status != Status.UNAVAILABLE"
+          }
+        },
+        "original": "status == Status.UNAVAILABLE",
+        "source_line": "if (status == Status.UNAVAILABLE) revert IUpgradeLock.PrecompileUnavailable(precompile);",
+        "line_number": 192,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10215,
+          "hi": 10241
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "status < Status.MALFORMED"
+          }
+        },
+        "original": "status == Status.MALFORMED",
+        "source_line": "if (status == Status.MALFORMED) revert IUpgradeLock.MalformedPrecompileResponse(precompile);",
+        "line_number": 193,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10215,
+          "hi": 10241
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "status <= Status.MALFORMED"
+          }
+        },
+        "original": "status == Status.MALFORMED",
+        "source_line": "if (status == Status.MALFORMED) revert IUpgradeLock.MalformedPrecompileResponse(precompile);",
+        "line_number": 193,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10215,
+          "hi": 10241
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "status > Status.MALFORMED"
+          }
+        },
+        "original": "status == Status.MALFORMED",
+        "source_line": "if (status == Status.MALFORMED) revert IUpgradeLock.MalformedPrecompileResponse(precompile);",
+        "line_number": 193,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10215,
+          "hi": 10241
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "status != Status.MALFORMED"
+          }
+        },
+        "original": "status == Status.MALFORMED",
+        "source_line": "if (status == Status.MALFORMED) revert IUpgradeLock.MalformedPrecompileResponse(precompile);",
+        "line_number": 193,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10215,
+          "hi": 10241
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "status >= Status.MALFORMED"
+          }
+        },
+        "original": "status == Status.MALFORMED",
+        "source_line": "if (status == Status.MALFORMED) revert IUpgradeLock.MalformedPrecompileResponse(precompile);",
+        "line_number": 193,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10947,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "gasleft() > innerGas + innerGas / 63 + CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10947,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "gasleft() <= innerGas + innerGas / 63 + CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 13
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10947,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "gasleft() >= innerGas + innerGas / 63 + CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10947,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "gasleft() != innerGas + innerGas / 63 + CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10947,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "gasleft() == innerGas + innerGas / 63 + CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "innerGas >> innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "innerGas << innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "innerGas & innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "innerGas | innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "innerGas ^ innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "innerGas - innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "innerGas ** innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "innerGas * innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "innerGas / innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "innerGas % innerGas / 63"
+          }
+        },
+        "original": "innerGas + innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "innerGas + innerGas / 63 >> CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "innerGas + innerGas / 63 & CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "innerGas + innerGas / 63 << CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "innerGas + innerGas / 63 - CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "innerGas + innerGas / 63 | CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "innerGas + innerGas / 63 ^ CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "innerGas + innerGas / 63 ** CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "innerGas + innerGas / 63 * CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Div",
+            "mutated_expr": "innerGas + innerGas / 63 / CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10959,
+          "hi": 11003
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "innerGas + innerGas / 63 % CALL_OVERHEAD_GAS"
+          }
+        },
+        "original": "innerGas + innerGas / 63 + CALL_OVERHEAD_GAS",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 25
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shr",
+            "mutated_expr": "innerGas >> 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Shl",
+            "mutated_expr": "innerGas << 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitAnd",
+            "mutated_expr": "innerGas & 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitOr",
+            "mutated_expr": "innerGas | 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "BitXor",
+            "mutated_expr": "innerGas ^ 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Add",
+            "mutated_expr": "innerGas + 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Pow",
+            "mutated_expr": "innerGas ** 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Mul",
+            "mutated_expr": "innerGas * 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Sub",
+            "mutated_expr": "innerGas - 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 10970,
+          "hi": 10983
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Rem",
+            "mutated_expr": "innerGas % 63"
+          }
+        },
+        "original": "innerGas / 63",
+        "source_line": "if (gasleft() < innerGas + innerGas / 63 + CALL_OVERHEAD_GAS) return (Status.UNAVAILABLE, out);",
+        "line_number": 205,
+        "column_number": 36
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11190,
+          "hi": 11206
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(input, 0x20)"
+          }
+        },
+        "original": "add(input, 0x20)",
+        "source_line": "ok := staticcall(gas(), target, add(input, 0x20), mload(input), add(out, 0x20), maxOut)",
+        "line_number": 210,
+        "column_number": 45
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11190,
+          "hi": 11206
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(input, 0x20)"
+          }
+        },
+        "original": "add(input, 0x20)",
+        "source_line": "ok := staticcall(gas(), target, add(input, 0x20), mload(input), add(out, 0x20), maxOut)",
+        "line_number": 210,
+        "column_number": 45
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11222,
+          "hi": 11236
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "sub",
+            "mutated_expr": "sub(out, 0x20)"
+          }
+        },
+        "original": "add(out, 0x20)",
+        "source_line": "ok := staticcall(gas(), target, add(input, 0x20), mload(input), add(out, 0x20), maxOut)",
+        "line_number": 210,
+        "column_number": 77
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11222,
+          "hi": 11236
+        },
+        "mutation": {
+          "YulOpcode": {
+            "original_opcode": "add",
+            "new_opcode": "mul",
+            "mutated_expr": "mul(out, 0x20)"
+          }
+        },
+        "original": "add(out, 0x20)",
+        "source_line": "ok := staticcall(gas(), target, add(input, 0x20), mload(input), add(out, 0x20), maxOut)",
+        "line_number": 210,
+        "column_number": 77
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11305,
+          "hi": 11308
+        },
+        "mutation": {
+          "UnaryOperator": {
+            "new_expression": "ok",
+            "resulting_op_kind": "Not"
+          }
+        },
+        "original": "!ok",
+        "source_line": "if (!ok || size == 0) return (Status.UNAVAILABLE, new bytes(0));",
+        "line_number": 213,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11305,
+          "hi": 11321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "!ok == size == 0"
+          }
+        },
+        "original": "!ok || size == 0",
+        "source_line": "if (!ok || size == 0) return (Status.UNAVAILABLE, new bytes(0));",
+        "line_number": 213,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11305,
+          "hi": 11321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "!ok != size == 0"
+          }
+        },
+        "original": "!ok || size == 0",
+        "source_line": "if (!ok || size == 0) return (Status.UNAVAILABLE, new bytes(0));",
+        "line_number": 213,
+        "column_number": 13
+      },
+      "Invalid"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11305,
+          "hi": 11321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "And",
+            "mutated_expr": "!ok && size == 0"
+          }
+        },
+        "original": "!ok || size == 0",
+        "source_line": "if (!ok || size == 0) return (Status.UNAVAILABLE, new bytes(0));",
+        "line_number": 213,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11312,
+          "hi": 11321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "size < 0"
+          }
+        },
+        "original": "size == 0",
+        "source_line": "if (!ok || size == 0) return (Status.UNAVAILABLE, new bytes(0));",
+        "line_number": 213,
+        "column_number": 20
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11312,
+          "hi": 11321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "size >= 0"
+          }
+        },
+        "original": "size == 0",
+        "source_line": "if (!ok || size == 0) return (Status.UNAVAILABLE, new bytes(0));",
+        "line_number": 213,
+        "column_number": 20
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11312,
+          "hi": 11321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Gt",
+            "mutated_expr": "size > 0"
+          }
+        },
+        "original": "size == 0",
+        "source_line": "if (!ok || size == 0) return (Status.UNAVAILABLE, new bytes(0));",
+        "line_number": 213,
+        "column_number": 20
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11312,
+          "hi": 11321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "size <= 0"
+          }
+        },
+        "original": "size == 0",
+        "source_line": "if (!ok || size == 0) return (Status.UNAVAILABLE, new bytes(0));",
+        "line_number": 213,
+        "column_number": 20
+      },
+      "Alive"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11312,
+          "hi": 11321
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "size != 0"
+          }
+        },
+        "original": "size == 0",
+        "source_line": "if (!ok || size == 0) return (Status.UNAVAILABLE, new bytes(0));",
+        "line_number": 213,
+        "column_number": 20
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11378,
+          "hi": 11391
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Lt",
+            "mutated_expr": "size < maxOut"
+          }
+        },
+        "original": "size > maxOut",
+        "source_line": "if (size > maxOut) return (Status.MALFORMED, new bytes(0));",
+        "line_number": 214,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11378,
+          "hi": 11391
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Le",
+            "mutated_expr": "size <= maxOut"
+          }
+        },
+        "original": "size > maxOut",
+        "source_line": "if (size > maxOut) return (Status.MALFORMED, new bytes(0));",
+        "line_number": 214,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11378,
+          "hi": 11391
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ge",
+            "mutated_expr": "size >= maxOut"
+          }
+        },
+        "original": "size > maxOut",
+        "source_line": "if (size > maxOut) return (Status.MALFORMED, new bytes(0));",
+        "line_number": 214,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11378,
+          "hi": 11391
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Eq",
+            "mutated_expr": "size == maxOut"
+          }
+        },
+        "original": "size > maxOut",
+        "source_line": "if (size > maxOut) return (Status.MALFORMED, new bytes(0));",
+        "line_number": 214,
+        "column_number": 13
+      },
+      "Dead"
+    ],
+    [
+      {
+        "path": "src/libraries/PqcPrecompiles.sol",
+        "span": {
+          "lo": 11378,
+          "hi": 11391
+        },
+        "mutation": {
+          "BinaryOpExpr": {
+            "new_op": "Ne",
+            "mutated_expr": "size != maxOut"
+          }
+        },
+        "original": "size > maxOut",
+        "source_line": "if (size > maxOut) return (Status.MALFORMED, new bytes(0));",
+        "line_number": 214,
+        "column_number": 13
+      },
+      "Dead"
+    ]
+  ]
+}

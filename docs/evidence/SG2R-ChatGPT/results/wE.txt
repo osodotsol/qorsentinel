@@ -1,0 +1,11 @@
+BASELINE | 53 tests passed
+R-1 window read unbounded | KILLED by 1 test(s), first: the SDK window read fails within its deadline when the endpoint stalls [162s]
+R-2 bounded fetch drops its deadline | KILLED by 2 test(s), first: the SDK window read fails within its deadline when the endpoint stalls [153s]
+R-3 bounded fetch drops the caller's signal | KILLED by 2 test(s), first: boundedFetch aborts a stalled request, keeps a caller's signal and refuses a bad timeout [155s]
+R-4 global bound not applied | KILLED by 3 test(s), first: SG2R R-L02: a Request's own abort signal is kept by both wrappers, together with the deadline [184s]
+L02R-a a Request's own signal ignored | KILLED by 1 test(s), first: SG2R R-L02: a Request's own abort signal is kept by both wrappers, together with the deadline [152s]
+R-5 REST query deadline ignored | KILLED by 1 test(s), first: the reader's own REST queries are bounded too [153s]
+R-6 bad timeout accepted | KILLED by 1 test(s), first: boundedFetch aborts a stalled request, keeps a caller's signal and refuses a bad timeout [151s]
+R-7 command line not bounded | KILLED by 1 test(s), first: SG-2 bounded reads: a stalled broadcast endpoint ends the command; nothing is signed or sent [178s]
+R-8 environment may lengthen the deadline | KILLED by 1 test(s), first: the read deadline can only be shortened from the environment [150s]
+TOTAL 9: killed 9, survived 0, invalid 0, timeout 0, broken 0

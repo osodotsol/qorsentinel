@@ -265,7 +265,101 @@ export function signApproval(prepared: PreparedApproval, key: GuardianKey): Sign
   };
 }
 
-/** Re-verifies a signed approval record against a public key, with the SDK. */
+const RECORD_FIELDS = [
+  "schema",
+  "evmChainId",
+  "lock",
+  "proxy",
+  "implementation",
+  "implementationCodehash",
+  "calldata",
+  "calldataHash",
+  "nonce",
+  "deadline",
+  "guardian",
+  "guardianKeyHash",
+  "message",
+  "signature",
+] as const;
+const DECIMAL = /^(0|[1-9][0-9]*)$/;
+const UINT256_MAX = (1n << 256n) - 1n;
+const ML_DSA_87_PUBLIC_KEY_BYTES = 2592;
+const ML_DSA_87_SIGNATURE_BYTES = 4627;
+
+/**
+ * Validates a signed approval record (SG2-L02), not just its signature: every field is checked for form; the
+ * message is REBUILT from the signed fields (chain id, lock, proxy, implementation, code hash, calldata hash, nonce,
+ * deadline) and must equal the signed bytes; the calldata hash and the public key hash must match; only then is the
+ * signature verified with the SDK. Returns the first problem, or undefined when the record is consistent and
+ * correctly signed under `publicKey`.
+ *
+ * NOT authenticated (SG2R R-L01): `guardian` is display metadata. It is not signed and is not bound to `publicKey`
+ * offline, so a record naming any other valid address passes. Offline this proves "signed by the holder of the key
+ * whose hash is guardianKeyHash", never "signed by this guardian account". The account binding is on chain
+ * (`pqcKeyStatus(guardian)` and the lock's pinned key hash): use the fingerprint tool and the lock's own views, and
+ * never present `guardian` from a record as verified.
+ */
+export function checkApprovalRecord(record: unknown, publicKey: Uint8Array): string | undefined {
+  if (typeof record !== "object" || record === null || Array.isArray(record))
+    return "not an object";
+  const r = record as Record<string, unknown>;
+  const keys = Object.keys(r).sort();
+  if (keys.join() !== [...RECORD_FIELDS].sort().join()) return "unexpected or missing fields";
+  for (const f of RECORD_FIELDS) if (typeof r[f] !== "string") return `${f} is not a string`;
+  const v = r as unknown as SignedApproval;
+  if (v.schema !== APPROVAL_SCHEMA) return "unknown schema";
+  for (const f of ["evmChainId", "nonce", "deadline"] as const) {
+    if (!DECIMAL.test(v[f]) || BigInt(v[f]) > UINT256_MAX) return `${f} is not a canonical uint256`;
+  }
+  if (BigInt(v.evmChainId) !== DIANA_EVM_CHAIN_ID) return "evmChainId is not diana";
+  for (const f of ["lock", "proxy", "implementation", "guardian"] as const) {
+    if (!isAddress(v[f], { strict: false })) return `${f} is not an address`;
+  }
+  for (const f of ["implementationCodehash", "calldataHash", "guardianKeyHash"] as const) {
+    if (!/^0x[0-9a-fA-F]{64}$/.test(v[f])) return `${f} is not 32 bytes of hex`;
+  }
+  for (const f of ["calldata", "message", "signature"] as const) {
+    if (!isHex(v[f], { strict: true }) || v[f].length % 2 !== 0) return `${f} is not hex bytes`;
+  }
+  if (keccak256(v.calldata).toLowerCase() !== v.calldataHash.toLowerCase()) {
+    return "calldataHash does not match calldata";
+  }
+  if (publicKey.length !== ML_DSA_87_PUBLIC_KEY_BYTES) return "public key is not 2592 bytes";
+  if (keccak256(publicKey).toLowerCase() !== v.guardianKeyHash.toLowerCase()) {
+    return "public key does not match guardianKeyHash";
+  }
+  const signature = hexToBytes(v.signature);
+  if (signature.length !== ML_DSA_87_SIGNATURE_BYTES) return "signature is not 4627 bytes";
+  const rebuilt = upgradeMessage({
+    evmChainId: BigInt(v.evmChainId),
+    lock: v.lock,
+    proxy: v.proxy,
+    implementation: v.implementation,
+    implementationCodehash: v.implementationCodehash,
+    calldataHash: v.calldataHash,
+    nonce: BigInt(v.nonce),
+    deadline: BigInt(v.deadline),
+  });
+  if (toHexBytes(rebuilt) !== v.message.toLowerCase()) {
+    return "message does not match the displayed fields";
+  }
+  if (!pqcVerify(publicKey, rebuilt, signature)) return "signature does not verify";
+  return undefined;
+}
+
+/** True only if the record is consistent and correctly signed (see `checkApprovalRecord`; `guardian` is NOT verified). */
 export function verifySignedApproval(record: SignedApproval, publicKey: Uint8Array): boolean {
-  return pqcVerify(publicKey, hexToBytes(record.message), hexToBytes(record.signature));
+  return checkApprovalRecord(record, publicKey) === undefined;
+}
+
+/**
+ * Verifies only a (message, signature) pair under a public key. It says NOTHING about any record fields shown next
+ * to the message; never use it to validate a record.
+ */
+export function verifyMessageSignature(
+  message: Uint8Array,
+  signature: Uint8Array,
+  publicKey: Uint8Array,
+): boolean {
+  return pqcVerify(publicKey, message, signature);
 }

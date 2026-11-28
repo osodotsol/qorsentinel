@@ -2,9 +2,11 @@
 
 ## Active milestone
 
+**2026-11-28 live preparation done (read-only); stopped before the first funded operation (opening the deploy window).** Record, commands and abort conditions: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md). Run live commands from the WSL clone `~/qorsentinel-run`.
+
 **Disposable demonstration stack (ADR-22): live-sending capability and all scenarios implemented, tested locally, self-reviewed before deployment in two rounds (2026-11-28, no Medium or higher; DR-01…DR-07 fixed, DR-08 accepted) and committed locally; nothing sent.** Exact live commands: [review](docs/reviews/2026-11-28-DEMO-live.md#exact-live-commands-none-run-each-funded-line-needs-the-owners-approval). The dry-run sender and the INV-20/ADR-22 scoping are committed (`c3a8673`; no remote). K2 is unchanged except that its plan now rejects the demonstration marker; it stays unreviewed independently and unused. Evidence and live steps: [DEMO](docs/evidence/DEMO/README.md).
 
-Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) the stalled-endpoint window test's 25 s bound does not fit this machine (CLI start-up about 32 s): keep, or adjust; (2) whether to have the live-sending code reviewed independently before use; (3) approve each funded step and reading the deployer key file; (4) who signs as guardian, and when.
+Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) approve the window opening with the deployer key read, and the deploy send; (2) approve the guardian fingerprint run; (3) accept or replace the Phase 0C scratch accounts and attest guardian hygiene (ADR-16); (4) whether to have the live sender reviewed independently first; (5) the 1.8 QOR maximum. The stalled-endpoint test question is closed: it passes unchanged on the native clone.
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 2 days remain to the feature freeze.
@@ -24,6 +26,20 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
 | Code | Demonstration live sending and scenarios with review fixes DR-01…DR-07 (`6837b94` and its successor); no `contracts/src` change since H5 |
 | Git repository | Local, branch `main`, 14 commits, no remote |
+
+## Session log — 2026-11-28 (Claude Code, Sonnet 5.5): live preparation of the demonstration stack
+
+**Authorised (owner):** record the release review and commit documentation; verify balances, registration, network, DNS, clock, pins, windows, fees; reduce WSL overhead without changing reviewed code; exact deploy-phase commands; stop before the first funded operation. **Not done:** key access, signing, broadcast, transfer, push, download or install.
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| Identity, anchor, DNS/HTTPS, clock, gas, sequence 10, balances, both PQ keys, no window | T3 read-only | all as expected; one transient DNS failure earlier, not reproduced |
+| Native clone: pins; `git status`; CLI start-up (vs `/mnt/c`) | static | match; 1 s (60 s); 2 s (59 s) |
+| Stalled-endpoint window test, native clone, unchanged | T1 | pass (1/1), within its 25 s bound |
+| Deploy window dry run | T3 read-only | 5 tx, 721500 uqor, sequence 10 |
+| Unit, e2e, Foundry, mutation suites | — | not rerun (no code change) |
+
+**Proposed:** 1.8 QOR maximum for one run (worst case 1.764001; deploy phase 0.8215); no retry fits the worst case. **Unresolved:** guardian fingerprint file not made; key files not inspected; scratch-account reuse; no independent review of the live sender; the release review on record is the 2026-11-28 self-review. **Next:** owner approvals above. **Stopped at the approval gate.**
 
 ## Session log — 2026-11-28 (Claude Code, Opus 5.5): review round 2 of the live sender (on `6837b94`)
 

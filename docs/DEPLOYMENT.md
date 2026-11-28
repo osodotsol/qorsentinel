@@ -122,7 +122,8 @@ npm run k2 -- gate --plan plan.json --record record.json --fingerprint guardian.
 | Code | Clean working tree; the plan's transactions, window need and expiry are re-derived from the pinned build |
 | Key | Read only after those gates, from a file outside the repository (0600, diana, not the guardian's, address equal to the planned deployer) |
 | Chain, before every transaction | Identity (9800 and anchor block), expiry (300 s; scenarios 900 s), sequence = nonce, window scope exact and size tight, gas price and balance within caps |
-| Never resend | Hash journalled before one request; any doubt is outcome-unknown and stops; a mined or unclear step is never repeated |
+| Never resend | Hash journalled before one request; any doubt is outcome-unknown and stops; a mined or unclear step is never repeated. The full result is journalled before `--out` is written; a stopped deployment writes a partial record |
+| Value-free arming | The vault is empty at the arming checks, just before the transfer and at the arming block; otherwise the transfer is refused, or the armed stack is reported unusable |
 
 **Isolation.** The sender creates the demo proxy with the owner `0x…de300001` (demonstration marker) and refuses to arm, operate or narrow a window for any stack that lacks the marker or was not created by exactly the transactions its record derives. The K2 plan rejects the marker. The vault may hold at most the 0.01 test QOR the demonstration deposits.
 

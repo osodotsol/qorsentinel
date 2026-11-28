@@ -47,7 +47,7 @@ What has been reviewed, by whom, and what has not. **None of this is an audit.**
 |---|---|
 | Reviewer | Claude Code (Opus 5.5). **Not independent:** same tool as the implementer (Claude Code, Sonnet 5.5) |
 | Report | [2026-11-28-DEMO-live.md](2026-11-28-DEMO-live.md) |
-| Result | No Critical, High or Medium; three Low (DR-01…DR-03) fixed with regression tests shown failing first, one evidence Low (DR-04) fixed; four Info open ([evidence](../evidence/DEMO/results/review-2026-11-28.txt)) |
+| Result | No Critical, High or Medium; three Low (DR-01…DR-03) fixed with regression tests shown failing first, one evidence Low (DR-04) fixed; four Info ([evidence](../evidence/DEMO/results/review-2026-11-28.txt)). Round 2: DR-05, DR-07 fixed, DR-06 confirmed Low and fixed, DR-08 accepted by the owner; 8/8 targeted mutants killed ([evidence](../evidence/DEMO/results/review-2026-11-28-round2.txt)) |
 
 ## Other checks
 
@@ -56,7 +56,7 @@ What has been reviewed, by whom, and what has not. **None of this is an audit.**
 ## Not independently reviewed
 
 - **The K2 gate, preflight, orchestration and evidence code** ([K2 evidence](../evidence/K2/README.md)). It is the control in front of the irreversible transfer and should be reviewed before any diana use.
-- **The demonstration live sender** (`tools/src/demo`, `tools/src/cli/demo.ts`) and the review fixes DR-01…DR-03.
+- **The demonstration live sender** (`tools/src/demo`, `tools/src/cli/demo.ts`) and the review fixes DR-01…DR-07.
 - All mutation-survivor classifications since SG-2.
 
 ## Still required

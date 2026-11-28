@@ -23,11 +23,13 @@ import { parseFingerprint } from "../fingerprint.js";
 import { boundGlobalFetch, evmReader, readTimeoutMs, restReader } from "../window/native.js";
 import { loadDemoBuild } from "../demo/build.js";
 import {
+  DeployStopped,
   dryRunPlan,
   executeArm,
   executeDeploy,
   fileJournal,
   httpBroadcaster,
+  saveResult,
 } from "../demo/execute.js";
 import { approvalGate, loadDemoSigner, planDigest } from "../demo/live.js";
 import {
@@ -253,24 +255,34 @@ async function main(): Promise<void> {
       rl.close();
     }
     // the key file is opened only after every gate; the chain checks run again before each transaction
+    // everything the result's metadata needs is read BEFORE anything is sent (review DR-06)
+    const started = context();
+    const lock =
+      plan.phase === "deploy" ? undefined : parseDemoRecord(plan.record).creations.lock.address;
     const signer = loadDemoSigner(keyFile, plan.deployer);
     const broadcaster = httpBroadcaster(rpc);
     const journal = fileJournal(journalPath);
     const meta = (phase: RunMeta["phase"]): RunMeta => ({
       schema: RUN_SCHEMA,
       phase,
-      ...context(),
+      ...started,
       source: originOf(rpc),
-      lock: parseDemoRecord(plan.record).creations.lock.address,
+      lock: lock!,
       planDigest: planDigest(plan),
     });
+    const save = (result: unknown): void => saveResult(journal, out, result, write);
     try {
       if (plan.phase === "deploy") {
-        write(out, await executeDeploy(d, b, plan, signer, broadcaster, journal));
+        try {
+          save(await executeDeploy(d, b, plan, signer, broadcaster, journal));
+        } catch (e) {
+          if (e instanceof DeployStopped) save(e.partial); // review DR-07
+          throw e;
+        }
         console.log("deployed; the demonstration record was written");
       } else if (plan.phase === "arm") {
         const r = await executeArm(d, b, plan, signer, broadcaster, journal);
-        write(out, {
+        save({
           meta: meta("arm"),
           result: {
             txHash: r.txHash,
@@ -281,12 +293,12 @@ async function main(): Promise<void> {
         console.log("armed");
       } else if (plan.phase === "scenarios") {
         const run = await executeScenarios(d, b, plan, signer, broadcaster, journal);
-        write(out, { meta: meta("scenarios"), result: run });
+        save({ meta: meta("scenarios"), result: run });
         if (run.result !== "passed") process.exitCode = 1;
         console.log(`scenarios: ${run.result}${run.error ? ` (${run.error})` : ""}`);
       } else {
         const r = await executeLv08(d, b, plan, signer, broadcaster, journal);
-        write(out, { meta: meta("lv08"), result: r });
+        save({ meta: meta("lv08"), result: r });
         if (!r.matches) process.exitCode = 1;
         console.log(`LV-08: ${r.actual.outcome}`);
       }

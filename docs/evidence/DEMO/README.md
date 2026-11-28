@@ -24,7 +24,8 @@ The K2 gate, its pins and its record are unchanged except one **stricter** rule:
 - **Gates of `send`** (before any key file is read): `--broadcast`, interactive terminal, clean tree, plan re-derived from the pins, typed phrase `SEND <phase> <digest>`.
 - **Before every transaction:** chain 9800 and diana anchor block, REST `qorechain-diana`, build pins, plan expiry (300 s; scenarios 900 s) and plan block canonical, account sequence = pending nonce = planned nonce, window scope exact and size tight (at most one spare slot or cost) with ≥ 60 blocks left, gas price ≤ cap, balance ≥ maximum cost, signed bytes equal the plan. Caps: 300 gwei, 2 QOR per plan.
 - **Budget:** each phase needs its own scoped window sized to exactly that phase (below). Windows are opened with the existing window tool, never by this sender.
-- **Never resends:** hash journalled first, one request; any doubt stops. A run does not resume.
+- **Never resends:** hash journalled first, one request; any doubt stops. A run does not resume. The complete result is journalled before `--out` is written; a deployment that stops after a hand-over writes a partial record (not a demonstration record).
+- **Value-free arming:** the vault must be empty at the arming checks, at the latest block before the transfer and at the arming block (otherwise the stack is reported unusable).
 - **Isolation:** demo proxy owner = marker `0x00000000000000000000000000000000de300001`; arm, scenarios and LV-08 require the marker and creation transactions matching the record; scenarios require the armed stack, fresh V1 and a vault holding at most 0.01 test QOR.
 - **Scenarios:** simulated first and sent only if the simulation gives the expected result; receipt, revert reason (replayed) and state before/after compared; first mismatch stops.
 
@@ -50,8 +51,8 @@ The window, the REST answers and the LV-08 refusal are stand-ins: anvil has no w
 
 | Check | Tier | Result |
 |---|---|---|
-| `demo.e2e.ts` | T1 | 25/25 ([summary](results/demo-e2e-summary.txt)); after the 2026-11-28 review fixes **26/26** ([review run](results/review-2026-11-28.txt)) |
-| `demo` mutation set (40; 43 defined since the review, S-41…S-43 not run) | T1 | **40/40 killed** (before the review fixes): full run of 39 gave 36 killed, 3 survivors ([first run](results/mutants-scenarios-first.txt)); they were gaps in my tests; tests added, the 3 and 1 new mutant rerun, 4/4 killed ([rerun](results/mutants-scenarios-rerun.txt)). The full per-mutant log of the first run was overwritten by the rerun. A transient failure can count as a kill |
+| `demo.e2e.ts` | T1 | 25/25 ([summary](results/demo-e2e-summary.txt)); after the 2026-11-28 review fixes **26/26** ([review run](results/review-2026-11-28.txt)); after round 2 **29/29** ([round 2](results/review-2026-11-28-round2.txt)) |
+| `demo` mutation set (40; 47 defined since the review) | T1 | Round 2: S-19 (retargeted) and S-41…S-47 **8/8 killed** by a targeted script ([script](targeted-mutants-2026-11-28.mjs); the SG2R runner's 300 s file limit no longer fits this file here). Before the review fixes, **40/40 killed**: full run of 39 gave 36 killed, 3 survivors ([first run](results/mutants-scenarios-first.txt)); they were gaps in my tests; tests added, the 3 and 1 new mutant rerun, 4/4 killed ([rerun](results/mutants-scenarios-rerun.txt)). The full per-mutant log of the first run was overwritten by the rerun. A transient failure can count as a kill |
 | Unit tests; `k2`, `approve`, `arming` e2e | T1/T2 | 129/129; 22/22, 1/1, 1/1 |
 | Typecheck, ESLint, Prettier (`src`, `test`), build pins | static | clean / match |
 | `k2` mutation set (45) after the marker rule | T1 | patterns still match; full set **not rerun**. Review 2026-11-28: K-30 and the new K-46 (marker rule) 2/2 killed |

@@ -1,0 +1,45 @@
+# Review 2026-11-28 round 2 (DR-05..DR-07), on 6837b94 + fixes: actual runs, WSL Ubuntu, Node 22.23.5, Foundry 1.10.0, anvil 1.10.0. Tier T1 (local anvil, mocked precompiles).
+
+== prettier check
+All matched files use Prettier code style!
+== typecheck
+tsc exit 0
+== eslint
+eslint exit 0
+== mutant definitions
+check exit 0
+== demo e2e (repository)
+exit 0
+ℹ tests 29
+ℹ pass 29
+ℹ fail 0
+
+## First attempt (before the harness fix), for the record
+eslint: 1 error (preserve-caught-error in saveResult), fixed with { cause }
+SG2R runner 'run.sh demo S-19|S-4[1-7]': BASELINE BROKEN. Reproduced in a kept copy: 4 failures 'the head block's time differs from this clock by 139 s' (tests 23, 24, 26, 27) and the file cancelled by --test-timeout=300000 after 301 s
+
+== stalled-endpoint test, isolated (repository, unchanged)
+  ✖ SG-2 bounded reads: a stalled broadcast endpoint ends the command; nothing is signed or sent (30034.03925ms)
+✖ window command line (30042.86665ms)
+ℹ pass 0
+== stalled-endpoint test, copy with bounds 25 s -> 140 s, 30 s -> 150 s only
+  ✔ SG-2 bounded reads: a stalled broadcast endpoint ends the command; nothing is signed or sent (32965.873722ms)
+✔ window command line (32973.498422ms)
+ℹ pass 1
+ℹ fail 0
+took 65 s
+== targeted mutants
+BASELINE | exit 0 pass 10 failed [] [36s]
+S-19 funded vault accepted | KILLED by [arming refuses a wrong record, a funded vault, a wrong window scope and a replaced admin] [34s]
+S-41 plan block time unchecked (DR-01) | KILLED by [an expired plan is refused although the head and this clock agree] [33s]
+S-42 record ProxyAdmin not derived (DR-02) | KILLED by [scenario planning refuses a foreign approval and anything but this demonstration stack] [34s]
+S-43 final-state failure discards the run (DR-03) | KILLED by [a final state that cannot be read still returns the evidence of every sent transaction] [33s]
+S-44 value before the transfer unchecked (DR-05) | KILLED by [value arriving after the arming checks refuses the transfer, or marks an armed stack unusable] [33s]
+S-45 value at the arming block unchecked (DR-05) | KILLED by [value arriving after the arming checks refuses the transfer, or marks an armed stack unusable] [33s]
+S-46 result not journaled before the file (DR-06) | KILLED by [a result that cannot be written stays in the journal and says it was sent] [33s]
+S-47 stopped deployment leaves no partial record (DR-07) | KILLED by [a run that stops midway says that earlier steps were sent; a deployment stopped by an unclear hand-over records the unverified step] [33s]
+TOTAL 8: killed 8, other 0
+
+[exited with code 0]
+
+Targeted mutant script: targeted-mutants-2026-11-28.mjs (same definitions as tools-mutants.mjs; PRE tests + target tests; KILLED needs a named failure in a target test)

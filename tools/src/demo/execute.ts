@@ -107,6 +107,38 @@ export function fileJournal(path: string): Journal {
   };
 }
 
+/**
+ * After a send, the complete result goes to the (fsynced) journal BEFORE the result file is written, so a failure to
+ * write the file never loses evidence of transactions that were sent (review DR-06).
+ */
+export function saveResult(
+  journal: Journal,
+  path: string,
+  result: unknown,
+  writeFile: (path: string, value: unknown) => void,
+): void {
+  let journaled = true;
+  try {
+    journal.write({ event: "result", result });
+  } catch {
+    journaled = false;
+  }
+  try {
+    writeFile(path, result);
+  } catch (e) {
+    const where = journaled
+      ? 'it is in the journal as the "result" entry'
+      : "nor could it be journaled: rebuild it from the journal's hashes and the explorer";
+    throw new Error(
+      `the result could not be written to ${path} (${e instanceof Error ? e.message.slice(0, 120) : "error"}); ${where}. Transactions WERE sent: do NOT resend`,
+      { cause: e },
+    );
+  }
+  if (!journaled) {
+    throw new Error(`the result was written to ${path}, but the journal could not record it`);
+  }
+}
+
 export interface ExecuteOptions {
   receiptTimeoutMs?: number;
   pollMs?: number;
@@ -268,42 +300,35 @@ export async function executeDeploy(
     throw new DemoError("not-sent", "the signer is not the planned deployer");
   }
   const created = {} as DemoRecord["creations"];
-  for (let k = 0; k < plan.txs.length; k++) {
-    const t = plan.txs[k]!;
-    await prechecks(deps, b, plan, plan.txs.slice(k)).catch((e: unknown) => {
-      if (k === 0) throw e;
-      journal.write({ step: t.step, event: "stopped" });
-      throw new DemoError(
-        "not-sent",
-        `stopped before ${t.step}; ${k} earlier step(s) WERE sent (see the journal): ${e instanceof Error ? e.message.slice(0, 200) : "unknown"}`,
-      );
-    });
-    const { hash, blockNumber } = await sendOnce(
-      deps,
-      signer,
-      broadcaster,
-      plan,
-      t,
-      journal,
-      options,
-    );
-    const step = t.step as (typeof DEPLOY_STEPS)[number];
-    const code = await deps.reader.code(t.expectedAddress!, blockNumber).catch(() => {
-      throw new DemoError(
-        "outcome-unknown",
-        `${step}: ${hash} was mined but its code could not be read. Do NOT resend`,
-        hash,
-      );
-    });
-    if (!maskedRuntimeEqual(code, runtimeFor(b, step))) {
-      throw new DemoError(
-        "failed-on-chain",
-        `${step}: the code on chain differs from the pinned build`,
-        hash,
-      );
+  let k = 0;
+  try {
+    for (; k < plan.txs.length; k++) {
+      await deployStep(deps, b, plan, signer, broadcaster, journal, options, k, created);
     }
-    created[step] = { address: getAddress(t.expectedAddress!), txHash: hash };
-    journal.write({ step, event: "verified", address: created[step].address });
+  } catch (e) {
+    const err =
+      e instanceof DemoError
+        ? e
+        : new DemoError(
+            "outcome-unknown",
+            `${plan.txs[k]!.step}: ${e instanceof Error ? e.message.slice(0, 200) : "unknown"}. Do NOT resend`,
+          );
+    if (k === 0 && err.state === "not-sent") throw err; // nothing was handed to any endpoint
+    // review DR-07: what was created is written down, never only implied by the journal's lines
+    const partial: PartialDeployment = {
+      label: LABEL,
+      k2Gated: false,
+      result: "stopped",
+      deployer: plan.deployer,
+      stoppedAt: plan.txs[k]!.step,
+      verified: { ...created },
+      ...(err.txHash === undefined
+        ? {}
+        : { unverified: { step: plan.txs[k]!.step, txHash: err.txHash } }),
+      error: err.message.slice(0, 300),
+    };
+    journal.write({ event: "partial-record", partial });
+    throw new DeployStopped(err, partial);
   }
   const record: DemoRecord = {
     schema: RECORD_SCHEMA,
@@ -317,6 +342,77 @@ export async function executeDeploy(
   };
   journal.write({ event: "deployed", record });
   return record;
+}
+
+/** A deployment that stopped after something was handed over: NOT a demonstration record, never resumable. */
+export interface PartialDeployment {
+  label: typeof LABEL;
+  k2Gated: false;
+  result: "stopped";
+  deployer: Address;
+  stoppedAt: string;
+  /** Creations mined and compared with the pinned build. */
+  verified: Partial<DemoRecord["creations"]>;
+  /** The step whose transaction was handed over but not verified. */
+  unverified?: { step: string; txHash: Hex };
+  error: string;
+}
+
+export class DeployStopped extends DemoError {
+  constructor(
+    cause: DemoError,
+    readonly partial: PartialDeployment,
+  ) {
+    super(cause.state, cause.message, cause.txHash);
+  }
+}
+
+async function deployStep(
+  deps: DemoDeps,
+  b: DemoBuild,
+  plan: DemoPlan,
+  signer: DemoSigner,
+  broadcaster: Broadcaster,
+  journal: Journal,
+  options: ExecuteOptions,
+  k: number,
+  created: DemoRecord["creations"],
+): Promise<void> {
+  const t = plan.txs[k]!;
+  await prechecks(deps, b, plan, plan.txs.slice(k)).catch((e: unknown) => {
+    if (k === 0) throw e;
+    journal.write({ step: t.step, event: "stopped" });
+    throw new DemoError(
+      "not-sent",
+      `stopped before ${t.step}; ${k} earlier step(s) WERE sent (see the journal): ${e instanceof Error ? e.message.slice(0, 200) : "unknown"}`,
+    );
+  });
+  const { hash, blockNumber } = await sendOnce(
+    deps,
+    signer,
+    broadcaster,
+    plan,
+    t,
+    journal,
+    options,
+  );
+  const step = t.step as (typeof DEPLOY_STEPS)[number];
+  const code = await deps.reader.code(t.expectedAddress!, blockNumber).catch(() => {
+    throw new DemoError(
+      "outcome-unknown",
+      `${step}: ${hash} was mined but its code could not be read. Do NOT resend`,
+      hash,
+    );
+  });
+  if (!maskedRuntimeEqual(code, runtimeFor(b, step))) {
+    throw new DemoError(
+      "failed-on-chain",
+      `${step}: the code on chain differs from the pinned build`,
+      hash,
+    );
+  }
+  created[step] = { address: getAddress(t.expectedAddress!), txHash: hash };
+  journal.write({ step, event: "verified", address: created[step].address });
 }
 
 /**
@@ -378,6 +474,21 @@ export async function checkProvenance(
   }
 }
 
+/** The demonstration vault holds nothing at `block`: no recorded deposit and no balance (INV-20 scope). */
+export async function valueFree(deps: DemoDeps, proxy: Address, block: bigint): Promise<boolean> {
+  const total = await deps.reader.call(
+    proxy,
+    proxy,
+    encodeFunctionData({ abi: ABI, functionName: "totalDeposits" }),
+    block,
+  );
+  return (
+    !total.reverted &&
+    decodeFunctionResult({ abi: ABI, functionName: "totalDeposits", data: total.data }) === 0n &&
+    (await deps.reader.balance(proxy, block)) === 0n
+  );
+}
+
 /**
  * Before arming: provenance, no value held, preflight and ARM-1…ARM-8b.
  */
@@ -390,17 +501,7 @@ export async function checkDemoStack(
   await checkProvenance(deps, b, record, plan);
   const deployed = record.creations;
   const head = await deps.reader.block();
-  const total = await deps.reader.call(
-    deployed.proxy.address,
-    deployed.proxy.address,
-    encodeFunctionData({ abi: ABI, functionName: "totalDeposits" }),
-    head.number,
-  );
-  if (
-    total.reverted ||
-    decodeFunctionResult({ abi: ABI, functionName: "totalDeposits", data: total.data }) !== 0n ||
-    (await deps.reader.balance(deployed.proxy.address, head.number)) !== 0n
-  ) {
+  if (!(await valueFree(deps, deployed.proxy.address, head.number))) {
     throw new DemoError(
       "not-sent",
       "the vault holds value: this is not a disposable demonstration stack",
@@ -460,7 +561,30 @@ export async function executeArm(
   });
   journal.write({ event: "arm-checks-passed", block: before.block });
   await prechecks(deps, b, plan, plan.txs);
-  const { hash } = await sendOnce(deps, signer, broadcaster, plan, plan.txs[0]!, journal, options);
+  // review DR-05: "holds no value when armed" is re-checked at the latest block before the transfer ...
+  const proxy = record.creations.proxy.address;
+  if (!(await valueFree(deps, proxy, (await deps.reader.block()).number))) {
+    throw new DemoError("not-sent", "the vault received value before arming: refusing");
+  }
+  const { hash, blockNumber } = await sendOnce(
+    deps,
+    signer,
+    broadcaster,
+    plan,
+    plan.txs[0]!,
+    journal,
+    options,
+  );
+  // ... and at the arming block itself; it cannot be undone, so a deposit there marks the stack unusable
+  const emptyWhenArmed = await valueFree(deps, proxy, blockNumber).catch(() => false);
+  if (!emptyWhenArmed) {
+    journal.write({ event: "armed-with-value", hash });
+    throw new DemoError(
+      "failed-on-chain",
+      `the ProxyAdmin was transferred (${hash}) but the vault was not shown empty at that block: do not use this stack as a disposable demonstration`,
+      hash,
+    );
+  }
   // from here the transfer has happened: a failed check is NOT "nothing sent" and cannot be undone
   const after = await checkAfterTransfer(deps.reader, arming, b.build, before).catch(
     (e: unknown) => {

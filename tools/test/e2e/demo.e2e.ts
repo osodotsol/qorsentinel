@@ -52,11 +52,14 @@ import { loadDemoBuild } from "../../src/demo/build.js";
 import {
   type Broadcaster,
   type DemoSigner,
+  DeployStopped,
   executeArm,
   executeDeploy,
   dryRunPlan,
   fileJournal,
   httpBroadcaster,
+  type Journal,
+  saveResult,
   verifySigned,
 } from "../../src/demo/execute.js";
 import {
@@ -68,9 +71,12 @@ import {
   dryRun,
   LABEL,
   makePlan,
+  parseDemoRecord,
   windowNeed,
 } from "../../src/demo/plan.js";
 import { keyStatusReturn, makeTestKey, secretStrings, TOOLS_DIR } from "../helpers.js";
+
+const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 const REPO = resolve(TOOLS_DIR, "..");
 const PORT = await new Promise<number>((done) => {
@@ -283,6 +289,9 @@ after(() => {
 });
 
 const planDeploy = async (): Promise<DemoPlan> => {
+  // anvil mines only on demand: after a slow test its head can lag this clock by more than the 120 s the sender
+  // accepts, which the sender rightly refuses. A fresh block keeps the test about the plan, not the idle time.
+  await tester.mine({ blocks: 1 });
   windowTargets = [];
   const plan = await makePlan(deps(), b, inputs, "deploy");
   currentPlan = { txs: BigInt(plan.window.txs), value: BigInt(plan.window.valueUqor) };
@@ -1198,6 +1207,41 @@ describe("demonstration-stack sender", () => {
     });
   });
 
+  test("value arriving after the arming checks refuses the transfer, or marks an armed stack unusable", async () => {
+    // review DR-05: balance reads during arming are 1 the arming checks, 2 just before the send, 3 the arming block
+    for (const [funded, re, state, transferred] of [
+      [2, /received value before arming/, "not-sent", false],
+      [3, /was transferred .* not shown empty/, "failed-on-chain", true],
+    ] as const) {
+      await onFork(async () => {
+        const second = await planDeploy();
+        const r2 = await executeDeploy(deps(), b, second, signer, broadcaster, journal());
+        const plan = await planArm(r2);
+        const before = sends;
+        let reads = 0;
+        const funding = {
+          ...reader,
+          balance: async (a: Address, block: bigint) =>
+            same(a, r2.creations.proxy.address) && ++reads === funded
+              ? 1n
+              : reader.balance(a, block),
+        };
+        await refuses(
+          executeArm(deps({ reader: funding }), b, plan, signer, broadcaster, journal()),
+          re,
+          state,
+        );
+        assert.equal(sends - before, transferred ? 1 : 0);
+        const owner = await pub.readContract({
+          address: r2.proxyAdmin,
+          abi: ABI,
+          functionName: "owner",
+        });
+        assert.equal(same(owner, r2.creations.lock.address), transferred);
+      });
+    }
+  });
+
   test("the broadcaster makes exactly one request: no retry on an error, a hang or a redirect", async () => {
     let requests = 0;
     let mode: "500" | "error" | "hang" | "redirect" = "500";
@@ -1251,12 +1295,82 @@ describe("demonstration-stack sender", () => {
           return hash;
         },
       };
-      await refuses(
-        executeDeploy(deps(), b, plan, signer, stopping, journal()),
-        /stopped before malicious; 2 earlier step\(s\) WERE sent/,
-      );
+      const path = join(tmp, "stopped-deploy.jsonl");
+      const stopped = executeDeploy(deps(), b, plan, signer, stopping, fileJournal(path));
+      await refuses(stopped, /stopped before malicious; 2 earlier step\(s\) WERE sent/);
       assert.equal(n, 2);
+      // review DR-07: the verified creations are written down as a partial record, not a demonstration record
+      const e = (await stopped.catch((x: unknown) => x)) as DeployStopped;
+      assert.ok(e instanceof DeployStopped);
+      assert.deepEqual(Object.keys(e.partial.verified), ["v1", "v2"]);
+      assert.equal(e.partial.stoppedAt, "malicious");
+      assert.equal(e.partial.unverified, undefined);
+      assert.equal(e.partial.label, LABEL);
+      assert.throws(() => parseDemoRecord(e.partial), DemoError);
+      const lines = readFileSync(path, "utf8")
+        .trim()
+        .split("\n")
+        .map((l) => JSON.parse(l));
+      assert.deepEqual(lines.at(-1).partial, JSON.parse(JSON.stringify(e.partial)));
     });
+  });
+
+  test("a deployment stopped by an unclear hand-over records the unverified step", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      let n = 0;
+      const unclear: Broadcaster = {
+        sendRaw: async (raw) => {
+          const hash = await broadcaster.sendRaw(raw);
+          if (++n === 3) throw new Error("connection reset");
+          return hash;
+        },
+      };
+      const e = (await executeDeploy(deps(), b, plan, signer, unclear, journal()).catch(
+        (x: unknown) => x,
+      )) as DeployStopped;
+      assert.ok(e instanceof DeployStopped, String(e));
+      assert.equal(e.state, "outcome-unknown");
+      assert.match(e.message, /Do NOT resend/);
+      assert.deepEqual(Object.keys(e.partial.verified), ["v1", "v2"]);
+      assert.equal(e.partial.unverified?.step, "malicious");
+      assert.match(e.partial.unverified!.txHash, /^0x[0-9a-f]{64}$/);
+      assert.equal(n, 3, "never resent");
+    });
+  });
+
+  test("a result that cannot be written stays in the journal and says it was sent", () => {
+    // review DR-06
+    const entries: Record<string, unknown>[] = [];
+    const journalOk: Journal = { write: (x) => void entries.push(x), close: () => undefined };
+    const result = { meta: { phase: "scenarios" }, result: { result: "passed" } };
+    assert.throws(
+      () =>
+        saveResult(journalOk, "/nowhere/r.json", result, () => {
+          throw new Error("EROFS");
+        }),
+      /could not be written .* in the journal .* WERE sent: do NOT resend/,
+    );
+    assert.deepEqual(entries, [{ event: "result", result }]);
+    let written: unknown;
+    const journalBroken: Journal = {
+      write: () => {
+        throw new Error("ENOSPC");
+      },
+      close: () => undefined,
+    };
+    assert.throws(
+      () => saveResult(journalBroken, "r.json", result, (_p, v) => void (written = v)),
+      /written to r.json, but the journal could not record it/,
+    );
+    assert.deepEqual(written, result);
+    assert.throws(
+      () =>
+        saveResult(journalBroken, "r.json", result, () => {
+          throw new Error("EROFS");
+        }),
+      /nor could it be journaled.*WERE sent/,
+    );
   });
 
   test("the command line refuses live sending and a node that is not diana", async () => {

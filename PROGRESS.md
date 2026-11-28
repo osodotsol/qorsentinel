@@ -2,9 +2,9 @@
 
 ## Active milestone
 
-**Disposable demonstration stack (ADR-22): live-sending capability and all scenarios implemented, tested locally, self-reviewed before deployment (2026-11-28, no Medium or higher) and committed locally; nothing sent.** The dry-run sender and the INV-20/ADR-22 scoping are committed (`c3a8673`; no remote). K2 is unchanged except that its plan now rejects the demonstration marker; it stays unreviewed independently and unused. Evidence and live steps: [DEMO](docs/evidence/DEMO/README.md).
+**Disposable demonstration stack (ADR-22): live-sending capability and all scenarios implemented, tested locally, self-reviewed before deployment in two rounds (2026-11-28, no Medium or higher; DR-01…DR-07 fixed, DR-08 accepted) and committed locally; nothing sent.** Exact live commands: [review](docs/reviews/2026-11-28-DEMO-live.md#exact-live-commands-none-run-each-funded-line-needs-the-owners-approval). The dry-run sender and the INV-20/ADR-22 scoping are committed (`c3a8673`; no remote). K2 is unchanged except that its plan now rejects the demonstration marker; it stays unreviewed independently and unused. Evidence and live steps: [DEMO](docs/evidence/DEMO/README.md).
 
-Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) accept the review's four open Info items; (2) whether to have the live-sending code reviewed independently before use; (3) approve each funded step and reading the deployer key file; (4) who signs as guardian, and when.
+Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) the stalled-endpoint window test's 25 s bound does not fit this machine (CLI start-up about 32 s): keep, or adjust; (2) whether to have the live-sending code reviewed independently before use; (3) approve each funded step and reading the deployer key file; (4) who signs as guardian, and when.
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 2 days remain to the feature freeze.
@@ -22,8 +22,23 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20 accepted 2026-11-26 and extended with the K2 gates 2026-11-27 (owner directive); ADR statuses: see DECISIONS |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | Demonstration live sending and scenarios committed after `c3a8673` with review fixes DR-01…DR-03; no `contracts/src` change since H5 |
-| Git repository | Local, branch `main`, 13 commits, no remote |
+| Code | Demonstration live sending and scenarios with review fixes DR-01…DR-07 (`6837b94` and its successor); no `contracts/src` change since H5 |
+| Git repository | Local, branch `main`, 14 commits, no remote |
+
+## Session log — 2026-11-28 (Claude Code, Opus 5.5): review round 2 of the live sender (on `6837b94`)
+
+**Authorised (owner):** fix DR-05 and DR-07; verify DR-06 recovery; accept DR-08; review signing, key handling, transaction safety, budget, isolation, unknown outcomes; run S-41…S-43, affected regressions and the isolated stalled-endpoint test; fix confirmed defects only; pins, manifest, secrets; local commit. **Not done:** real-key access, broadcast, ownership transfer, push, full mutation sets, unit and Foundry suites (unchanged inputs).
+
+**Results** ([review, round 2](docs/reviews/2026-11-28-DEMO-live.md)): DR-05 fixed (vault re-checked just before the transfer and at the arming block). DR-06 recovery **failed on verification** (scenario and LV-08 evidence would be lost; deploy and arm recoverable), so it is a confirmed Low, fixed: metadata read before sending, full result journalled before `--out`. DR-07 fixed (partial record on any stop after a hand-over). No new finding in the six areas. Test-harness fix: `planDeploy` mines a block (anvil's idle head lagged 139 s after slow tests).
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| `demo.e2e.ts` | T1 | 29/29 |
+| Mutants S-19, S-41…S-47 (targeted script; SG2R runner baseline BROKEN: its 300 s file limit no longer fits `demo.e2e.ts` here) | T1 | 8/8 killed |
+| Stalled-endpoint test, isolated | T1 | fails at its 25 s bound; passes in 33 s with only the bounds raised (in a copy): property holds, bound environmental |
+| Typecheck, ESLint, Prettier (`src`, `test`); build pins; 211 mutant definitions; manifest (23 entries, staged = disk); secret scan of 25 changed files | static | clean; match; all match once; verified; only the public ERC-1967 slot constant |
+
+**Next proposed action:** owner decides on an independent review, then approves the funded steps in the order of the exact live commands. **Stopped at the approval gate.**
 
 ## Session log — 2026-11-28 (Claude Code, Opus 5.5): pre-deployment review of demonstration live sending
 

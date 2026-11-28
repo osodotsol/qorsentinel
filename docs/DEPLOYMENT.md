@@ -114,7 +114,19 @@ npm run k2 -- gate --plan plan.json --record record.json --fingerprint guardian.
 
 ### 3d. Demonstration-stack sender (`tools/src/demo`, ADR-22)
 
-`npm run demo -- budget | plan | check` — **dry run only**: it reads, derives and checks; it opens no key file and sends nothing, and refuses `--broadcast` and `--key-file`. Execution (`executeDeploy`, `executeArm`) exists and is tested on a local node only; wiring it to the command line needs owner approval. Checks, cost estimate and the live session steps: [docs/evidence/DEMO](evidence/DEMO/README.md).
+`npm run demo -- budget | plan | check | send | evidence`. `budget`, `plan`, `check` and `evidence` open no key file and send nothing. **Live sending exists but has never been run on diana; each funded step needs the owner's approval.** Checks, cost estimate and the live session steps: [docs/evidence/DEMO](evidence/DEMO/README.md); output format: [SCHEMA](evidence/DEMO/SCHEMA.md).
+
+| Gate of `send` | Rule |
+|---|---|
+| Explicit | `--broadcast`, an interactive terminal and the typed phrase `SEND <phase> <digest>` bound to that exact plan; there is no `--yes`, `--send` or key argument |
+| Code | Clean working tree; the plan's transactions, window need and expiry are re-derived from the pinned build |
+| Key | Read only after those gates, from a file outside the repository (0600, diana, not the guardian's, address equal to the planned deployer) |
+| Chain, before every transaction | Identity (9800 and anchor block), expiry (300 s; scenarios 900 s), sequence = nonce, window scope exact and size tight, gas price and balance within caps |
+| Never resend | Hash journalled before one request; any doubt is outcome-unknown and stops; a mined or unclear step is never repeated |
+
+**Isolation.** The sender creates the demo proxy with the owner `0x…de300001` (demonstration marker) and refuses to arm, operate or narrow a window for any stack that lacks the marker or was not created by exactly the transactions its record derives. The K2 plan rejects the marker. The vault may hold at most the 0.01 test QOR the demonstration deposits.
+
+**Stops are final for the stack.** The operations run needs a freshly armed V1 and has no resume: after a stop part-way, record what happened and, if the demonstration must be repeated, deploy a new stack.
 
 ## 4. Smoke and security acceptance tests (milestone L)
 
@@ -128,7 +140,7 @@ Run by `tools/demo` scripts; each writes `docs/evidence/<date>-<id>.json` (tx ha
 | LV-05 | Genuine guardian approval for V2, submitted with MaliciousV2 | status 0 |
 | LV-06 | Genuine approval for V2 + `initializeV2(42)`, submitted with modified calldata | status 0 |
 | LV-02 | Genuine approval submitted correctly (by ACC-D as relayer). This is a **permitted submission** by an account that is not the guardian (QS-F06); the evidence states the submitter and the guardian separately | status 1; implementation == V2; `version()=="2"` (reinitialiser ran through the approved calldata); nonce 1 |
-| LV-10 | In the D8 window, ACC-D calls `initializeV2` directly through the proxy after LV-02 | mined, status 0 (`NotProxyAdmin`/`InvalidInitialization`); state unchanged (ADR-18) |
+| LV-10 | In the D8 window, ACC-D calls `initializeV2` directly through the proxy after LV-02 | mined, status 0 (`InvalidInitialization`: the `reinitializer(2)` modifier runs before the caller check); state unchanged (ADR-18) |
 | LV-07 | Same approval resubmitted | status 0 |
 | LV-08 | Switch to a window scoped to `[UpgradeLock]` only; ACC-D sends 1 wei to another address | refused by the chain (RPC error recorded) |
 | LV-09 | Final `lock.status()`, slots, owner | all green |

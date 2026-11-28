@@ -212,25 +212,31 @@ const K2 = [
   ["K-44 anchor block hash ignored", G, "  if (!same(hash, DIANA_ANCHOR.hash))", "  if (false)"],
   ["K-45 signature words parsed as fixed-width bytes", RD, '  const r = word("tx.r", t["r"]);', '  const r = hexOf("tx.r", t["r"]);'],
   ["K-30 plan may carry extra fields", RC, "  if (got !== [...keys].sort().join()) {", "  if (false) {"],
+  ["K-46 demonstration marker accepted as vault owner", RC, "  if (plan.vaultOwner.toLowerCase() === DEMO_MARKER_OWNER.toLowerCase()) {", "  if (false) {"],
 ];
 
 // Demonstration-stack sender (ADR-22)
 const DP = "src/demo/plan.ts";
 const DX = "src/demo/execute.ts";
+const DS = "src/demo/scenarios.ts";
+const DL = "src/demo/live.ts";
 const DEMO = [
   ["S-01 identity check skipped", DP, "  await (deps.identity ?? assertDianaChain)(deps.reader);\n", ""],
   ["S-02 REST network unchecked", DP, "  if (cosmosId !== \"qorechain-diana\")\n", "  if (false)\n"],
   ["S-03 demo pins unchecked", DP, "    fail(\"the demonstration's MaliciousV2 build differs from its pin\");", "    void 0;"],
   ["S-04 plan transactions trusted", DP, "  if (norm(plan.txs) !== norm(expected as PlannedDemoTx[])) {", "  if (false) {"],
   ["S-05 expiry ignored", DP, "  if (now > BigInt(plan.notAfter) || head.timestamp > BigInt(plan.notAfter)) {", "  if (false) {"],
-  ["S-06 block binding ignored", DP, "  if (!same((await deps.reader.block(number)).hash, plan.planBlock.hash)) {", "  if (false) {"],
+  ["S-06 block binding ignored", DP, "  if (!same(planned.hash, plan.planBlock.hash)) {", "  if (false) {"],
+  ["S-41 plan block time unchecked (DR-01)", DP, "  if (planned.timestamp !== BigInt(plan.planBlock.timestamp)) {", "  if (false) {"],
+  ["S-42 record ProxyAdmin not derived (DR-02)", DP, "  if (typeof r!.proxyAdmin !== \"string\" || !same(r!.proxyAdmin, admin)) {", "  if (false) {"],
+  ["S-43 final-state failure discards the run (DR-03)", DS, "    return {\n      ...run,\n      result: \"failed\",\n      error: `LV-09: the final state", "    throw e;\n    return {\n      ...run,\n      result: \"failed\",\n      error: `LV-09: the final state"],
   ["S-07 sequence mismatch ignored", DP, "  if (pending !== info.sequence) {", "  if (false) {"],
   ["S-08 expected nonce ignored", DP, "  if (expected !== undefined && pending !== expected) {", "  if (false) {"],
   ["S-09 window problems ignored", DP, "  if (problems.length > 0) fail(`window:", "  if (false) fail(`window:"],
   ["S-10 oversized window accepted", DP, "    if (w.remainingTxs > need.txs + 1n)\n", "    if (false)\n"],
   ["S-11 balance unchecked", DP, "  if (balance < need.valueUqor)\n", "  if (false)\n"],
   ["S-12 gas price above cap accepted", DP, "  if (price > i.maxFeePerGas) {", "  if (false) {"],
-  ["S-13 guardian key unchecked", DP, "  if (!registered || alg !== 1 || !proven || !same(keccak256(key), i.guardianKeyHash)) {", "  if (false) {"],
+  ["S-13 guardian key unchecked", DP, "  if (!registered || alg !== 1 || !proven || !same(keccak256(key), keyHash)) {", "  if (false) {"],
   ["S-14 signed bytes unchecked", DX, "  if (mismatches.length) refuse(", "  if (false) refuse("],
   ["S-15 signer identity unchecked", DX, "  if (!same(signer, plan.deployer)) refuse(\"a signature of another account\");\n", ""],
   ["S-16 other hash accepted", DX, "  if (typeof reported !== \"string\" || !same(reported, hash)) {", "  if (false) {"],
@@ -238,6 +244,26 @@ const DEMO = [
   ["S-18 arm without checks", DX, "  const before = await checkBeforeTransfer(deps.reader, arming, b.build, head.number);", "  const before = { checks: [], block: head.number.toString(), chainId: \"9800\", slots: { admin: \"0x0\", implementation: \"0x0\", initializable: \"0x0\" } } as never;"],
   ["S-19 funded vault accepted", DX, "    (await deps.reader.balance(deployed.proxy.address, head.number)) !== 0n\n  ) {", "    (await deps.reader.balance(deployed.proxy.address, head.number)) !== 0n && false\n  ) {"],
   ["S-20 broadcaster follows redirects", DX, "        redirect: \"error\",\n", ""],
+  ["S-21 demonstration marker unchecked", DX, "    throw new DemoError(\"not-sent\", \"the vault does not carry the demonstration marker: refusing\");", "    void 0;"],
+  ["S-22 foreign approval accepted", DP, "  if (wrong.length) fail(`the approval is not", "  if (false) fail(`the approval is not"],
+  ["S-23 approval signature unchecked", DP, "  if (problem !== undefined) fail(", "  if (false) fail("],
+  ["S-24 short approval margin accepted", DP, "  if (BigInt(approval.deadline) < headTimestamp + MIN_APPROVAL_MARGIN_SECONDS) {", "  if (false) {"],
+  ["S-25 simulation ignored", DS, "  if (!simulatedAsExpected) {", "  if (false) {"],
+  ["S-26 run continues after a mismatch", DS, "      if (!evidence.matches) {", "      if (false) {"],
+  ["S-27 verification calls ignored", DS, "  if (run.calls.some((c) => !c.matches)) {", "  if (false) {"],
+  ["S-28 vault value unbounded", DS, "  if (BigInt(state.vaultBalanceWei) > DEPOSIT_WEI) {", "  if (false) {"],
+  ["S-29 any refusal counts as LV-08", DS, "      rejection.kind !== \"recipient-not-allowed\" ||\n      rejection.recipient.toLowerCase() !== LV08_RECIPIENT.toLowerCase()", "      false"],
+  ["S-30 moved nonce ignored", DS, "  if (outcome === \"refused-by-window\" && pending !== BigInt(t.nonce)) {", "  if (false) {"],
+  ["S-31 another stack's result reported", DS, "      part.meta.lock.toLowerCase() !== lock.toLowerCase()", "      false"],
+  ["S-32 mixed sources reported", DS, "  if (metas.some((m) => m.tier !== first.tier || m.source !== first.source)) {", "  if (false) {"],
+  ["S-33 send without --broadcast", DL, "  if (!gate.broadcast) refuse(\"--broadcast was not given\");\n", ""],
+  ["S-34 send without a terminal", DL, "  if (!gate.isTTY) refuse(\"confirmation needs an interactive terminal\");\n", ""],
+  ["S-35 send from a dirty tree", DL, "  if (gate.dirty().trim() !== \"\") refuse(", "  if (false) refuse("],
+  ["S-36 phrase not required", DL, "  if (answer.trim() !== phrase) refuse(\"the confirmation phrase does not match\");\n", ""],
+  ["S-37 guardian key file accepted", DL, "  if (typeof role === \"string\" && role.toLowerCase().includes(\"guardian\")) {", "  if (false) {"],
+  ["S-38 another account's key accepted", DL, "  if (account.address.toLowerCase() !== expected.toLowerCase()) {", "  if (false) {"],
+  ["S-40 changed values not compared", DS, "    valuesAsExpected(step, plan, record, before, after, b);", "    true;"],
+  ["S-39 mined revert state not compared", DS, "    changed.slice().sort().join() === spec.changes.slice().sort().join() &&\n", ""],
 ];
 
 const SETS = {

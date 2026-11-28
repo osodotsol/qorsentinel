@@ -103,6 +103,11 @@ describe("K2 strict inputs (TC-D04)", () => {
     void _g;
     assert.throws(() => parsePlan(without), gate("K2-X"));
     assert.throws(() => parsePlan({ ...plan, guardian: plan.deployer }), gate("K2-X", /guardian/));
+    // a demonstration stack can never pass for a real deployment (ADR-22)
+    assert.throws(
+      () => parsePlan({ ...plan, vaultOwner: "0x00000000000000000000000000000000de300001" }),
+      gate("K2-X", /demonstration marker/),
+    );
     assert.throws(() => parsePlan({ ...plan, depositCap: "0x64" }), gate("K2-X"));
     assert.throws(() => parsePlan({ ...plan, deployer: A(0) }), gate("K2-X"));
   });

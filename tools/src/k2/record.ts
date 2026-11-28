@@ -6,6 +6,11 @@ import { getAddress, isAddress, type Address, type Hex } from "viem";
 import type { SignedApproval } from "../approve.js";
 import { K2Error } from "./error.js";
 
+/**
+ * The vault owner that marks a DISPOSABLE demonstration stack on chain (ADR-22). The demonstration sender requires
+ * it; the K2 gate refuses it, so neither tool can take the other's stack.
+ */
+export const DEMO_MARKER_OWNER: Address = "0x00000000000000000000000000000000de300001";
 export const PLAN_SCHEMA = "qorsentinel.k2-plan/v1";
 export const RECORD_SCHEMA = "qorsentinel.k2-record/v1";
 
@@ -92,6 +97,9 @@ export function parsePlan(value: unknown): K2Plan {
     vaultOwner: address("plan.vaultOwner", p["vaultOwner"]),
     depositCap: decimal("plan.depositCap", p["depositCap"]),
   };
+  if (plan.vaultOwner.toLowerCase() === DEMO_MARKER_OWNER.toLowerCase()) {
+    throw new K2Error("K2-X", "plan: the vault owner is the demonstration marker (ADR-22)");
+  }
   if (plan.deployer === plan.guardian) {
     throw new K2Error("K2-X", "plan: the guardian must not be the deployer");
   }

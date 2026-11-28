@@ -1,0 +1,6 @@
+BASELINE | 25 tests passed
+S-21 demonstration marker unchecked | KILLED by 1 test(s), first: scenario planning refuses a foreign approval and anything but this demonstration stack [37s]
+S-26 run continues after a mismatch | KILLED by 2 test(s), first: an attack that succeeds on chain is recorded as it happened and stops the run [35s]
+S-40 changed values not compared | KILLED by 1 test(s), first: the expected outcome with an unexpected state change is a mismatch [35s]
+S-39 mined revert state not compared | KILLED by 1 test(s), first: the expected outcome with an unexpected state change is a mismatch [35s]
+TOTAL 4: killed 4, survived 0, invalid 0, timeout 0, broken 0

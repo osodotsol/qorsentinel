@@ -1,3 +1,30 @@
-ℹ tests 12
-ℹ pass 12
+  ✔ dry run and deployment preconditions refuse every mismatch, with nothing sent (215.308587ms)
+  ✔ an expired plan is refused although the head and this clock agree (34.372398ms)
+  ✔ a signer that alters the transaction, or another key, sends nothing (181.81529ms)
+  ✔ any doubt after the hand-over is outcome-unknown: one send, never a resend (685.091361ms)
+  ✔ the full deployment runs once on the local node and is recorded as a demonstration stack only (187.94159ms)
+  ✔ arming refuses a wrong record, a funded vault, a wrong window scope and a replaced admin (306.040182ms)
+  ✔ the arm dry run also runs the arming checks, without sending (90.351895ms)
+  ✔ arming transfers only the demonstration ProxyAdmin, once, after ARM-1…ARM-8b, then ARM-10/11 (174.88029ms)
+  ✔ scenario planning refuses a foreign approval and anything but this demonstration stack (489.999972ms)
+  ✔ the scenario dry run simulates and verifies without sending (118.500293ms)
+  ✔ an unexpected simulation or a verifier that rejects the guardian stops with nothing sent (181.00139ms)
+  ✔ an attack that succeeds on chain is recorded as it happened and stops the run (272.571185ms)
+  ✔ the expected outcome with an unexpected state change is a mismatch (355.140279ms)
+  ✔ evidence that cannot be read after mining says the transaction was sent (184.05929ms)
+  ✔ an unclear answer during a scenario is never resent (165.876991ms)
+scenario gas used: D0=72090 LV-03=24983 LV-04=407151 LV-05=407473 LV-06=407485 LV-02=472017 LV-10=28854 LV-07=407473
+  ✔ all scenarios run once: attacks refused, the approved upgrade succeeds, state recorded (559.173768ms)
+  ✔ LV-08 passes only on the scope refusal with an unchanged nonce (461.506574ms)
+  ✔ the evidence file reports expected against actual and never mixes sources or stacks (1.006699ms)
+  ✔ live sending needs every gate; the phrase is bound to the exact plan (53.942597ms)
+  ✔ the deployer key loader refuses the guardian, other accounts and unsafe files, silently (23.728799ms)
+  ✔ the send command stops at its gates before any key file is read (4862.271446ms)
+  ✔ a check failing after the transfer is reported as already transferred, never as not-sent (240.747093ms)
+  ✔ the broadcaster makes exactly one request: no retry on an error, a hang or a redirect (513.344084ms)
+  ✔ a run that stops midway says that earlier steps were sent (81.329598ms)
+  ✔ the command line refuses live sending and a node that is not diana (18800.67983ms)
+✔ demonstration-stack sender (29777.291751ms)
+ℹ tests 25
+ℹ pass 25
 ℹ fail 0

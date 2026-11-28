@@ -1,0 +1,77 @@
+# Review 2026-11-28 (DR-01..DR-04): actual runs, WSL Ubuntu, Node 22.23.5, Foundry 1.10.0, anvil 1.10.0. Tier T1 (local anvil, mocked precompiles).
+
+## Working tree as found (stale contracts/out), demo.e2e.ts
+tests 25, pass 3, fail 22 (first failure: DemoError 'pqcKeyStatus gave no answer'; mock artifact lacked setByInput/respond)
+
+## After forge build --offline: 'the local build matches the pins'
+
+## Before the fixes (unchanged sources + 3 regression tests), demo.e2e.ts
+  ✔ dry run and deployment preconditions refuse every mismatch, with nothing sent
+  ✖ an expired plan is refused although the head and this clock agree
+  ✔ a signer that alters the transaction, or another key, sends nothing
+  ✔ any doubt after the hand-over is outcome-unknown: one send, never a resend
+  ✔ the full deployment runs once on the local node and is recorded as a demonstration stack only
+  ✔ arming refuses a wrong record, a funded vault, a wrong window scope and a replaced admin
+  ✔ the arm dry run also runs the arming checks, without sending
+  ✔ arming transfers only the demonstration ProxyAdmin, once, after ARM-1…ARM-8b, then ARM-10/11
+  ✖ scenario planning refuses a foreign approval and anything but this demonstration stack
+  ✔ the scenario dry run simulates and verifies without sending
+  ✔ an unexpected simulation or a verifier that rejects the guardian stops with nothing sent
+  ✔ an attack that succeeds on chain is recorded as it happened and stops the run
+  ✔ the expected outcome with an unexpected state change is a mismatch
+  ✔ evidence that cannot be read after mining says the transaction was sent
+  ✔ an unclear answer during a scenario is never resent
+  ✖ a final state that cannot be read still returns the evidence of every sent transaction
+  ✔ all scenarios run once: attacks refused, the approved upgrade succeeds, state recorded
+  ✔ LV-08 passes only on the scope refusal with an unchanged nonce
+  ✔ the evidence file reports expected against actual and never mixes sources or stacks
+  ✔ live sending needs every gate; the phrase is bound to the exact plan
+  ✔ the deployer key loader refuses the guardian, other accounts and unsafe files, silently
+  ✔ the send command stops at its gates before any key file is read
+  ✔ a check failing after the transfer is reported as already transferred, never as not-sent
+  ✔ the broadcaster makes exactly one request: no retry on an error, a hang or a redirect
+  ✔ a run that stops midway says that earlier steps were sent
+  ✔ the command line refuses live sending and a node that is not diana
+ℹ tests 26
+ℹ pass 23
+ℹ fail 3
+
+## After the fixes, demo.e2e.ts
+  ✔ dry run and deployment preconditions refuse every mismatch, with nothing sent
+  ✔ an expired plan is refused although the head and this clock agree
+  ✔ a signer that alters the transaction, or another key, sends nothing
+  ✔ any doubt after the hand-over is outcome-unknown: one send, never a resend
+  ✔ the full deployment runs once on the local node and is recorded as a demonstration stack only
+  ✔ arming refuses a wrong record, a funded vault, a wrong window scope and a replaced admin
+  ✔ the arm dry run also runs the arming checks, without sending
+  ✔ arming transfers only the demonstration ProxyAdmin, once, after ARM-1…ARM-8b, then ARM-10/11
+  ✔ scenario planning refuses a foreign approval and anything but this demonstration stack
+  ✔ the scenario dry run simulates and verifies without sending
+  ✔ an unexpected simulation or a verifier that rejects the guardian stops with nothing sent
+  ✔ an attack that succeeds on chain is recorded as it happened and stops the run
+  ✔ the expected outcome with an unexpected state change is a mismatch
+  ✔ evidence that cannot be read after mining says the transaction was sent
+  ✔ an unclear answer during a scenario is never resent
+  ✔ a final state that cannot be read still returns the evidence of every sent transaction
+  ✔ all scenarios run once: attacks refused, the approved upgrade succeeds, state recorded
+  ✔ LV-08 passes only on the scope refusal with an unchanged nonce
+  ✔ the evidence file reports expected against actual and never mixes sources or stacks
+  ✔ live sending needs every gate; the phrase is bound to the exact plan
+  ✔ the deployer key loader refuses the guardian, other accounts and unsafe files, silently
+  ✔ the send command stops at its gates before any key file is read
+  ✔ a check failing after the transfer is reported as already transferred, never as not-sent
+  ✔ the broadcaster makes exactly one request: no retry on an error, a hang or a redirect
+  ✔ a run that stops midway says that earlier steps were sent
+  ✔ the command line refuses live sending and a node that is not diana
+ℹ tests 26
+ℹ pass 26
+ℹ fail 0
+
+## K2 unit + review: tests 24, pass 24
+## All unit tests: tests 129, pass 128, fail 1 = window.test.ts 'SG-2 bounded reads: a stalled broadcast endpoint ends the command' (asserts < 25 s; a bare window CLI start-up measured 34 s on this machine; window code unchanged since cf8330d; fails alone too)
+
+## K2 mutants (run.sh k2 'K-30|K-46', throwaway copy)
+BASELINE | 46 tests passed
+K-30 plan may carry extra fields | KILLED by 1 test(s), first: the plan cannot name a lock, and unknown or missing fields abort [156s]
+K-46 demonstration marker accepted as vault owner | KILLED by 1 test(s), first: the plan cannot name a lock, and unknown or missing fields abort [151s]
+TOTAL 2: killed 2, survived 0, invalid 0, timeout 0, broken 0

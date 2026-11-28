@@ -2,12 +2,12 @@
 
 ## Active milestone
 
-**Disposable demonstration stack (ADR-22): scoped sender implemented, dry run only; uncommitted; nothing sent.** K2 and its remediation are committed (`eca1b87`; no remote); K2 stays unreviewed independently and unused on diana. Evidence: [DEMO](docs/evidence/DEMO/README.md).
+**Disposable demonstration stack (ADR-22): live-sending capability and all scenarios implemented, tested locally, self-reviewed before deployment (2026-11-28, no Medium or higher) and committed locally; nothing sent.** The dry-run sender and the INV-20/ADR-22 scoping are committed (`c3a8673`; no remote). K2 is unchanged except that its plan now rejects the demonstration marker; it stays unreviewed independently and unused. Evidence and live steps: [DEMO](docs/evidence/DEMO/README.md).
 
-Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) approve enabling live sending (key-file loading and `--broadcast`) and each funded step; (2) confirm INV-20 does not cover the disposable stack; (3) commit the sender; (4) whether the demonstration scenarios (approved upgrade, refusals) get their own tooling before 29 Nov.
+Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) accept the review's four open Info items; (2) whether to have the live-sending code reviewed independently before use; (3) approve each funded step and reading the deployer key file; (4) who signs as guardian, and when.
 
 ## Key dates (UTC)
-Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 3 days remain to the feature freeze.
+Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 2 days remain to the feature freeze.
 
 ## Status summary
 
@@ -22,8 +22,48 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20 accepted 2026-11-26 and extended with the K2 gates 2026-11-27 (owner directive); ADR statuses: see DECISIONS |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | K2 (`tools/src/k2`, uncommitted) on `cf8330d`; SG-2 remediation and SG-2R external-review fixes committed on top of `f83b521` (tools, tests, mocks, layout script, arming checks, mutation runners); no `contracts/src` change since H5 |
-| Git repository | Local, branch `main`, 11 commits, no remote |
+| Code | Demonstration live sending and scenarios committed after `c3a8673` with review fixes DR-01…DR-03; no `contracts/src` change since H5 |
+| Git repository | Local, branch `main`, 13 commits, no remote |
+
+## Session log — 2026-11-28 (Claude Code, Opus 5.5): pre-deployment review of demonstration live sending
+
+**Authorised (owner):** focused security review of the changes since `c3a8673`; minimal fixes with tests; affected tests and relevant K2 mutants only; manifest and secret checks; local commit if no Medium or higher remains. **Not done:** real-key access, broadcast, ownership transfer, push, demo mutation campaign, Foundry suite, diana reads.
+
+**Report:** [2026-11-28-DEMO-live.md](docs/reviews/2026-11-28-DEMO-live.md) (not independent: same tool). No Critical, High or Medium. Low, fixed: **DR-01** plan expiry extendable by editing `planBlock.timestamp`; **DR-02** `record.proxyAdmin` trusted outside arming; **DR-03** a failing LV-09 read discarded the evidence of eight mined transactions; **DR-04** manifest listed a nonexistent file, and `contracts/out` was stale (demo e2e 3/25 as found). Info, open: DR-05 value-free check not at the arming block; DR-06 result metadata computed after sending; DR-07 no partial deploy record; DR-08 known LV-05/LV-08 limits. LV-10 `InvalidInitialization` confirmed from `DemoVaultV2` and the T1 run. Marker isolation rests on the provenance check; K2 refuses the marker (new mutant K-46).
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| `demo.e2e.ts` before fixes (after `forge build`) / after | T1 | 23/26 (the three new checks) / 26/26 |
+| K2 unit + review; all unit tests | T1/T2 | 24/24; 128/129 (window stalled-endpoint test: 25 s bound vs 34 s CLI start-up here; unchanged code, environmental) |
+| K2 mutants K-30, K-46 | T1 | 2/2 killed |
+| Typecheck, ESLint, Prettier (src, test); pins; mutant definitions | static | clean; match; 207 match (S-41…43 defined, not run) |
+| Secret scan of changed files | static | only the public ERC-1967 slot constant |
+
+**Next proposed action:** owner decides on an independent review of the live sender, then approves the funded steps in the order of the report's prerequisites. **Stopped at the approval gate.**
+
+## Session log — 2026-11-27 (Claude Code, Sonnet 5.5): demonstration live sending and scenarios
+
+**Authorised (owner):** scope INV-20 and ADR-22 without weakening K2; commit the verified dry-run sender; implement live sending with approval gates, scoped windows, budget limits, network verification and no resends; implement the attack and approved-upgrade scenarios with evidence for the frontend; keep the stack isolated; local tests; cost estimate. **Not done:** real-key access, broadcast, ownership transfer, push, commit of the new work, dependency install, `contracts/src` change.
+
+**Commit `c3a8673`:** dry-run sender plus INV-20/ADR-22 scoping.
+
+**Built (uncommitted):** `send` and `evidence` commands; `scenarios.ts` (D0, LV-01…10) and `live.ts` (gates, key loading); on-chain demonstration marker for isolation; evidence format [SCHEMA](docs/evidence/DEMO/SCHEMA.md); mutation set extended to 40.
+
+**Found and fixed in my own work:** the marker literal failed checksum validation; a failure after a send could omit that it was sent; LV-08 would have accepted any window refusal; evidence tier came from a flag at assembly time; `send` ran `git` before its flag gates; a 300 s plan could expire during the eight-transaction run, which has no resume (scenarios now 900 s); three test gaps shown by surviving mutants.
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| `demo.e2e.ts` | T1 (mocked precompiles; genuine signature) | 25/25 |
+| `demo` mutation set | T1 | 40/40 killed (39 run: 36 killed, 3 survivors; those 3 and 1 new rerun: 4/4) |
+| Unit; `k2`, `approve`, `arming` e2e | T1/T2 | 129/129; 22/22, 1/1, 1/1 |
+| Typecheck, ESLint, Prettier, pins | static | clean |
+| `k2` mutation set; Foundry tests; independent review; anything on diana | – | **not run** |
+
+**Cost (estimate):** one clean run ≈ 1.18 QOR (≈ 1.77 at the caps); budget two runs ≈ 2.4 / 3.6 QOR. Real diana gas unproven.
+
+**Documentation changes to note:** LV-10 expected error corrected to `InvalidInitialization` (DEPLOYMENT §4); ADR-22 gained an implementation note (marker, gates); TC-D09 added.
+
+**Next proposed action:** owner commits or has the uncommitted code reviewed, then authorises the live session (about 2 days to feature freeze). The console section that reads the evidence file is not built.
 
 ## Session log — 2026-11-27 (Claude Code, Sonnet 5.5): demonstration-stack sender
 

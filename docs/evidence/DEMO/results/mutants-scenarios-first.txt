@@ -1,0 +1,8 @@
+exit 0
+BASELINE | 24 tests passed
+S-21 demonstration marker unchecked | SURVIVED 24 tests [30s]
+S-26 run continues after a mismatch | SURVIVED 24 tests [30s]
+S-39 mined revert state not compared | SURVIVED 24 tests [29s]
+TOTAL 39: killed 36, survived 3, invalid 0, timeout 0, broken 0
+
+[exited with code 0]

@@ -1,6 +1,6 @@
 # Review record
 
-What has been reviewed, by whom, and what has not. **None of this is an audit.** Last updated 2026-11-27.
+What has been reviewed, by whom, and what has not. **None of this is an audit.** Last updated 2026-11-28.
 
 ## Independent security review: SG-2
 
@@ -41,6 +41,14 @@ What has been reviewed, by whom, and what has not. **None of this is an audit.**
 | Report | [2026-11-27-K2-adversarial.md](2026-11-27-K2-adversarial.md) |
 | Result | No Critical or High; four Medium, ten Low, two Info; Medium and Low fixed with regression tests ([evidence](../evidence/K2-review/README.md)) |
 
+## Demonstration live sending: pre-deployment self-review
+
+| | |
+|---|---|
+| Reviewer | Claude Code (Opus 5.5). **Not independent:** same tool as the implementer (Claude Code, Sonnet 5.5) |
+| Report | [2026-11-28-DEMO-live.md](2026-11-28-DEMO-live.md) |
+| Result | No Critical, High or Medium; three Low (DR-01…DR-03) fixed with regression tests shown failing first, one evidence Low (DR-04) fixed; four Info open ([evidence](../evidence/DEMO/results/review-2026-11-28.txt)) |
+
 ## Other checks
 
 [docs/evidence/SG2R-independent](../evidence/SG2R-independent/summary.txt): a targeted rerun by another reviewer session on the tree before the SG-2R fixes (final pass: all nine checks exit 0). It has logs only, **no written report**, and is corroboration, not a review.
@@ -48,6 +56,7 @@ What has been reviewed, by whom, and what has not. **None of this is an audit.**
 ## Not independently reviewed
 
 - **The K2 gate, preflight, orchestration and evidence code** ([K2 evidence](../evidence/K2/README.md)). It is the control in front of the irreversible transfer and should be reviewed before any diana use.
+- **The demonstration live sender** (`tools/src/demo`, `tools/src/cli/demo.ts`) and the review fixes DR-01…DR-03.
 - All mutation-survivor classifications since SG-2.
 
 ## Still required

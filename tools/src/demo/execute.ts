@@ -24,6 +24,7 @@ import {
   maskedRuntimeEqual,
 } from "../arming.js";
 import { preflight } from "../k2/preflight.js";
+import { DEMO_MARKER_OWNER } from "../k2/record.js";
 import { boundedFetch, requireHttps } from "../window/native.js";
 import {
   assertPlanIntact,
@@ -80,7 +81,8 @@ export function httpBroadcaster(rpcUrl: string, timeoutMs = 60_000): Broadcaster
       const body = (await res.json()) as { result?: unknown; error?: { message?: unknown } };
       if (typeof body.result !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(body.result)) {
         throw new Error(
-          String(body.error?.message ?? "no transaction hash in the answer").slice(0, 120),
+          // long enough to keep a window refusal whole, which is classified later (LV-08)
+          String(body.error?.message ?? "no transaction hash in the answer").slice(0, 600),
         );
       }
       return body.result as Hex;
@@ -110,7 +112,10 @@ export interface ExecuteOptions {
   pollMs?: number;
 }
 
-const ABI = parseAbi(["function totalDeposits() view returns (uint256)"]);
+const ABI = parseAbi([
+  "function totalDeposits() view returns (uint256)",
+  "function owner() view returns (address)",
+]);
 const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 /** The signed bytes must be exactly the planned transaction, signed by the deployer. */
@@ -132,7 +137,7 @@ export async function verifySigned(raw: Hex, t: PlannedDemoTx, plan: DemoPlan): 
   if (BigInt(tx.nonce ?? 0) !== BigInt(t.nonce)) mismatches.push("nonce");
   if ((to === null) !== (t.to === null) || (to !== null && !same(to, t.to!))) mismatches.push("to");
   if ((tx.data ?? "0x").toLowerCase() !== t.data.toLowerCase()) mismatches.push("data");
-  if ((tx.value ?? 0n) !== 0n) mismatches.push("value");
+  if ((tx.value ?? 0n) !== BigInt(t.value)) mismatches.push("value");
   if (tx.gas !== BigInt(t.gas)) mismatches.push("gas");
   if (tx.maxFeePerGas !== BigInt(plan.maxFeePerGas)) mismatches.push("maxFeePerGas");
   if ((tx.maxPriorityFeePerGas ?? 0n) !== BigInt(plan.maxPriorityFeePerGas)) {
@@ -145,7 +150,7 @@ export async function verifySigned(raw: Hex, t: PlannedDemoTx, plan: DemoPlan): 
   return keccak256(raw);
 }
 
-async function sendOnce(
+export async function sendOnce(
   deps: DemoDeps,
   signer: DemoSigner,
   broadcaster: Broadcaster,
@@ -153,14 +158,15 @@ async function sendOnce(
   t: PlannedDemoTx,
   journal: Journal,
   options: ExecuteOptions,
-): Promise<{ hash: Hex; blockNumber: bigint }> {
+  expectStatus: 0n | 1n = 1n,
+): Promise<{ hash: Hex; blockNumber: bigint; status: bigint }> {
   const raw = await signer.sign({
     type: "eip1559",
     chainId: 9800,
     nonce: Number(t.nonce),
     ...(t.to === null ? {} : { to: t.to }),
     data: t.data,
-    value: 0n,
+    value: BigInt(t.value),
     gas: BigInt(t.gas),
     maxFeePerGas: BigInt(plan.maxFeePerGas),
     maxPriorityFeePerGas: BigInt(plan.maxPriorityFeePerGas),
@@ -191,7 +197,9 @@ async function sendOnce(
     try {
       const receipt = await deps.reader.receipt(hash);
       if (!same(receipt.transactionHash, hash)) throw unknown("a receipt of another transaction");
-      if (receipt.status !== 1n) {
+      if (receipt.status !== 0n && receipt.status !== 1n)
+        throw unknown("an unknown receipt status");
+      if (expectStatus === 1n && receipt.status !== 1n) {
         journal.write({ step: t.step, event: "failed", hash });
         throw new DemoError("failed-on-chain", `${t.step}: ${hash} reverted; stop`, hash);
       }
@@ -210,8 +218,14 @@ async function sendOnce(
           throw unknown("it created another address");
         }
       }
-      journal.write({ step: t.step, event: "mined", hash, block: receipt.blockNumber.toString() });
-      return { hash, blockNumber: receipt.blockNumber };
+      journal.write({
+        step: t.step,
+        event: "mined",
+        hash,
+        block: receipt.blockNumber.toString(),
+        status: receipt.status.toString(),
+      });
+      return { hash, blockNumber: receipt.blockNumber, status: receipt.status };
     } catch (e) {
       if (e instanceof DemoError) throw e;
       if (Date.now() >= deadline) {
@@ -227,7 +241,7 @@ function runtimeFor(b: DemoBuild, step: (typeof DEPLOY_STEPS)[number]) {
   return step === "malicious" ? b.malicious : b.build[step];
 }
 
-async function prechecks(
+export async function prechecks(
   deps: DemoDeps,
   b: DemoBuild,
   plan: DemoPlan,
@@ -235,7 +249,7 @@ async function prechecks(
 ): Promise<void> {
   await checkBinding(deps, b, plan);
   await checkSequence(deps, plan.deployer, BigInt(remaining[0]!.nonce));
-  await checkWindow(deps, plan.deployer, remaining, BigInt(plan.maxFeePerGas));
+  await checkWindow(deps, plan.deployer, remaining, BigInt(plan.maxFeePerGas), plan.window.targets);
   await checkFunds(deps, inputsOf(plan), remaining);
 }
 
@@ -309,12 +323,12 @@ export async function executeDeploy(
  * The record must describe the demonstration stack as it really is on chain before the ProxyAdmin is handed over:
  * creations by the planned deployer with exactly the derived input, no value held, and ARM-1…ARM-8b.
  */
-export async function checkDemoStack(
+export async function checkProvenance(
   deps: DemoDeps,
   b: DemoBuild,
   record: DemoRecord,
   plan: DemoPlan,
-): Promise<{ arming: ArmingPlan; before: ArmingRecord }> {
+): Promise<void> {
   parseDemoRecord(record);
   const deployed = record.creations;
   const first = (await deps.reader.tx(deployed.v1.txHash)).nonce;
@@ -345,6 +359,36 @@ export async function checkDemoStack(
       );
     }
   }
+  // the on-chain mark of a disposable stack: a real deployment cannot carry it (the K2 plan refuses it)
+  const head = await deps.reader.block();
+  const owner = await deps.reader.call(
+    deployed.proxy.address,
+    deployed.proxy.address,
+    encodeFunctionData({ abi: ABI, functionName: "owner" }),
+    head.number,
+  );
+  if (
+    owner.reverted ||
+    !same(
+      decodeFunctionResult({ abi: ABI, functionName: "owner", data: owner.data }) as string,
+      DEMO_MARKER_OWNER,
+    )
+  ) {
+    throw new DemoError("not-sent", "the vault does not carry the demonstration marker: refusing");
+  }
+}
+
+/**
+ * Before arming: provenance, no value held, preflight and ARM-1…ARM-8b.
+ */
+export async function checkDemoStack(
+  deps: DemoDeps,
+  b: DemoBuild,
+  record: DemoRecord,
+  plan: DemoPlan,
+): Promise<{ arming: ArmingPlan; before: ArmingRecord }> {
+  await checkProvenance(deps, b, record, plan);
+  const deployed = record.creations;
   const head = await deps.reader.block();
   const total = await deps.reader.call(
     deployed.proxy.address,
@@ -371,7 +415,7 @@ export async function checkDemoStack(
     proxy: deployed.proxy.address,
     proxyAdmin: record.proxyAdmin,
     deployer: plan.deployer,
-    vaultOwner: plan.deployer,
+    vaultOwner: DEMO_MARKER_OWNER,
     implementation: deployed.v1.address,
     implementation_runtime: b.build.v1.runtime,
     version: "1",
@@ -385,6 +429,7 @@ export async function checkDemoStack(
 /** Everything a send of this plan would check, without signing or sending: for arming, the arming checks too. */
 export async function dryRunPlan(deps: DemoDeps, b: DemoBuild, plan: DemoPlan) {
   const report = await dryRun(deps, b, plan);
+  if (plan.phase === "lv08") await checkProvenance(deps, b, parseDemoRecord(plan.record), plan);
   if (plan.phase !== "arm") return report;
   const { before } = await checkDemoStack(deps, b, parseDemoRecord(plan.record), plan).catch(
     (e: unknown) => {

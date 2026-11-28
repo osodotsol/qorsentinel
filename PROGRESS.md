@@ -2,11 +2,11 @@
 
 ## Active milestone
 
-**2026-11-28 live preparation done (read-only); stopped before the first funded operation (opening the deploy window).** Record, commands and abort conditions: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md). Run live commands from the WSL clone `~/qorsentinel-run`.
+**2026-11-28: demonstration deploy, attempt 1, is prepared; nothing funded.** The owner approved 4 QOR over at most two separately authorised attempts and accepted the timing (review NO-GO) and self-review limitations for the disposable demonstration only. Record and commands: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md). Run live commands from the WSL clone `~/qorsentinel-run`.
 
 **Disposable demonstration stack (ADR-22): live-sending capability and all scenarios implemented, tested locally, self-reviewed before deployment in two rounds (2026-11-28, no Medium or higher; DR-01…DR-07 fixed, DR-08 accepted) and committed locally; nothing sent.** Exact live commands: [review](docs/reviews/2026-11-28-DEMO-live.md#exact-live-commands-none-run-each-funded-line-needs-the-owners-approval). The dry-run sender and the INV-20/ADR-22 scoping are committed (`c3a8673`; no remote). K2 is unchanged except that its plan now rejects the demonstration marker; it stays unreviewed independently and unused. Evidence and live steps: [DEMO](docs/evidence/DEMO/README.md).
 
-Authorised scope for the next session: **none until the owner approves.** Owner decisions needed: (1) approve the window opening with the deployer key read, and the deploy send; (2) approve the guardian fingerprint run; (3) accept or replace the Phase 0C scratch accounts and attest guardian hygiene (ADR-16); (4) whether to have the live sender reviewed independently first; (5) the 1.8 QOR maximum. The stalled-endpoint test question is closed: it passes unchanged on the native clone.
+Authorised scope for the next session: **none until the owner approves.** Awaiting, separately: (1) the ADR-16 guardian attestation; (2) approval of the first funded operation (window opening, deploy send, deployer key read, emergency close).
 
 ## Key dates (UTC)
 Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 2 days remain to the feature freeze.
@@ -26,6 +26,33 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
 | Code | Demonstration live sending and scenarios with review fixes DR-01…DR-07 (`6837b94` and its successor); no `contracts/src` change since H5 |
 | Git repository | Local, branch `main`, 14 commits, no remote |
+
+## Session log — 2026-11-28 (Claude Code, Sonnet 5.5): approvals recorded, attempt 1 prepared
+
+**Authorised (owner):** 4 QOR / two attempts; accept timing and self-review limitations for the disposable demonstration; record; commit documentation locally; prepare attempt 1. **Not done:** key access, signing, broadcast, transfer, backend change, push.
+
+**Actual (T3 read-only):** fingerprint MATCH, nonce 10, gas 112.5 gwei, no window, clock synchronised, window dry run as planned, pins match (static); one balance request timed out (30 s), a second succeeded. **Unresolved:** ADR-16 attestation; timing and independent review remain open findings, accepted for the demonstration only. **Next:** owner attestation, then funded approval. **Stopped at the approval gate.**
+
+## Session log — 2026-11-28 (Claude Code, Sonnet 5.5): pre-authorisation review, NO-GO, timing rounds
+
+**Authorised (owner):** read-only security review; then record the timing correction and NO-GO, revise the proposed budget, repeat five timing rounds. **Not done:** backend change, key access, signing, broadcast, transfer, commit.
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| Sender review (not independent) | static | no Critical; no duplicate or unintended send path; 1 High (completion on this network), 3 Medium |
+| Reviewed reader on three existing diana transactions | T3 read-only | accepted |
+| 14:17 timing, 3 rounds | T3 read-only | plan 46–83 s; checks 16–18 s; 1 round failed (`fetch failed`) |
+| 14:29 timing, 5 rounds | T3 read-only | 0 failures; plan 20–56 s; checks 5–25 s; thresholds met in 1 of 5 |
+
+**Correction:** the earlier 3–4 min estimate ignored the 300 s plan expiry. **Proposed:** 4 QOR over at most two separately approved attempts (1.8 each, emergency close included). **Next:** owner decisions above. **Stopped at the approval gate.**
+
+## Session log — 2026-11-28 (Claude Code, Sonnet 5.5): guardian fingerprint and deploy readiness
+
+**Authorised (owner):** reuse Phase 0C accounts for the disposable demonstration only; generate and verify the guardian fingerprint; prepare commands; refresh state; confirm the budget. **Not done:** funded operation, transaction signing, broadcast, ownership transfer, commit (not asked this time).
+
+**Actual (T3 read-only unless noted):** fingerprint MATCH; sequence 10, gas 112.5 gwei, 94.193125 QOR, no window, clock synchronised; `demo plan` rehearsal pass (31 s), `check` stops at `window is none`; pins match (static). Budget: worst case 1.764001 QOR including an emergency close that ends the run. Details: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md).
+
+**Unresolved:** guardian hygiene attestation (ADR-16) not given; no independent review; these doc changes are uncommitted. **Next:** owner approval. **Stopped at the approval gate.**
 
 ## Session log — 2026-11-28 (Claude Code, Sonnet 5.5): live preparation of the demonstration stack
 

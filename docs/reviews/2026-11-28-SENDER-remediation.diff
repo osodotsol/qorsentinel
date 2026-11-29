@@ -1,0 +1,623 @@
+--- a/tools/src/cli/demo.ts
++++ b/tools/src/cli/demo.ts
+@@ -34,6 +34,7 @@
+ } from "../demo/execute.js";
+ import { approvalGate, loadDemoSigner, planDigest } from "../demo/live.js";
+ import { type ReadFailure, withReadRetries } from "../demo/retry.js";
++import { describeCause, safeError } from "../demo/safe.js";
+ import {
+   approvedCap,
+   armTxs,
+@@ -75,11 +76,30 @@
+   if (typeof v !== "string" || v === "") throw new DemoError("not-sent", `--${name} is required`);
+   return v;
+ };
+-const json = (path: string): unknown => JSON.parse(readFileSync(path, "utf8")) as unknown;
++/** A parse error quotes the file, which may be the wrong one (a key file): only the option is named. */
++const json = (values: Record<string, unknown>, name: string): unknown => {
++  const path = need(values, name);
++  try {
++    return JSON.parse(readFileSync(path, "utf8")) as unknown;
++  } catch (e) {
++    throw new DemoError("not-sent", `--${name}: not a readable JSON file (${describeCause(e)})`);
++  }
++};
++const address = (values: Record<string, unknown>, name: string) => {
++  const v = need(values, name);
++  try {
++    return getAddress(v);
++  } catch {
++    throw new DemoError("not-sent", `--${name} is not an address`);
++  }
++};
+ const write = (path: string, value: unknown): void =>
+   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, { flag: "wx" });
+ const git = (...args: string[]): string =>
+-  execFileSync("git", ["-C", REPO, ...args], { encoding: "utf8" });
++  execFileSync("git", ["-C", REPO, ...args], {
++    encoding: "utf8",
++    stdio: ["ignore", "pipe", "pipe"],
++  });
+ const loadAll = (): DemoBuild => loadDemoBuild(REPO, loadBuild(REPO), loadPins(REPO));
+ 
+ /** Window budget of every phase, without any network. */
+@@ -190,25 +210,34 @@
+     if (!PHASES.includes(phase)) {
+       throw new DemoError("not-sent", `--phase is one of ${PHASES.join(", ")}`);
+     }
+-    const fingerprint = parseFingerprint(readFileSync(need(values, "fingerprint"), "utf8"));
+-    const guardian = getAddress(need(values, "guardian"));
++    const fingerprintPath = need(values, "fingerprint");
++    let fingerprint: ReturnType<typeof parseFingerprint>;
++    try {
++      fingerprint = parseFingerprint(readFileSync(fingerprintPath, "utf8"));
++    } catch (e) {
++      throw new DemoError(
++        "not-sent",
++        `--fingerprint: not a fingerprint file (${describeCause(e)})`,
++      );
++    }
++    const guardian = address(values, "guardian");
+     if (getAddress(fingerprint.guardianEvm) !== guardian) {
+       throw new DemoError("not-sent", "the fingerprint file is for another guardian");
+     }
+     const approval =
+-      phase === "scenarios" ? (json(need(values, "approval")) as SignedApproval) : undefined;
++      phase === "scenarios" ? (json(values, "approval") as SignedApproval) : undefined;
+     const plan = await makePlan(
+       deps(),
+       loadAll(),
+       {
+-        deployer: getAddress(need(values, "deployer")),
++        deployer: address(values, "deployer"),
+         guardian,
+         guardianKeyHash: fingerprint.publicKeyKeccak256 as Hex,
+         maxFeePerGas,
+         maxPriorityFeePerGas,
+       },
+       phase,
+-      phase === "deploy" ? undefined : parseDemoRecord(json(need(values, "record"))),
++      phase === "deploy" ? undefined : parseDemoRecord(json(values, "record")),
+       approval,
+     );
+     write(need(values, "out"), plan);
+@@ -220,7 +249,7 @@
+   }
+ 
+   if (command === "check") {
+-    const plan = json(need(values, "plan")) as DemoPlan;
++    const plan = json(values, "plan") as DemoPlan;
+     try {
+       const report =
+         plan.phase === "scenarios"
+@@ -229,7 +258,7 @@
+       write(need(values, "out"), { ...context(), result: "ready", ...report });
+       console.log(`dry run ready; nothing was sent. Report: ${values.out}`);
+     } catch (e) {
+-      const message = e instanceof Error ? e.message.slice(0, 500) : "unknown failure";
++      const message = safeError(e);
+       write(need(values, "out"), {
+         ...context(),
+         label: LABEL,
+@@ -243,7 +272,7 @@
+   }
+ 
+   if (command === "send") {
+-    const plan = json(need(values, "plan")) as DemoPlan;
++    const plan = json(values, "plan") as DemoPlan;
+     const keyFile = need(values, "key-file");
+     const out = need(values, "out");
+     const journalPath = need(values, "journal");
+@@ -324,10 +353,10 @@
+ 
+   if (command === "evidence") {
+     const part = (name: "arm" | "scenarios" | "lv08") =>
+-      values[name] === undefined ? {} : { [name]: json(values[name]) };
++      values[name] === undefined ? {} : { [name]: json(values, name) };
+     const evidence = buildEvidence({
+       utc: new Date().toISOString(),
+-      record: parseDemoRecord(json(need(values, "record"))),
++      record: parseDemoRecord(json(values, "record")),
+       ...part("arm"),
+       ...part("scenarios"),
+       ...part("lv08"),
+@@ -342,8 +371,15 @@
+   throw new DemoError("not-sent", "usage: demo budget | plan | check | send | evidence");
+ }
+ 
++// nothing may reach the terminal unformatted, including what no handler expected
++for (const event of ["uncaughtException", "unhandledRejection"] as const) {
++  process.on(event, (e: unknown) => {
++    console.error(`error: ${safeError(e)}`);
++    process.exit(1);
++  });
++}
+ boundGlobalFetch(readTimeoutMs());
+ main().catch((e: unknown) => {
+-  console.error(`error: ${e instanceof Error ? e.message.split("\n")[0] : "unknown failure"}`);
++  console.error(`error: ${safeError(e)}`);
+   process.exitCode = 1;
+ });
+--- a/tools/src/demo/execute.ts
++++ b/tools/src/demo/execute.ts
+@@ -46,7 +46,8 @@
+   type PlannedDemoTx,
+   RECORD_SCHEMA,
+ } from "./plan.js";
+-import { describeCause } from "./retry.js";
++import { classifyRejection } from "../window/rejection.js";
++import { describeCause, SafeError, safeError, scrubbed } from "./safe.js";
+ 
+ export interface DemoSigner {
+   address: Address;
+@@ -104,7 +105,7 @@
+   const fd = openSync(path, "wx");
+   return {
+     write: (entry) => {
+-      writeSync(fd, `${JSON.stringify(entry)}\n`);
++      writeSync(fd, `${JSON.stringify(entry, scrubbed)}\n`);
+       fsyncSync(fd);
+     },
+     close: () => closeSync(fd),
+@@ -133,13 +134,13 @@
+     const where = journaled
+       ? 'it is in the journal as the "result" entry'
+       : "nor could it be journaled: rebuild it from the journal's hashes and the explorer";
+-    throw new Error(
+-      `the result could not be written to ${path} (${e instanceof Error ? e.message.slice(0, 120) : "error"}); ${where}. Transactions WERE sent: do NOT resend`,
++    throw new SafeError(
++      `the result could not be written to ${path} (${safeError(e)}); ${where}. Transactions WERE sent: do NOT resend`,
+       { cause: e },
+     );
+   }
+   if (!journaled) {
+-    throw new Error(`the result was written to ${path}, but the journal could not record it`);
++    throw new SafeError(`the result was written to ${path}, but the journal could not record it`);
+   }
+ }
+ 
+@@ -197,22 +198,51 @@
+     if (e instanceof DemoError) throw e;
+     throw new DemoError(
+       "not-sent",
+-      `${what} failed before anything was handed over: ${e instanceof Error ? e.message.slice(0, 300) : "unknown"}`,
+-    );
+-  }
+-}
+-
+-/** Expiry and age of the checks, again, immediately before signing. */
+-export function assertStillFresh(deps: DemoDeps, plan: DemoPlan, checkedAt: bigint): void {
++      `${what} failed before anything was handed over: ${safeError(e)}`,
++    );
++  }
++}
++
++/** Expiry of the plan and age of the checks, against this machine's clock. */
++export function assertStillFresh(
++  deps: DemoDeps,
++  plan: DemoPlan,
++  checkedAt: bigint,
++  before: "signing" | "the hand-over" = "signing",
++): void {
+   const now = deps.clock();
+   if (now > BigInt(plan.notAfter)) {
+-    throw new DemoError("not-sent", "the plan expired before signing: plan again");
++    throw new DemoError("not-sent", `the plan expired before ${before}: plan again`);
+   }
+   if (now - checkedAt > MAX_CHECK_AGE_SECONDS) {
+     throw new DemoError(
+       "not-sent",
+-      `the pre-send checks are ${now - checkedAt} s old (limit ${MAX_CHECK_AGE_SECONDS} s): not signing`,
+-    );
++      `the pre-send checks are ${now - checkedAt} s old (limit ${MAX_CHECK_AGE_SECONDS} s) before ${before}: nothing handed over`,
++    );
++  }
++}
++
++/**
++ * The last thing before every broadcast: signing and the journal write take time too. Synchronous, so nothing can
++ * run between it and the hand-over. The journalled hash is marked as never handed over.
++ */
++export function assertFreshForHandOver(
++  deps: DemoDeps,
++  plan: DemoPlan,
++  checkedAt: bigint,
++  journal: Journal,
++  step: string,
++  hash: Hex,
++): void {
++  try {
++    assertStillFresh(deps, plan, checkedAt, "the hand-over");
++  } catch (e) {
++    try {
++      journal.write({ step, event: "not-handed-over", hash });
++    } catch {
++      // the refusal itself must reach the caller
++    }
++    throw e;
+   }
+ }
+ 
+@@ -266,6 +296,7 @@
+       hash,
+     );
+   let reported: Hex;
++  assertFreshForHandOver(deps, plan, checkedAt, journal, t.step, hash);
+   try {
+     reported = await broadcaster.sendRaw(raw);
+   } catch (e) {
+@@ -277,9 +308,10 @@
+       endpoint: broadcaster.endpoint ?? "not named",
+       cause: describeCause(e),
+     });
+-    throw unknown(
+-      `the endpoint did not accept it clearly (${e instanceof Error ? e.message.slice(0, 120) : "error"}; ${describeCause(e)})`,
+-    );
++    // the endpoint's own words are never repeated: only a recognised window refusal is named
++    const kind = classifyRejection(e).kind;
++    const window = kind === "not-a-window-rejection" ? "" : `window refusal: ${kind}; `;
++    throw unknown(`the endpoint did not accept it clearly (${window}${describeCause(e)})`);
+   }
+   if (typeof reported !== "string" || !same(reported, hash)) {
+     journal.write({ step: t.step, event: "unknown", hash });
+@@ -386,10 +418,7 @@
+     const err =
+       e instanceof DemoError
+         ? e
+-        : new DemoError(
+-            "outcome-unknown",
+-            `${plan.txs[k]!.step}: ${e instanceof Error ? e.message.slice(0, 200) : "unknown"}. Do NOT resend`,
+-          );
++        : new DemoError("outcome-unknown", `${plan.txs[k]!.step}: ${safeError(e)}. Do NOT resend`);
+     if (k === 0 && err.state === "not-sent") throw err; // nothing was handed to any endpoint
+     // review DR-07: what was created is written down, never only implied by the journal's lines
+     const partial: PartialDeployment = {
+@@ -402,7 +431,7 @@
+       ...(err.txHash === undefined
+         ? {}
+         : { unverified: { step: plan.txs[k]!.step, txHash: err.txHash } }),
+-      error: err.message.slice(0, 300),
++      error: safeError(err).slice(0, 300),
+     };
+     journal.write({ event: "partial-record", partial });
+     throw new DeployStopped(err, partial);
+@@ -459,7 +488,7 @@
+   // a stop before this step's hand-over: this step sent nothing, whatever earlier steps did
+   const stopped = (e: unknown): never => {
+     if (!(e instanceof DemoError) || e.state !== "not-sent") throw e;
+-    const why = e.message.slice(0, 300);
++    const why = safeError(e).slice(0, 300);
+     journal.write({ step: t.step, event: "stopped", state: "not-sent", error: why });
+     if (k === 0) throw e;
+     throw new DemoError(
+@@ -638,16 +667,26 @@
+     throw new DemoError("not-sent", "the signer is not the planned deployer");
+   }
+   const record = parseDemoRecord(plan.record);
+-  const { arming, before } = await beforeHandOver("an arming check", () =>
++  // the age of "the checks" starts at the FIRST arming check, not at the later per-send checks
++  const armCheckedFrom = deps.clock();
++  const armingCheck = async <T>(what: string, run: () => Promise<T>): Promise<T> => {
++    deps.limitReads?.(BigInt(plan.notAfter));
++    try {
++      return await beforeHandOver(what, run);
++    } finally {
++      deps.limitReads?.(undefined);
++    }
++  };
++  const { arming, before } = await armingCheck("an arming check", () =>
+     checkDemoStack(deps, b, record, plan).catch((e: unknown) => {
+       throw e instanceof ArmingError ? new DemoError("not-sent", e.message) : e;
+     }),
+   );
+   journal.write({ event: "arm-checks-passed", block: before.block });
+-  const checkedAt = await prechecks(deps, b, plan, plan.txs);
++  await prechecks(deps, b, plan, plan.txs);
+   // review DR-05: "holds no value when armed" is re-checked at the latest block before the transfer ...
+   const proxy = record.creations.proxy.address;
+-  await beforeHandOver("the value check", async () => {
++  await armingCheck("the value check", async () => {
+     if (!(await valueFree(deps, proxy, (await deps.reader.block()).number))) {
+       throw new DemoError("not-sent", "the vault received value before arming: refusing");
+     }
+@@ -660,7 +699,7 @@
+     plan.txs[0]!,
+     journal,
+     options,
+-    checkedAt,
++    armCheckedFrom,
+   );
+   // ... and at the arming block itself; it cannot be undone, so a deposit there marks the stack unusable
+   const emptyWhenArmed = await valueFree(deps, proxy, blockNumber).catch(() => false);
+@@ -678,7 +717,7 @@
+       journal.write({ event: "post-arm-check-failed", hash });
+       throw new DemoError(
+         "failed-on-chain",
+-        `the ProxyAdmin was transferred (${hash}) but a check after it failed: ${e instanceof Error ? e.message.slice(0, 200) : "unknown"}`,
++        `the ProxyAdmin was transferred (${hash}) but a check after it failed: ${safeError(e)}`,
+         hash,
+       );
+     },
+--- a/tools/src/demo/plan.ts
++++ b/tools/src/demo/plan.ts
+@@ -444,7 +444,9 @@
+   await (deps.identity ?? assertDianaChain)(deps.reader);
+   const cosmosId = await deps.native.network();
+   if (cosmosId !== "qorechain-diana")
+-    fail(`the REST node is on "${cosmosId}", not qorechain-diana`);
++    fail(
++      `the REST node is on "${/^[a-z0-9-]{1,40}$/.test(cosmosId) ? cosmosId : "an unrecognised id"}", not qorechain-diana`,
++    );
+   const head = await deps.reader.block();
+   const now = deps.clock();
+   const skew = head.timestamp > now ? head.timestamp - now : now - head.timestamp;
+@@ -479,7 +481,14 @@
+   targets: readonly Address[],
+ ): Promise<void> {
+   const need = windowNeed(remaining, maxFeePerGas);
+-  const w = await deps.native.window(evmToQor(deployer));
++  const answered = await deps.native.window(evmToQor(deployer));
++  // the recipient list is endpoint text and ends up in messages: anything but an address is not repeated
++  const w = {
++    ...answered,
++    allowedTargets: answered.allowedTargets.map((t) =>
++      isAddress(t, { strict: false }) ? t : "[not an address]",
++    ),
++  };
+   const problems = windowProblems(w, {
+     targets,
+     txs: need.txs,
+--- a/tools/src/demo/retry.ts
++++ b/tools/src/demo/retry.ts
+@@ -3,6 +3,9 @@
+ // Only connection-level failures and gateway answers are retried. An answer from the node (an RPC error, missing or
+ // malformed data, a refusal, a redirect, a certificate problem) is never retried: every check still decides on it.
+ import type { DemoDeps } from "./plan.js";
++import { chainOf, describeCause, httpStatus, ReadError } from "./safe.js";
++
++export { describeCause, ReadError } from "./safe.js";
+ 
+ /** Waits before the second and third attempt: at most three attempts per read. */
+ export const RETRY_DELAYS_MS: readonly number[] = [500, 1500];
+@@ -26,34 +29,7 @@
+ ]);
+ const TRANSIENT_HTTP = new Set([429, 502, 503, 504]);
+ 
+-interface ErrorLink {
+-  name?: unknown;
+-  message?: unknown;
+-  code?: unknown;
+-  status?: unknown;
+-  cause?: unknown;
+-}
+-
+-function chainOf(e: unknown): ErrorLink[] {
+-  const out: ErrorLink[] = [];
+-  let at = e;
+-  while (typeof at === "object" && at !== null && out.length < 6) {
+-    out.push(at as ErrorLink);
+-    at = (at as ErrorLink).cause;
+-  }
+-  return out;
+-}
+-
+ const text = (v: unknown): string => (typeof v === "string" ? v : "");
+-
+-function httpStatus(links: ErrorLink[]): number | undefined {
+-  for (const l of links) {
+-    if (typeof l.status === "number") return l.status;
+-    const m = /\bHTTP (\d{3})\b/.exec(text(l.message));
+-    if (m) return Number(m[1]);
+-  }
+-  return undefined;
+-}
+ 
+ /** Whether repeating the same read could help. Anything not recognised is NOT retried. */
+ export function isTransient(e: unknown): boolean {
+@@ -70,24 +46,6 @@
+       l.name === "AbortError" ||
+       (l.name === "TypeError" && /^(fetch failed|terminated)$/.test(text(l.message))),
+   );
+-}
+-
+-/**
+- * What failed, safe to log: error names, system codes and an HTTP status only. Never a message, which can quote a
+- * URL, a request body or a response.
+- */
+-export function describeCause(e: unknown): string {
+-  const safe = (v: unknown): string => (/^[A-Za-z0-9_]{1,40}$/.test(text(v)) ? text(v) : "");
+-  const links = chainOf(e);
+-  const parts = links.map((l) =>
+-    [safe(l.name) || "Error", safe(l.code)].filter((x) => x !== "").join("/"),
+-  );
+-  const status = httpStatus(links);
+-  return `${parts.join(" <- ") || "unknown"}${status === undefined ? "" : ` (HTTP ${status})`}`;
+-}
+-
+-export class ReadError extends Error {
+-  override name = "ReadError";
+ }
+ 
+ export interface ReadFailure {
+@@ -141,7 +99,7 @@
+           const delay = delays[attempt - 1];
+           const expired = (ms: number): boolean =>
+             notAfter !== undefined && deps.clock() + BigInt(Math.ceil(ms / 1000)) > notAfter;
+-          const reason: ReadFailure["reason"] = !isTransient(e)
++          let reason: ReadFailure["reason"] = !isTransient(e)
+             ? "not-transient"
+             : delay === undefined
+               ? "attempts-exhausted"
+@@ -154,14 +112,17 @@
+           if (reason === undefined) {
+             report({ event: "read-retry", ...entry });
+             await sleep(delay!);
+-            if (!expired(0)) continue;
++            // the wait can end late (a busy or suspended machine): both limits are checked again on waking
++            if (expired(0)) reason = "plan-expiry";
++            else if (nowMs() - started > budget) reason = "time-budget";
++            else continue;
+           }
+           // a receipt that is not there yet is the normal answer while waiting, not a failure worth recording
+           const pending = method === "eth_getTransactionReceipt" && reason === "not-transient";
+-          if (!pending) report({ event: "read-failed", ...entry, reason: reason ?? "plan-expiry" });
++          if (!pending) report({ event: "read-failed", ...entry, reason: reason! });
+           if (reason === "not-transient") throw e;
+           throw new ReadError(
+-            `read failed: ${method} at ${endpoint} (${cause}) after ${attempt} attempt(s), ${reason ?? "plan-expiry"}`,
++            `read failed: ${method} at ${endpoint} (${cause}) after ${attempt} attempt(s), ${reason}`,
+             { cause: e },
+           );
+         }
+--- /dev/null
++++ b/tools/src/demo/safe.ts
+@@ -0,0 +1,97 @@
++// Allow-listed formatting for everything the demonstration sender prints, journals or writes about an error.
++// Only errors this tool composed itself keep their message. Anything else (a library, the runtime, an endpoint) is
++// reduced to known error names, system codes and an HTTP status: such messages can quote a URL with credentials, a
++// request, a response or a file's content.
++import { ArmingError } from "../arming.js";
++import { K2Error } from "../k2/error.js";
++import { KeyFileError } from "../keyfile.js";
++import { DemoError } from "./plan.js";
++
++/** A message composed by this tool from fixed text and checked values only. */
++export class SafeError extends Error {
++  override name = "SafeError";
++}
++
++export class ReadError extends SafeError {
++  override name = "ReadError";
++}
++
++const NAMES = new Set([
++  "AbortError",
++  "AggregateError",
++  "Error",
++  "HttpRequestError",
++  "InvalidAddressError",
++  "RangeError",
++  "RpcRequestError",
++  "SocketError",
++  "SyntaxError",
++  "TimeoutError",
++  "TypeError",
++]);
++const CODE =
++  /^(E(ACCES|AI_AGAIN|ADDR[A-Z]+|CONN[A-Z]+|EXIST|HOSTUNREACH|ISDIR|MFILE|NET[A-Z]+|NOENT|NOSPC|NOTFOUND|PERM|PIPE|PROTO|TIMEDOUT)|UND_ERR_[A-Z_]{1,30}|ERR_(TLS|SSL|INVALID|PARSE_ARGS|HTTP|STREAM)_[A-Z0-9_]{1,40}|CERT_[A-Z_]{1,30}|DEPTH_ZERO_SELF_SIGNED_CERT|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_[A-Z_]{1,40})$/;
++
++interface ErrorLink {
++  name?: unknown;
++  message?: unknown;
++  code?: unknown;
++  status?: unknown;
++  cause?: unknown;
++}
++
++export function chainOf(e: unknown): ErrorLink[] {
++  const out: ErrorLink[] = [];
++  let at = e;
++  while (typeof at === "object" && at !== null && out.length < 6) {
++    out.push(at as ErrorLink);
++    at = (at as ErrorLink).cause;
++  }
++  return out;
++}
++
++export function httpStatus(links: ErrorLink[]): number | undefined {
++  for (const l of links) {
++    if (typeof l.status === "number" && Number.isInteger(l.status)) {
++      if (l.status >= 100 && l.status <= 599) return l.status;
++    }
++    const m = /\bHTTP (\d{3})\b/.exec(typeof l.message === "string" ? l.message : "");
++    if (m) return Number(m[1]);
++  }
++  return undefined;
++}
++
++/** What failed, from allow-listed parts only. Never a message. */
++export function describeCause(e: unknown): string {
++  const parts = chainOf(e).map((l) => {
++    const name = typeof l.name === "string" && NAMES.has(l.name) ? l.name : "Error";
++    return typeof l.code === "string" && CODE.test(l.code) ? `${name}/${l.code}` : name;
++  });
++  const status = httpStatus(chainOf(e));
++  return `${parts.join(" <- ") || "unknown"}${status === undefined ? "" : ` (HTTP ${status})`}`;
++}
++
++/** Reduces every URL in a text to its origin: a second line of defence for whatever is written out. */
++export function scrubUrls(text: string): string {
++  return text.replace(/[a-z][a-z0-9+.-]*:\/\/[^\s"'<>\\]+/gi, (url) => {
++    try {
++      const origin = new URL(url).origin;
++      return origin === "null" ? "[url]" : origin;
++    } catch {
++      return "[url]";
++    }
++  });
++}
++
++const OWN = [DemoError, SafeError, K2Error, ArmingError, KeyFileError];
++
++/** The one way an error becomes text. */
++export function safeError(e: unknown): string {
++  if (!OWN.some((c) => e instanceof c)) return describeCause(e);
++  // eslint-disable-next-line no-control-regex
++  return scrubUrls((e as Error).message.replace(/[\u0000-\u001f\u007f]+/g, " ")).slice(0, 600);
++}
++
++/** JSON replacer for journal and result files. */
++export const scrubbed = (_key: string, value: unknown): unknown =>
++  typeof value === "string" ? scrubUrls(value) : value;
+--- a/tools/src/demo/scenarios.ts
++++ b/tools/src/demo/scenarios.ts
+@@ -28,10 +28,12 @@
+   prechecks,
+   sendOnce,
+   verifySigned,
++  assertFreshForHandOver,
+   assertStillFresh,
+   beforeHandOver,
+   signOnce,
+ } from "./execute.js";
++import { describeCause, safeError } from "./safe.js";
+ import {
+   approvedCap,
+   assertPlanIntact,
+@@ -512,7 +514,7 @@
+   };
+ }
+ 
+-const message = (e: unknown): string => (e instanceof Error ? e.message.slice(0, 600) : "unknown");
++const message = safeError;
+ 
+ /** Runs the operations scenarios. Returns the evidence even when it stops: a stop is a result, never retried. */
+ export async function executeScenarios(
+@@ -651,11 +653,11 @@
+   const spec = SCENARIOS.lv08;
+   let outcome: "refused-by-window" | "accepted-by-window";
+   let endpointMessage: string | undefined;
++  assertFreshForHandOver(deps, plan, checkedAt, journal, "lv08", hash);
+   try {
+     await broadcaster.sendRaw(raw);
+     outcome = "accepted-by-window"; // unexpected: the window should refuse it
+   } catch (e) {
+-    endpointMessage = message(e);
+     const rejection = classifyRejection(e);
+     // only the scope refusal naming this recipient proves the claim (an exhausted window would not)
+     if (
+@@ -665,11 +667,13 @@
+       journal.write({ step: "lv08", event: "unknown", hash });
+       throw new DemoError(
+         "outcome-unknown",
+-        `LV-08: not a window refusal (${endpointMessage}). Do NOT resend: look up ${hash}`,
++        `LV-08: not a window refusal (${rejection.kind}; ${describeCause(e)}). Do NOT resend: look up ${hash}`,
+         hash,
+       );
+     }
+     outcome = "refused-by-window";
++    // rebuilt from the recognised refusal, never the endpoint's own text
++    endpointMessage = `recognised refusal (not verbatim): the window does not list ${LV08_RECIPIENT} as an allowed recipient`;
+   }
+   await new Promise((done) => setTimeout(done, options.settleMs ?? 5000));
+   // after the hand-over a failed read leaves the outcome open: it must never read as "nothing sent"

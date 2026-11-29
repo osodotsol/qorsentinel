@@ -20,6 +20,7 @@ import {
   encodeFunctionData,
   http,
   keccak256,
+  pad,
   parseAbi,
   parseEther,
   parseGwei,
@@ -30,6 +31,7 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { upgradeMessage } from "../../src/approval-message.js";
+import { ArmingError, IMPLEMENTATION_SLOT } from "../../src/arming.js";
 import { type PreparedApproval, signApproval, type SignedApproval } from "../../src/approve.js";
 import { approvalGate, confirmationPhrase, loadDemoSigner } from "../../src/demo/live.js";
 import {
@@ -48,13 +50,24 @@ import { loadBuild, loadPins } from "../../src/k2/artifacts.js";
 import { K2Error } from "../../src/k2/error.js";
 import { parseRecord } from "../../src/k2/record.js";
 import { rpcEvidenceReader } from "../../src/k2/reader.js";
+import {
+  type BlockRef,
+  HashReadError,
+  type HashReads,
+  rpcHashReads,
+  UNKNOWN_BLOCK_HASH,
+} from "../../src/demo/bound.js";
 import { loadDemoBuild } from "../../src/demo/build.js";
+import { type ReadFailure, withReadRetries } from "../../src/demo/retry.js";
+import { msg } from "../../src/demo/safe.js";
 import {
   type Broadcaster,
   type DemoSigner,
   DeployStopped,
   executeArm,
+  hashBound,
   executeDeploy,
+  checkDemoStack,
   dryRunPlan,
   fileJournal,
   httpBroadcaster,
@@ -118,6 +131,13 @@ const ABI = parseAbi([
 
 const b = loadDemoBuild(REPO, loadBuild(REPO), loadPins(REPO));
 const reader = rpcEvidenceReader(RPC);
+/** The arming snapshot's hash-bound reads, with some of them replaced (a replacement gets the snapshot block). */
+const hashReadsWith =
+  (over: (base: HashReads, at: BlockRef) => Partial<HashReads>) =>
+  (at: BlockRef): HashReads => {
+    const base = rpcHashReads(RPC)(at);
+    return { ...base, ...over(base, at) };
+  };
 let anvil: ChildProcess;
 let sends = 0;
 
@@ -174,8 +194,9 @@ const deps = (over: Partial<DemoDeps> = {}): DemoDeps => ({
   },
   clock: () => BigInt(Math.floor(Date.now() / 1000)),
   ...rpcScenarioIo(RPC),
+  atHash: rpcHashReads(RPC),
   identity: async (r) => {
-    if ((await r.chainId()) !== 9800n) throw new DemoError("not-sent", "not 9800");
+    if ((await r.chainId()) !== 9800n) throw new DemoError("not-sent", msg`not 9800`);
   },
   ...over,
 });
@@ -316,11 +337,11 @@ describe("demonstration-stack sender", () => {
       refuses(dryRun(deps(over), b, p), re);
     // network identity
     await check(
-      { identity: async () => Promise.reject(new DemoError("not-sent", "not diana")) },
+      { identity: async () => Promise.reject(new DemoError("not-sent", msg`not diana`)) },
       /not diana/,
     );
     restNetwork = "qorechain-vladi";
-    await check({}, /REST node is on/);
+    await check({}, /REST node is not on qorechain-diana/);
     restNetwork = "qorechain-diana";
     // pins
     const tampered = {
@@ -816,6 +837,56 @@ describe("demonstration-stack sender", () => {
     });
   });
 
+  test("a credential that is valid hex in simulation or revert data never reaches an error, the evidence or the journal", async () => {
+    await onFork(async () => {
+      const plan = await planPhase("scenarios", await approve());
+      // built at run time: 32 bytes, the shape of an API key the endpoint might echo
+      const credential = keccak256(toHex("synthetic credential for the leak regression"));
+      const leaked = (text: string): boolean =>
+        text.toLowerCase().includes(credential.slice(2, 18).toLowerCase());
+      const before = sends;
+      // 1 before the send: the review's reproduction (zero signatures, zero broadcasts)
+      const files: string[] = [];
+      const j = () => {
+        const path = join(tmp, `journal-${++journalCount}.jsonl`);
+        files.push(path);
+        return fileJournal(path);
+      };
+      const c = counted();
+      const echo = deps({ simulate: async () => ({ reverted: true, data: credential }) });
+      const run = await executeScenarios(echo, b, plan, c.s, c.bc, j());
+      assert.equal(run.result, "failed");
+      assert.match(
+        run.error!,
+        /D0: the simulation gives reverted with data \[32 bytes, keccak256 0x[0-9a-f]{16}…\]/,
+      );
+      assert.ok(!leaked(run.error!), run.error);
+      assert.ok(!leaked(JSON.stringify(run)));
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+      // 2 after mining: the replayed revert of an attack is not the expected one
+      const real = deps().simulate!;
+      const calls = new Map<string, number>();
+      const replayEcho = deps({
+        simulate: async (tx, block) => {
+          const n = (calls.get(tx.data) ?? 0) + 1;
+          calls.set(tx.data, n);
+          const res = await real(tx, block);
+          // the second simulation of the same transaction is the replay after it reverted
+          return n === 2 && res.reverted ? { reverted: true, data: credential } : res;
+        },
+      });
+      const mined = await executeScenarios(replayEcho, b, plan, signer, broadcaster, j());
+      const last = mined.scenarios.at(-1)!;
+      assert.equal(last.actual.outcome, "reverted");
+      assert.equal(last.matches, false);
+      assert.equal(last.actual.revertData, undefined);
+      assert.match(last.actual.revertDataDigest!, /^\[32 bytes, keccak256 0x[0-9a-f]{16}…\]$/);
+      assert.ok(!leaked(JSON.stringify(mined)));
+      for (const f of files) assert.ok(!leaked(readFileSync(f, "utf8")), f);
+      assert.ok(sends > before);
+    });
+  });
+
   test("an attack that succeeds on chain is recorded as it happened and stops the run", async () => {
     await onFork(async () => {
       const plan = await planPhase("scenarios", await approve());
@@ -881,13 +952,429 @@ describe("demonstration-stack sender", () => {
       const before = sends;
       const blind = deps({
         receiptCost: async () => {
-          throw new Error("gone");
+          throw new Error("gone PLANTEDmarker https://u:p@h.test/k");
         },
       });
       const run = await executeScenarios(blind, b, plan, signer, broadcaster, journal());
       assert.equal(run.result, "failed");
       assert.match(run.error!, /D0: 0x[0-9a-f]{64} WAS mined .*Do NOT resend/);
+      assert.ok(!run.error!.includes("PLANTEDmarker"), "the library's text is not repeated");
       assert.equal(sends - before, 1);
+    });
+  });
+
+  test("a read lost before a scenario's send is reported as not handed over", async () => {
+    await onFork(async () => {
+      const plan = await planPhase("scenarios", await approve());
+      const before = sends;
+      const blind = deps({
+        simulate: async () => {
+          throw new Error("gone");
+        },
+      });
+      const run = await executeScenarios(blind, b, plan, signer, broadcaster, journal());
+      assert.equal(run.result, "failed");
+      assert.match(run.error!, /D0: a read before the send failed before anything was handed over/);
+      assert.equal(sends - before, 0);
+    });
+  });
+
+  test("a scenario checks again before the hand-over and repeats no library text", async () => {
+    await onFork(async () => {
+      const plan = await planPhase("scenarios", await approve());
+      let now = BigInt(Math.floor(Date.now() / 1000));
+      let sent = 0;
+      const never: Broadcaster = {
+        sendRaw: async (raw) => {
+          sent++;
+          return keccak256(raw);
+        },
+      };
+      const late: DemoSigner = {
+        address: signer.address,
+        sign: async (tx) => {
+          const raw = await signer.sign(tx);
+          now += 61n;
+          return raw;
+        },
+      };
+      const slow = await executeScenarios(
+        deps({ clock: () => now }),
+        b,
+        plan,
+        late,
+        never,
+        journal(),
+      );
+      assert.equal(slow.result, "failed");
+      assert.match(slow.error!, /before the hand-over/);
+      const path = join(tmp, "leak-scenarios.jsonl");
+      const leaky = deps({
+        simulate: async () => {
+          throw new Error("PLANTEDmarker at https://u:p@h.test/k");
+        },
+      });
+      const run = await executeScenarios(leaky, b, plan, signer, never, fileJournal(path));
+      assert.equal(run.result, "failed");
+      assert.ok(!`${run.error}${readFileSync(path, "utf8")}`.includes("PLANTEDmarker"));
+      assert.equal(sent, 0);
+    });
+  });
+
+  // ---- review round 3: freshness of the opening checks, state revalidation, fixed messages, ARM speed ------
+
+  /** A reader that adds `seconds` to the sender's clock the first time `pick` matches a read. */
+  const lagOnce = (
+    clockRef: { now: bigint },
+    pick: (method: string, args: unknown[]) => boolean,
+  ) => {
+    let lagged = false;
+    return new Proxy(reader, {
+      get: (t, k) => {
+        const v = (t as unknown as Record<string, unknown>)[k as string];
+        if (typeof v !== "function") return v;
+        return (...args: unknown[]) => {
+          if (!lagged && pick(k as string, args)) {
+            lagged = true;
+            clockRef.now += 61n;
+          }
+          return (v as (...a: unknown[]) => unknown).apply(t, args);
+        };
+      },
+    });
+  };
+
+  test("a slow scenario opening (provenance or verification) stops the first send before signing", async () => {
+    for (const [what, pick] of [
+      ["provenance", (m: string) => m === "tx"],
+      ["verification", (m: string, a: unknown[]) => m === "call" && same(String(a[1]), VERIFY)],
+    ] as const) {
+      await onFork(async () => {
+        const plan = await planPhase("scenarios", await approve());
+        const clock = { now: nowSeconds() };
+        const c = counted();
+        const run = await executeScenarios(
+          deps({ reader: lagOnce(clock, pick), clock: () => clock.now }),
+          b,
+          plan,
+          c.s,
+          c.bc,
+          journal(),
+        );
+        assert.equal(run.result, "failed", what);
+        assert.match(run.error!, /checks are 61 s old .*before signing/, what);
+        assert.deepEqual(c.n, { signed: 0, sent: 0 }, what);
+      });
+    }
+  });
+
+  test("opening reads are not retried past the plan's expiry", async () => {
+    await onFork(async () => {
+      const plan = await planPhase("scenarios", await approve());
+      const attempts = new Map<string, number>();
+      const lost = {
+        ...reader,
+        tx: async (h: Hex): Promise<never> => {
+          attempts.set(h, (attempts.get(h) ?? 0) + 1);
+          throw dropped();
+        },
+      };
+      const { d } = retrying(() => false, { reader: lost, clock: () => BigInt(plan.notAfter) });
+      const c = counted();
+      await refuses(executeScenarios(d, b, plan, c.s, c.bc, journal()), /plan-expiry/);
+      // every distinct read was attempted once: none was retried
+      assert.ok(
+        attempts.size > 0 && [...attempts.values()].every((n) => n === 1),
+        String([...attempts.values()]),
+      );
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+    });
+  });
+
+  test("value arriving after the scenario opening is refused before the signer is reached", async () => {
+    await onFork(async () => {
+      const plan = await planPhase("scenarios", await approve());
+      const base = deps();
+      let windowReads = 0;
+      const funding = deps({
+        native: {
+          ...base.native,
+          window: async (a) => {
+            // the first window read belongs to the first send's checks, after the opening checks passed
+            if (++windowReads === 1) {
+              await tester.setBalance({ address: record.creations.proxy.address, value: 1n });
+            }
+            return base.native.window(a);
+          },
+        },
+      });
+      const c = counted();
+      const run = await executeScenarios(funding, b, plan, c.s, c.bc, journal());
+      assert.equal(run.result, "failed");
+      assert.match(
+        run.error!,
+        /D0: the vault received value since the opening checks: nothing sent/,
+      );
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+    });
+  });
+
+  test("a slow LV-08 provenance check stops it before signing; a changed marker is refused", async () => {
+    await onFork(async () => {
+      const plan = await planPhase("lv08");
+      const clock = { now: nowSeconds() };
+      const c = counted(async () => Promise.reject(windowRefusal));
+      await refuses(
+        executeLv08(
+          deps({ reader: lagOnce(clock, (m) => m === "tx"), clock: () => clock.now }),
+          b,
+          plan,
+          c.s,
+          c.bc,
+          journal(),
+          { settleMs: 0 },
+        ),
+        /checks are 61 s old .*before signing/,
+      );
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+      // the vault's owner() answers differently after the provenance check
+      let ownerReads = 0;
+      const ownerSel = encodeFunctionData({ abi: ABI, functionName: "owner" });
+      const turned = {
+        ...reader,
+        call: async (from: Address, to: Address, data: Hex, block: bigint) => {
+          if (same(to, record.creations.proxy.address) && data === ownerSel && ++ownerReads > 1) {
+            return {
+              reverted: false as const,
+              data: `0x${"00".repeat(12)}${"11".repeat(20)}` as Hex,
+            };
+          }
+          return reader.call(from, to, data, block);
+        },
+      };
+      await refuses(
+        executeLv08(deps({ reader: turned }), b, plan, c.s, c.bc, journal(), { settleMs: 0 }),
+        /LV-08: the marker changed since the provenance check/,
+      );
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+    });
+  });
+
+  test("a lowercase token as network id, a path or a window entry never reaches a message", async () => {
+    const token = ["a8f3", "k2m9", "q7z1", "x4c6"].join("");
+    await onFork(async () => {
+      const plan = await planDeploy();
+      restNetwork = token;
+      const e1 = (await dryRun(deps(), b, plan).catch((x: unknown) => x)) as DemoError;
+      restNetwork = "qorechain-diana";
+      windowOverride = { allowedTargets: [token, "password=hunter2"] };
+      const e2 = (await dryRun(deps(), b, plan).catch((x: unknown) => x)) as DemoError;
+      windowOverride = {};
+      for (const e of [e1, e2]) {
+        assert.ok(e instanceof DemoError, String(e));
+        assert.ok(!e.message.includes(token) && !e.message.includes("hunter2"), e.message);
+      }
+    });
+    // a path given to the result writer, with a token in it
+    const journalFile = fileJournal(join(tmp, `path-${++journalCount}.jsonl`));
+    const out = `/home/user/${token}/deployer.json`;
+    const e = (() => {
+      try {
+        saveResult(journalFile, out, { ok: 1 }, () => {
+          throw Object.assign(new Error(`ENOENT: open '${out}'`), { code: "ENOENT" });
+        });
+      } catch (x) {
+        return x as Error;
+      }
+    })()!;
+    journalFile.close();
+    assert.match(e.message, /could not be written to the --out file \(Error\/ENOENT\)/);
+    assert.ok(!e.message.includes(token) && !e.message.includes("/home/user"), e.message);
+  });
+
+  test("ARM reads in parallel give the same checks with fewer, faster reads (local benchmark)", async () => {
+    await onFork(async () => {
+      const second = await planDeploy();
+      const r2 = await executeDeploy(deps(), b, second, signer, broadcaster, journal());
+      const plan = await planArm(r2);
+      await tester.mine({ blocks: 1 });
+      // QS_BENCH_LATENCY_MS lets the benchmark be repeated at other latencies; 40 ms by default
+      const LATENCY_MS = Number(process.env["QS_BENCH_LATENCY_MS"] ?? "40");
+      const measure = async (parallel: boolean) => {
+        let reads = 0;
+        const slowed = <T extends object>(target: T): T =>
+          new Proxy(target, {
+            get: (t, k) => {
+              const v = (t as unknown as Record<string, unknown>)[k as string];
+              if (typeof v !== "function") return v;
+              return async (...args: unknown[]) => {
+                reads++;
+                await new Promise((ok) => setTimeout(ok, LATENCY_MS));
+                return (v as (...a: unknown[]) => unknown).apply(t, args);
+              };
+            },
+          });
+        const hashReads = rpcHashReads(RPC);
+        const slow = new Proxy(reader, {
+          get: (t, k) => {
+            const v = (t as unknown as Record<string, unknown>)[k as string];
+            if (typeof v !== "function") return v;
+            return async (...args: unknown[]) => {
+              reads++;
+              await new Promise((ok) => setTimeout(ok, LATENCY_MS));
+              return (v as (...a: unknown[]) => unknown).apply(t, args);
+            };
+          },
+        });
+        const start = performance.now();
+        const out = await checkDemoStack(
+          deps({ reader: slow, atHash: (at) => slowed(hashReads(at)) }),
+          b,
+          r2,
+          plan,
+          { parallel },
+        );
+        return { ms: Math.round(performance.now() - start), reads, out };
+      };
+      const sequential = await measure(false);
+      const parallel = await measure(true);
+      console.log(
+        `BENCH arming checks at ${LATENCY_MS} ms per read: sequential ${sequential.reads} reads ${sequential.ms} ms; parallel ${parallel.reads} reads ${parallel.ms} ms`,
+      );
+      assert.deepEqual(parallel.out.before.checks, sequential.out.before.checks);
+      assert.equal(parallel.out.before.block, sequential.out.before.block);
+      assert.ok(parallel.reads < sequential.reads, "duplicate reads are made once");
+      assert.ok(parallel.ms * 2 < sequential.ms, "at least twice as fast");
+    });
+  });
+
+  test("ARM parallel checks still fail on a failed read, and refuse a block that changed under them", async () => {
+    await onFork(async () => {
+      const second = await planDeploy();
+      const r2 = await executeDeploy(deps(), b, second, signer, broadcaster, journal());
+      const plan = await planArm(r2);
+      // the arming checks read storage through the snapshot's hash-bound reads
+      const broken = hashReadsWith(() => ({
+        storageAt: async (): Promise<Hex> => {
+          throw new Error("storage gone");
+        },
+      }));
+      await assert.rejects(checkDemoStack(deps({ atHash: broken }), b, r2, plan), /storage gone/);
+      const reorged = {
+        ...reader,
+        block: async (n?: bigint) => {
+          const blk = await reader.block(n);
+          // reading the snapshot's height again (the canonicality re-check) finds another block there
+          return n === undefined ? blk : { ...blk, hash: `0x${"ee".repeat(32)}` as Hex };
+        },
+      };
+      await refuses(checkDemoStack(deps({ reader: reorged }), b, r2, plan), /no longer canonical/);
+    });
+  });
+
+  test("A→B→A at the snapshot's height: reads bound to A's hash see A's state and nothing is signed", async () => {
+    await onFork(async () => {
+      const second = await planDeploy();
+      const r2 = await executeDeploy(deps(), b, second, signer, broadcaster, journal());
+      const plan = await planArm(r2);
+      await tester.mine({ blocks: 1 });
+      // B: the block whose state reads BY NUMBER at height H see (V1, everything as planned)
+      const h = await reader.block();
+      // A: the canonical block named at H before and after the checks; its state has another implementation
+      // (anvil changes the latest state in place, so the change is made two blocks after B and mined into A)
+      await tester.mine({ blocks: 1 });
+      await tester.setStorageAt({
+        address: r2.creations.proxy.address,
+        index: IMPLEMENTATION_SLOT,
+        value: pad(r2.creations.v2.address),
+      });
+      await tester.mine({ blocks: 1 });
+      const a = await reader.block(h.number + 2n);
+      assert.notEqual(
+        await reader.storageAt(r2.creations.proxy.address, IMPLEMENTATION_SLOT, h.number),
+        pad(r2.creations.v2.address),
+        "B still has V1",
+      );
+      const aba = {
+        ...reader,
+        block: async (n?: bigint) =>
+          n === undefined || n === h.number ? { ...h, hash: a.hash } : reader.block(n),
+      };
+      // control (the round-3 behaviour): reads by number at H accept B's state although A is canonical
+      const byNumber = (at: { number: bigint }) => ({
+        call: (f: Address, t: Address, d: Hex) => reader.call(f, t, d, at.number),
+        storageAt: (x: Address, slot: Hex) => reader.storageAt(x, slot, at.number),
+        code: (x: Address) => reader.code(x, at.number),
+        balance: (x: Address) => reader.balance(x, at.number),
+        unknownHashRefused: async () => true,
+      });
+      await checkDemoStack(deps({ reader: aba, atHash: byNumber }), b, r2, plan);
+      // bound to A's hash: A's implementation is seen and ARM-5 refuses, with or without the prefetch
+      for (const parallel of [true, false]) {
+        await assert.rejects(
+          checkDemoStack(deps({ reader: aba }), b, r2, plan, { parallel }),
+          (e) =>
+            e instanceof ArmingError &&
+            /^ARM-5 \(deployment\): the proxy's implementation slot/.test(e.message),
+        );
+      }
+      // the complete pre-send path of executeArm stops before the signer
+      const c = counted();
+      await refuses(executeArm(deps({ reader: aba }), b, plan, c.s, c.bc, journal()), /ARM-/);
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+    });
+  });
+
+  test("arming refuses an endpoint without honoured block-hash reads: no fallback to reads by number", async () => {
+    await onFork(async () => {
+      const second = await planDeploy();
+      const r2 = await executeDeploy(deps(), b, second, signer, broadcaster, journal());
+      const plan = await planArm(r2);
+      const hashReads = rpcHashReads(RPC);
+      // anvil refuses a read at a hash it does not have
+      assert.equal(
+        await hashReads({ number: 1n, hash: UNKNOWN_BLOCK_HASH }).unknownHashRefused(),
+        true,
+      );
+      const ignoring = (at: { number: bigint; hash: Hex }) => ({
+        ...hashReads(at),
+        unknownHashRefused: async () => false,
+      });
+      const without = (): DemoDeps => {
+        const d = deps();
+        delete (d as { atHash?: unknown }).atHash;
+        return d;
+      };
+      for (const [make, re] of [
+        [without, /no block-hash reads \(EIP-1898\) are configured/],
+        [() => deps({ atHash: ignoring }), /does not honour block hashes \(EIP-1898\)/],
+      ] as const) {
+        await refuses(checkDemoStack(make(), b, r2, plan), re);
+        const c = counted();
+        await refuses(executeArm(make(), b, plan, c.s, c.bc, journal()), re);
+        assert.deepEqual(c.n, { signed: 0, sent: 0 });
+      }
+      // a snapshot block the node does not know: every bound read fails, nothing is read by number instead
+      const unknown = {
+        ...reader,
+        block: async (n?: bigint) => {
+          const blk = await reader.block(n);
+          return n === undefined ? { ...blk, hash: UNKNOWN_BLOCK_HASH } : blk;
+        },
+      };
+      await assert.rejects(checkDemoStack(deps({ reader: unknown }), b, r2, plan), (e) => {
+        assert.ok(e instanceof HashReadError, String(e));
+        assert.match(
+          e.message,
+          /at the snapshot's block hash was refused or malformed: nothing sent/,
+        );
+        return true;
+      });
+      // a state read at another block than the snapshot's fails
+      const h = await reader.block();
+      const { reader: bound } = hashBound(deps(), h);
+      await refuses(bound.code(r2.creations.v1.address, h.number - 1n), /not the snapshot's/);
+      assert.notEqual(await bound.code(r2.creations.v1.address, h.number), "0x");
     });
   });
 
@@ -1043,10 +1530,61 @@ describe("demonstration-stack sender", () => {
       /nonce moved/,
       "outcome-unknown",
     );
+    let sequenceReads = 0;
+    await refuses(
+      run(
+        answering(async () => Promise.reject(windowRefusal)),
+        {
+          evm: {
+            ...moved,
+            pendingNonce: async (a) => {
+              if (++sequenceReads > 1) throw dropped();
+              return nonce(a);
+            },
+          },
+        },
+      ),
+      /WAS handed over .*Do NOT resend/,
+      "outcome-unknown",
+    );
     // accepted although it should be refused: reported as a failed scenario
     const accepted = await run(answering(async (r) => keccak256(r)));
     assert.equal(accepted.matches, false);
     assert.equal(accepted.actual.outcome, "accepted-by-window");
+    // time spent signing: nothing is handed over
+    calls = 0;
+    let now = BigInt(Math.floor(Date.now() / 1000));
+    await refuses(
+      executeLv08(
+        deps({ clock: () => now }),
+        b,
+        plan,
+        {
+          address: signer.address,
+          sign: async (tx) => {
+            now += 61n;
+            return signer.sign(tx);
+          },
+        },
+        answering(async () => Promise.reject(windowRefusal)),
+        journal(),
+        { settleMs: 0 },
+      ),
+      /before the hand-over/,
+    );
+    assert.equal(calls, 0);
+    // neither a refusal nor another error is repeated in the endpoint's own words
+    const noisy = "PLANTEDmarker at https://u:p@h.test/k";
+    const refused = await run(
+      answering(async () => Promise.reject(new Error(`${windowRefusal.message} ${noisy}`))),
+    );
+    assert.match(refused.actual.endpointMessage!, /recognised refusal \(not verbatim\).*dEaD/);
+    assert.ok(!JSON.stringify(refused).includes("PLANTEDmarker"));
+    const other = (await run(answering(async () => Promise.reject(new Error(noisy)))).catch(
+      (x: unknown) => x,
+    )) as DemoError;
+    assert.match(other.message, /not a window refusal \(not-a-window-rejection; Error\)/);
+    assert.ok(!other.message.includes("PLANTEDmarker"));
     calls = 0;
     lv08Result = await run(answering(async () => Promise.reject(windowRefusal)));
     assert.equal(calls, 1);
@@ -1207,6 +1745,78 @@ describe("demonstration-stack sender", () => {
     });
   });
 
+  test("a read lost before the arming transfer is not-sent, with nothing signed", async () => {
+    await onFork(async () => {
+      const second = await planDeploy();
+      const r2 = await executeDeploy(deps(), b, second, signer, broadcaster, journal());
+      const plan = await planArm(r2);
+      // 1 the arming checks' balance read (bound to the snapshot's hash), 2 the value check just before the send
+      for (const lost of [1, 2]) {
+        let reads = 0;
+        const broken = {
+          ...reader,
+          balance: async (a: Address, block: bigint) => {
+            if (same(a, r2.creations.proxy.address) && ++reads === lost) throw dropped();
+            return reader.balance(a, block);
+          },
+        };
+        const brokenAtHash = hashReadsWith((base) => ({
+          balance: async (a: Address) => {
+            if (same(a, r2.creations.proxy.address) && ++reads === lost) throw dropped();
+            return base.balance(a);
+          },
+        }));
+        const c = counted();
+        await refuses(
+          executeArm(deps({ reader: broken, atHash: brokenAtHash }), b, plan, c.s, c.bc, journal()),
+          /before anything was handed over: TypeError <- Error\/ECONNRESET/,
+        );
+        assert.deepEqual(c.n, { signed: 0, sent: 0 });
+      }
+    });
+  });
+
+  test("the command line retries a dropped read and names it", async () => {
+    let hits = 0;
+    const server = createHttpServer((req) => {
+      hits++;
+      req.socket.destroy();
+    });
+    await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+    const url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    const fp = join(tmp, "fp-retry.json");
+    writeFileSync(
+      fp,
+      JSON.stringify({
+        schema: "qorsentinel.guardian-fingerprint/v1",
+        network: "qorechain-diana",
+        guardianEvm: GUARDIAN,
+        algorithmId: 1,
+        publicKeyBytes: 2592,
+        publicKeyKeccak256: keccak256(KEY),
+      }),
+    );
+    try {
+      const args = ["plan", "--phase", "deploy", "--deployer", account.address];
+      args.push("--guardian", GUARDIAN, "--fingerprint", fp);
+      args.push("--rpc", url, "--rest", url, "--out", join(tmp, "plan-retry.json"));
+      const stderr = await promisify(execFile)(
+        process.execPath,
+        ["--import", "tsx", "src/cli/demo.ts", ...args],
+        { cwd: TOOLS_DIR },
+      ).then(
+        () => "",
+        (e: unknown) => String((e as { stderr: string }).stderr),
+      );
+      assert.match(stderr, /"event":"read-retry","method":"eth_chainId"/);
+      assert.match(stderr, /"event":"read-failed".*"reason":"attempts-exhausted"/);
+      assert.ok(hits >= 3);
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((ok) => server.close(() => ok()));
+    }
+  });
+
   test("value arriving after the arming checks refuses the transfer, or marks an armed stack unusable", async () => {
     // review DR-05: balance reads during arming are 1 the arming checks, 2 just before the send, 3 the arming block
     for (const [funded, re, state, transferred] of [
@@ -1226,8 +1836,20 @@ describe("demonstration-stack sender", () => {
               ? 1n
               : reader.balance(a, block),
         };
+        // read 1 is the arming checks' own, bound to the snapshot's hash
+        const fundingAtHash = hashReadsWith((base) => ({
+          balance: async (a: Address) =>
+            same(a, r2.creations.proxy.address) && ++reads === funded ? 1n : base.balance(a),
+        }));
         await refuses(
-          executeArm(deps({ reader: funding }), b, plan, signer, broadcaster, journal()),
+          executeArm(
+            deps({ reader: funding, atHash: fundingAtHash }),
+            b,
+            plan,
+            signer,
+            broadcaster,
+            journal(),
+          ),
           re,
           state,
         );
@@ -1339,6 +1961,487 @@ describe("demonstration-stack sender", () => {
     });
   });
 
+  // ---- read retries (after attempt 1 stopped on one failed read) --------------------------------------
+
+  const dropped = (): Error =>
+    Object.assign(new TypeError("fetch failed"), {
+      cause: Object.assign(new Error("reset"), { code: "ECONNRESET" }),
+    });
+  /** The sender's dependencies with retries, over a balance read that fails while `fail()` is true. */
+  const retrying = (fail: () => boolean, over: Partial<DemoDeps> = {}) => {
+    const log: ReadFailure[] = [];
+    const base = deps(over);
+    const d = withReadRetries(
+      {
+        ...base,
+        native: {
+          ...base.native,
+          balanceUqor: async (a) => {
+            if (fail()) throw dropped();
+            return base.native.balanceUqor(a);
+          },
+        },
+      },
+      { rpc: RPC, rest: RPC, log: (e) => log.push(e), sleep: async () => {} },
+    );
+    return { d, log };
+  };
+  /** Counts signing and broadcasting, to show that neither is ever repeated. */
+  const counted = (send: Broadcaster["sendRaw"] = (raw) => broadcaster.sendRaw(raw)) => {
+    const n = { signed: 0, sent: 0 };
+    const s: DemoSigner = {
+      address: signer.address,
+      sign: (tx) => {
+        n.signed++;
+        return signer.sign(tx);
+      },
+    };
+    const bc: Broadcaster = {
+      sendRaw: (raw) => {
+        n.sent++;
+        return send(raw);
+      },
+    };
+    return { n, s, bc };
+  };
+  const lines = (path: string) =>
+    readFileSync(path, "utf8")
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l));
+
+  test("transient read failures are retried and each transaction is signed and sent once", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      let reads = 0;
+      const { d, log } = retrying(() => ++reads % 2 === 1); // every balance read fails once
+      const c = counted();
+      const done = await executeDeploy(d, b, plan, c.s, c.bc, journal());
+      assert.equal(Object.keys(done.creations).length, 5);
+      assert.deepEqual(c.n, { signed: 5, sent: 5 });
+      assert.equal(log.filter((e) => e.event === "read-retry").length, 5);
+    });
+  });
+
+  test("exhausted retries before the first hand-over are not-sent: nothing signed or recorded", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      const { d, log } = retrying(() => true);
+      const c = counted();
+      const path = join(tmp, "exhausted-first.jsonl");
+      const e = await executeDeploy(d, b, plan, c.s, c.bc, fileJournal(path)).catch(
+        (x: unknown) => x,
+      );
+      assert.ok(e instanceof DemoError && !(e instanceof DeployStopped), String(e));
+      assert.equal(e.state, "not-sent");
+      assert.match(e.message, /before anything was handed over: read failed: GET bank\/balances/);
+      assert.doesNotMatch(e.message, /Do NOT resend/);
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+      assert.equal(log.at(-1)!.reason, "attempts-exhausted");
+      const j = lines(path);
+      assert.deepEqual(
+        j.map((l) => [l.event, l.state]),
+        [["stopped", "not-sent"]],
+      );
+    });
+  });
+
+  test("exhausted retries midway record the verified creations and send nothing more", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      const c = counted();
+      const { d } = retrying(() => c.n.sent === 2);
+      const e = (await executeDeploy(d, b, plan, c.s, c.bc, journal()).catch(
+        (x: unknown) => x,
+      )) as DeployStopped;
+      assert.ok(e instanceof DeployStopped, String(e));
+      assert.equal(e.state, "not-sent");
+      assert.match(e.message, /stopped before malicious; 2 earlier step\(s\) WERE sent/);
+      assert.deepEqual(Object.keys(e.partial.verified), ["v1", "v2"]);
+      assert.equal(e.partial.unverified, undefined);
+      assert.deepEqual(c.n, { signed: 2, sent: 2 });
+    });
+  });
+
+  test("a plan that expires during retries is not signed", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      let now = BigInt(Math.floor(Date.now() / 1000));
+      let fails = 1;
+      // the retried read succeeds, but only after the plan's expiry
+      const { d } = retrying(
+        () => {
+          if (fails-- > 0) return true;
+          now = BigInt(plan.notAfter) + 1n;
+          return false;
+        },
+        { clock: () => now },
+      );
+      const c = counted();
+      await refuses(executeDeploy(d, b, plan, c.s, c.bc, journal()), /plan expired before signing/);
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+      // and with the expiry already reached, no retry is started at all
+      now = BigInt(Math.floor(Date.now() / 1000));
+      const late = retrying(
+        () => {
+          now = BigInt(plan.notAfter);
+          return true;
+        },
+        { clock: () => now },
+      );
+      await refuses(executeDeploy(late.d, b, plan, c.s, c.bc, journal()), /plan-expiry/);
+      assert.equal(late.log.filter((x) => x.event === "read-retry").length, 0);
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+    });
+  });
+
+  test("checks that became old during slow reads are not signed on", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      let now = BigInt(Math.floor(Date.now() / 1000));
+      const { d } = retrying(
+        () => {
+          now += 61n;
+          return false;
+        },
+        { clock: () => now },
+      );
+      const c = counted();
+      await refuses(executeDeploy(d, b, plan, c.s, c.bc, journal()), /checks are 61 s old/);
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+    });
+  });
+
+  test("after a hand-over the plan's expiry does not stop the reconciling reads being retried", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      let now = BigInt(Math.floor(Date.now() / 1000));
+      let lose = false;
+      const flakyCode = {
+        ...reader,
+        code: async (a: Address, block: bigint) => {
+          if (lose) {
+            lose = false;
+            throw dropped();
+          }
+          return reader.code(a, block);
+        },
+      };
+      const { d } = retrying(() => false, { reader: flakyCode, clock: () => now });
+      const c = counted(async (raw) => {
+        const hash = await broadcaster.sendRaw(raw);
+        if (c.n.sent === 5) {
+          now = BigInt(plan.notAfter) + 1n; // the last one is handed over; the plan then expires
+          lose = true;
+        }
+        return hash;
+      });
+      const done = await executeDeploy(d, b, plan, c.s, c.bc, journal());
+      assert.equal(Object.keys(done.creations).length, 5);
+      assert.deepEqual(c.n, { signed: 5, sent: 5 });
+    });
+  });
+
+  test("an ambiguous broadcast is never retried, whatever the read retries do", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      const { d } = retrying(() => false);
+      // the node accepts the transaction, then the connection drops before the answer
+      const c = counted(async (raw) => {
+        await broadcaster.sendRaw(raw);
+        throw dropped();
+      });
+      const path = join(tmp, "ambiguous.jsonl");
+      const e = (await executeDeploy(d, b, plan, c.s, c.bc, fileJournal(path)).catch(
+        (x: unknown) => x,
+      )) as DeployStopped;
+      assert.ok(e instanceof DeployStopped, String(e));
+      assert.equal(e.state, "outcome-unknown");
+      assert.match(e.message, /Do NOT resend/);
+      assert.deepEqual(c.n, { signed: 1, sent: 1 });
+      const unknown = lines(path).find((l) => l.event === "unknown");
+      assert.equal(unknown.method, "eth_sendRawTransaction");
+      assert.equal(unknown.cause, "TypeError <- Error/ECONNRESET");
+    });
+  });
+
+  test("a signer error is not-sent and its text is not repeated", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      let n = 0;
+      const broken: DemoSigner = {
+        address: signer.address,
+        sign: async () => {
+          n++;
+          throw new Error("secret-key-material");
+        },
+      };
+      const e = await executeDeploy(deps(), b, plan, broken, broadcaster, journal()).catch(
+        (x: unknown) => x,
+      );
+      assert.ok(e instanceof DemoError);
+      assert.equal(e.state, "not-sent");
+      assert.doesNotMatch(e.message, /secret-key-material/);
+      assert.equal(n, 1);
+    });
+  });
+
+  // ---- remediation of the four review findings ----------------------------------------------------------
+
+  const nowSeconds = () => BigInt(Math.floor(Date.now() / 1000));
+
+  test("delayed arming reads count towards the age of the checks", async () => {
+    await onFork(async () => {
+      const second = await planDeploy();
+      const r2 = await executeDeploy(deps(), b, second, signer, broadcaster, journal());
+      const plan = await planArm(r2);
+      let now = nowSeconds();
+      let slow = true;
+      // storage is read by the arming checks only (bound to the snapshot's hash), never by the per-send checks
+      const slowArm = hashReadsWith((base) => ({
+        storageAt: async (a: Address, slot: Hex) => {
+          if (slow) now += 61n;
+          slow = false;
+          return base.storageAt(a, slot);
+        },
+      }));
+      const c = counted();
+      await refuses(
+        executeArm(deps({ atHash: slowArm, clock: () => now }), b, plan, c.s, c.bc, journal()),
+        /checks are 61 s old .*before signing/,
+      );
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+      // and an arming read is not retried past the plan's expiry
+      const attempts = new Map<string, number>();
+      const lost = hashReadsWith(() => ({
+        storageAt: async (a: Address, slot: Hex): Promise<Hex> => {
+          attempts.set(`${a}${slot}`, (attempts.get(`${a}${slot}`) ?? 0) + 1);
+          throw dropped();
+        },
+      }));
+      const { d } = retrying(() => false, { atHash: lost, clock: () => BigInt(plan.notAfter) });
+      await refuses(executeArm(d, b, plan, c.s, c.bc, journal()), /plan-expiry/);
+      assert.ok(attempts.size > 0 && [...attempts.values()].every((n) => n === 1));
+      assert.deepEqual(c.n, { signed: 0, sent: 0 });
+    });
+  });
+
+  test("after the arming transfer the expiry no longer limits the reading back", async () => {
+    await onFork(async () => {
+      const second = await planDeploy();
+      const r2 = await executeDeploy(deps(), b, second, signer, broadcaster, journal());
+      const plan = await planArm(r2);
+      let now = nowSeconds();
+      let lose = false;
+      const flakyStorage = {
+        ...reader,
+        storageAt: async (a: Address, slot: Hex, block: bigint) => {
+          if (lose) {
+            lose = false;
+            throw dropped();
+          }
+          return reader.storageAt(a, slot, block);
+        },
+      };
+      const { d } = retrying(() => false, { reader: flakyStorage, clock: () => now });
+      const c = counted(async (raw) => {
+        const hash = await broadcaster.sendRaw(raw);
+        now = BigInt(plan.notAfter) + 1n; // the plan expires once the transfer is handed over
+        lose = true;
+        return hash;
+      });
+      await executeArm(d, b, plan, c.s, c.bc, journal());
+      assert.deepEqual(c.n, { signed: 1, sent: 1 });
+    });
+  });
+
+  /** A signer that takes `seconds` of the sender's clock. */
+  const slowSigner = (advance: () => void): DemoSigner => ({
+    address: signer.address,
+    sign: async (tx) => {
+      const raw = await signer.sign(tx);
+      advance();
+      return raw;
+    },
+  });
+
+  test("time spent after the checks, signing or journalling, stops before the hand-over", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      for (const [late, why] of [
+        [(now: bigint) => now + 61n, /checks are 61 s old .*before the hand-over/],
+        [() => BigInt(plan.notAfter) + 1n, /plan expired before the hand-over/],
+      ] as const) {
+        for (const where of ["signing", "journalling"] as const) {
+          let now = nowSeconds();
+          const advance = () => {
+            now = late(now);
+          };
+          const c = counted();
+          const path = join(tmp, `handover-${++journalCount}.jsonl`);
+          const file = fileJournal(path);
+          const slowJournal: Journal = {
+            write: (entry) => {
+              file.write(entry);
+              if (where === "journalling" && entry["event"] === "sending") advance();
+            },
+            close: () => file.close(),
+          };
+          const s = where === "signing" ? slowSigner(advance) : signer;
+          await refuses(
+            executeDeploy(deps({ clock: () => now }), b, plan, s, c.bc, slowJournal),
+            why,
+          );
+          assert.equal(c.n.sent, 0, where);
+          const j = lines(path);
+          assert.deepEqual(
+            j.map((l) => l.event),
+            ["sending", "not-handed-over", "stopped"],
+          );
+          assert.equal(j[1].hash, j[0].hash);
+        }
+      }
+    });
+  });
+
+  test("arming also checks again immediately before the hand-over", async () => {
+    await onFork(async () => {
+      const second = await planDeploy();
+      const r2 = await executeDeploy(deps(), b, second, signer, broadcaster, journal());
+      const plan = await planArm(r2);
+      let now = nowSeconds();
+      const c = counted();
+      const late = slowSigner(() => {
+        now += 61n;
+      });
+      await refuses(
+        executeArm(deps({ clock: () => now }), b, plan, late, c.bc, journal()),
+        /before the hand-over/,
+      );
+      assert.equal(c.n.sent, 0);
+    });
+  });
+
+  const PLANTED = "PLANTEDmarker";
+  const LEAKY = `https://user:${PLANTED}@rpc.example.test/v3/${PLANTED}?token=${PLANTED}`;
+  const clean = (...texts: string[]) => {
+    for (const t of texts) assert.ok(!t.includes(PLANTED), `leaked: ${t.slice(0, 400)}`);
+  };
+
+  test("no library or endpoint text reaches a message, a partial record or the journal", async () => {
+    await onFork(async () => {
+      const plan = await planDeploy();
+      const leak = () => new Error(`${PLANTED} while calling ${LEAKY}`);
+      const attempt = async (d: DemoDeps, bc: Broadcaster, extra?: (e: string) => void) => {
+        const path = join(tmp, `leak-${++journalCount}.jsonl`);
+        const file = fileJournal(path);
+        const j: Journal = {
+          write: (entry) => {
+            if (entry["event"] === extra?.name) throw leak();
+            file.write(entry);
+          },
+          close: () => file.close(),
+        };
+        const e = (await executeDeploy(d, b, plan, signer, bc, j, {
+          receiptTimeoutMs: 600,
+          pollMs: 100,
+        }).catch((x: unknown) => x)) as DeployStopped;
+        assert.ok(e instanceof DemoError, String(e));
+        clean(e.message, JSON.stringify(e.partial ?? {}), readFileSync(path, "utf8"));
+        return e;
+      };
+      // a broadcast failure
+      await attempt(deps(), {
+        sendRaw: async () => {
+          throw leak();
+        },
+      });
+      // a pre-send read
+      const native = deps().native;
+      await attempt(
+        deps({
+          native: {
+            ...native,
+            balanceUqor: async () => {
+              throw leak();
+            },
+          },
+        }),
+        broadcaster,
+      );
+      // an unexpected error after a hand-over (the journal itself, at "verified")
+      const verified = () => {};
+      Object.defineProperty(verified, "name", { value: "verified" });
+      await onFork(async () => {
+        const e = await attempt(deps(), broadcaster, verified);
+        assert.equal(e.state, "outcome-unknown");
+      });
+      used = { txs: 0n, value: 0n };
+      // strings an endpoint chooses: its network id and its window's recipient list
+      restNetwork = PLANTED;
+      await refuses(
+        dryRun(deps(), b, plan),
+        /REST node is not on qorechain-diana \(its answer is not shown\)/,
+      );
+      restNetwork = "qorechain-diana";
+      windowOverride = { allowedTargets: [LEAKY] };
+      const e = (await dryRun(deps(), b, plan).catch((x: unknown) => x)) as DemoError;
+      assert.match(e.message, /window scope differs from the expected list: \[redacted\]/);
+      clean(e.message);
+    });
+  });
+
+  test("the command line never echoes a file's content, an argument or a library message", async () => {
+    const run = async (args: string[]): Promise<string> =>
+      promisify(execFile)(process.execPath, ["--import", "tsx", "src/cli/demo.ts", ...args], {
+        cwd: TOOLS_DIR,
+      }).then(
+        (r) => `${r.stdout}${r.stderr}`,
+        (e: unknown) => `${(e as { stdout: string }).stdout}${(e as { stderr: string }).stderr}`,
+      );
+    // a key file given where a plan belongs: a JSON parser would quote it
+    const wrong = join(tmp, "wrong-file.json");
+    writeFileSync(wrong, `${PLANTED} is not JSON`);
+    const rest = ["--rpc", RPC, "--rest", RPC];
+    const text = await run(["check", "--plan", wrong, ...rest, "--out", join(tmp, "r1.json")]);
+    assert.match(text, /--plan: not a readable JSON file \(SyntaxError\)/);
+    clean(text);
+    // a library error quoting a value of the file, written to the report and to the terminal
+    const poisoned = join(tmp, "poisoned.json");
+    writeFileSync(
+      poisoned,
+      JSON.stringify({
+        schema: "qorsentinel.demo-plan/v1",
+        label: LABEL,
+        phase: "deploy",
+        chainId: "9800",
+        maxFeePerGas: PLANTED,
+      }),
+    );
+    const report = join(tmp, "r2.json");
+    const out = await run(["check", "--plan", poisoned, ...rest, "--out", report]);
+    assert.match(out, /error: SyntaxError/);
+    clean(out, readFileSync(report, "utf8"));
+    // an argument
+    const arg = await run([
+      "plan",
+      "--phase",
+      "deploy",
+      "--deployer",
+      PLANTED,
+      "--guardian",
+      PLANTED,
+      "--fingerprint",
+      wrong,
+      ...rest,
+      "--out",
+      join(tmp, "r3.json"),
+    ]);
+    assert.match(arg, /--fingerprint: not a fingerprint file/);
+    clean(arg);
+    clean(await run(["budget", `--${PLANTED}`]));
+  });
+
   test("a result that cannot be written stays in the journal and says it was sent", () => {
     // review DR-06
     const entries: Record<string, unknown>[] = [];
@@ -1361,7 +2464,7 @@ describe("demonstration-stack sender", () => {
     };
     assert.throws(
       () => saveResult(journalBroken, "r.json", result, (_p, v) => void (written = v)),
-      /written to r.json, but the journal could not record it/,
+      /written to the --out file, but the journal could not record it/,
     );
     assert.deepEqual(written, result);
     assert.throws(

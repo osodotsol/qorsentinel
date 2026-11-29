@@ -1,0 +1,526 @@
+diff --git a/tools/src/cli/demo.ts b/tools/src/cli/demo.ts
+index 13755ac..c6eeb89
+--- a/tools/src/cli/demo.ts
++++ b/tools/src/cli/demo.ts
+@@ -19,6 +19,7 @@ import type { SignedApproval } from "../approve.js";
+ import { loadBuild, loadPins } from "../k2/artifacts.js";
+ import { originOf, tierOf } from "../k2/evidence.js";
+ import { rpcEvidenceReader } from "../k2/reader.js";
++import { rpcHashReads } from "../demo/bound.js";
+ import { parseFingerprint } from "../fingerprint.js";
+ import { boundGlobalFetch, evmReader, readTimeoutMs, restReader } from "../window/native.js";
+ import { loadDemoBuild } from "../demo/build.js";
+@@ -191,6 +192,7 @@ async function main(): Promise<void> {
+     withReadRetries(
+       {
+         reader: rpcEvidenceReader(need(values, "rpc")),
++        atHash: rpcHashReads(need(values, "rpc")),
+         evm: evmReader(need(values, "rpc")),
+         native: restReader(need(values, "rest"), readTimeoutMs()),
+         clock: () => BigInt(Math.floor(Date.now() / 1000)),
+diff --git a/tools/src/demo/bound.ts b/tools/src/demo/bound.ts
+index 0000000..df90f81
+--- /dev/null
++++ b/tools/src/demo/bound.ts
+@@ -0,0 +1,120 @@
++// State reads of the arming snapshot, bound to one block by its HASH (EIP-1898), not by its number (review round 4).
++//
++// A read by number answers from whatever block is at that height when the read arrives. If the height switches from
++// A to B and back (A→B→A) while the checks run, reads by number can see B's state although the block before and after
++// is A. Bound to A's hash, every read sees A's state or fails. The snapshot is then accepted only if A is still the
++// canonical block at that height after the checks (execute.ts).
++//
++// Every read asks `requireCanonical: true`. That is not relied on: whether diana enforces it could not be shown
++// (2026-11-29 probe), so the sender checks canonicality itself. What is relied on, and checked for every snapshot, is
++// that the node honours the hash at all: a read at a hash no chain has must be refused. A node that answers it ignores
++// the hash (and would answer from its head), so nothing is sent. There is no fallback to reads by number.
++//
++// Read-only. Nothing here can sign or send.
++import { keccak256, toHex, type Address, type Hex } from "viem";
++import type { CallResult } from "../arming.js";
++import { boundedFetch } from "../window/native.js";
++import { msg, SafeError } from "./safe.js";
++
++export interface BlockRef {
++  number: bigint;
++  hash: Hex;
++}
++
++/** State reads at one block, named by its hash. */
++export interface HashReads {
++  call(from: Address, to: Address, data: Hex): Promise<CallResult>;
++  storageAt(address: Address, slot: Hex): Promise<Hex>;
++  code(address: Address): Promise<Hex>;
++  balance(address: Address): Promise<bigint>;
++  /** True if the node refuses a read at a block hash no chain has; false if it answers it (hash ignored). */
++  unknownHashRefused(): Promise<boolean>;
++}
++
++/** The node answered a hash-bound read with an error, or with something malformed. Never retried. */
++export class HashReadError extends SafeError {
++  override name = "HashReadError";
++}
++
++/** A block hash that no chain has: keccak256 of a fixed label. */
++export const UNKNOWN_BLOCK_HASH: Hex = keccak256(
++  toHex("qorsentinel: a block hash that no chain has"),
++);
++
++const HEX = /^0x[0-9a-fA-F]*$/;
++const QUANTITY = /^0x[0-9a-fA-F]{1,64}$/;
++
++/** A JSON-RPC revert: code 3 (geth) or the "execution reverted" answer (diana, 2026-11-29 probe). */
++function isRevert(error: unknown): boolean {
++  if (typeof error !== "object" || error === null) return false;
++  const e = error as { code?: unknown; message?: unknown };
++  return e.code === 3 || (typeof e.message === "string" && /^execution reverted\b/.test(e.message));
++}
++
++export function rpcHashReads(rpcUrl: string, timeoutMs = 60_000): (at: BlockRef) => HashReads {
++  const url = new URL(rpcUrl);
++  const local = url.hostname === "127.0.0.1" || url.hostname === "localhost";
++  if (url.protocol !== "https:" && !local) throw new Error("RPC URL must be https");
++  const f = boundedFetch(timeoutMs);
++  let id = 0;
++  const rpc = async (
++    method: string,
++    params: unknown[],
++  ): Promise<{ result?: unknown; error?: unknown }> => {
++    const res = await f(rpcUrl, {
++      method: "POST",
++      headers: { "content-type": "application/json" },
++      body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params }),
++      redirect: "error",
++    });
++    // transport failures and gateway answers propagate as they are, so that retry.ts can classify them
++    if (!res.ok) throw new Error(`${method}: HTTP ${res.status}`);
++    return (await res.json()) as { result?: unknown; error?: unknown };
++  };
++  const refused = (method: string): never => {
++    throw new HashReadError(
++      msg`${method} at the snapshot's block hash was refused or malformed: nothing sent`,
++    );
++  };
++  return (at) => {
++    if (!/^0x[0-9a-fA-F]{64}$/.test(at.hash)) throw new HashReadError(msg`not a block hash`);
++    const block = { blockHash: at.hash, requireCanonical: true };
++    const hexAt = async (method: string, params: unknown[]): Promise<Hex> => {
++      const { result, error } = await rpc(method, [...params, block]);
++      if (error !== undefined || typeof result !== "string" || !HEX.test(result)) refused(method);
++      return result as Hex;
++    };
++    return {
++      storageAt: (address, slot) => hexAt("eth_getStorageAt", [address, slot]),
++      code: (address) => hexAt("eth_getCode", [address]),
++      balance: async (address) => {
++        const { result, error } = await rpc("eth_getBalance", [address, block]);
++        if (error !== undefined || typeof result !== "string" || !QUANTITY.test(result)) {
++          refused("eth_getBalance");
++        }
++        return BigInt(result as string);
++      },
++      call: async (from, to, data) => {
++        const { result, error } = await rpc("eth_call", [{ from, to, data }, block]);
++        if (error === undefined) {
++          if (typeof result !== "string" || !HEX.test(result)) refused("eth_call");
++          return { reverted: false, data: result as Hex };
++        }
++        // only a revert is an answer; any other error (an unknown or non-canonical block) is a failed read
++        if (!isRevert(error)) refused("eth_call");
++        const raw = (error as { data?: unknown }).data;
++        return {
++          reverted: true,
++          data: typeof raw === "string" && HEX.test(raw) ? (raw as Hex) : undefined,
++        };
++      },
++      unknownHashRefused: async () => {
++        const { result, error } = await rpc("eth_getBalance", [
++          "0x0000000000000000000000000000000000000000",
++          { blockHash: UNKNOWN_BLOCK_HASH, requireCanonical: true },
++        ]);
++        return error !== undefined && result === undefined;
++      },
++    };
++  };
++}
+diff --git a/tools/src/demo/execute.ts b/tools/src/demo/execute.ts
+index 32808ee..1e4396e
+--- a/tools/src/demo/execute.ts
++++ b/tools/src/demo/execute.ts
+@@ -27,7 +27,7 @@ import {
+   maskedRuntimeEqual,
+ } from "../arming.js";
+ import { PQC_KEY_STATUS_ADDRESS } from "../chain.js";
+-import type { EvidenceReader } from "../k2/reader.js";
++import type { Block, EvidenceReader } from "../k2/reader.js";
+ import { preflight } from "../k2/preflight.js";
+ import { DEMO_MARKER_OWNER } from "../k2/record.js";
+ import { boundedFetch, requireHttps } from "../window/native.js";
+@@ -53,7 +53,7 @@ import {
+ } from "./plan.js";
+ import { classifyRejection } from "../window/rejection.js";
+ import { pinnedReads, settleAll } from "./pinned.js";
+-import { describeCause, msg, SafeError, safeError, SafeText, scrubbed } from "./safe.js";
++import { describeCause, msg, ours, SafeError, safeError, SafeText, scrubbed } from "./safe.js";
+ 
+ export interface DemoSigner {
+   address: Address;
+@@ -318,7 +318,7 @@ export async function sendOnce(
+   const unknown = (why: SafeText): DemoError =>
+     new DemoError(
+       "outcome-unknown",
+-      msg`${t.step}: ${why}. Do NOT resend: look up ${hash} and the account nonce from the explorer first`,
++      msg`${t.step}: ${why}. Do NOT resend: look up ${ours(hash)} and the account nonce from the explorer first`,
+       hash,
+     );
+   let reported: Hex;
+@@ -353,7 +353,7 @@ export async function sendOnce(
+         throw unknown(msg`an unknown receipt status`);
+       if (expectStatus === 1n && receipt.status !== 1n) {
+         journal.write({ step: t.step, event: "failed", hash });
+-        throw new DemoError("failed-on-chain", msg`${t.step}: ${hash} reverted; stop`, hash);
++        throw new DemoError("failed-on-chain", msg`${t.step}: ${ours(hash)} reverted; stop`, hash);
+       }
+       const block = await deps.reader.block(receipt.blockNumber);
+       const tx = await deps.reader.tx(hash); // authenticated: fields hash to `hash` and recover the sender
+@@ -541,7 +541,7 @@ async function deployStep(
+   const code = await deps.reader.code(t.expectedAddress!, blockNumber).catch(() => {
+     throw new DemoError(
+       "outcome-unknown",
+-      msg`${step}: ${hash} was mined but its code could not be read. Do NOT resend`,
++      msg`${step}: ${ours(hash)} was mined but its code could not be read. Do NOT resend`,
+       hash,
+     );
+   });
+@@ -645,7 +645,64 @@ export async function valueFree(deps: DemoDeps, proxy: Address, block: bigint):
+ }
+ 
+ /**
+- * Before arming: provenance, no value held, preflight and ARM-1…ARM-8b.
++ * A reader whose state reads at `head` are bound to its hash (EIP-1898). A state read at any other block fails: the
++ * snapshot has one block. `support` fails unless the node refuses a read at an unknown hash, which shows it honours
++ * the hash rather than answering from its head. There is no fallback to reads by number.
++ */
++export function hashBound(
++  deps: DemoDeps,
++  head: Block,
++): { reader: EvidenceReader; support: Promise<void> } {
++  if (deps.atHash === undefined) {
++    throw new DemoError(
++      "not-sent",
++      msg`no block-hash reads (EIP-1898) are configured: the arming checks cannot be bound to one block, nothing sent`,
++    );
++  }
++  const at = deps.atHash({ number: head.number, hash: head.hash });
++  const here = (block: bigint): void => {
++    if (block !== head.number) {
++      throw new DemoError(
++        "not-sent",
++        msg`an arming read at block ${block}, not the snapshot's ${head.number}: nothing sent`,
++      );
++    }
++  };
++  const support = at.unknownHashRefused().then((refused) => {
++    if (!refused) {
++      throw new DemoError(
++        "not-sent",
++        msg`the --rpc endpoint answers a read at an unknown block hash: it does not honour block hashes (EIP-1898), so the arming checks cannot be bound to one block. Nothing sent`,
++      );
++    }
++  });
++  support.catch(() => undefined); // awaited by the caller
++  return {
++    support,
++    reader: {
++      ...deps.reader,
++      call: async (from, to, data, block) => {
++        here(block);
++        return at.call(from, to, data);
++      },
++      storageAt: async (address, slot, block) => {
++        here(block);
++        return at.storageAt(address, slot);
++      },
++      code: async (address, block) => {
++        here(block);
++        return at.code(address);
++      },
++      balance: async (address, block) => {
++        here(block);
++        return at.balance(address);
++      },
++    },
++  };
++}
++
++/**
++ * Before arming: provenance, no value held, preflight and ARM-1…ARM-8b, every state read bound to one block's hash.
+  */
+ export async function checkDemoStack(
+   deps: DemoDeps,
+@@ -655,11 +712,18 @@ export async function checkDemoStack(
+   options: { parallel?: boolean } = {},
+ ): Promise<{ arming: ArmingPlan; before: ArmingRecord }> {
+   const deployed = record.creations;
+-  // one snapshot: every read below names this block (or a transaction hash), so it is made once and may run early
+-  const shared = options.parallel === false ? undefined : pinnedReads(deps.reader);
+-  const d: DemoDeps = shared ? { ...deps, reader: shared.reader } : deps;
+   const head = await deps.reader.block();
+-  if (shared) await settleAll(armingReads(record, plan, head.number).map((f) => () => f(d.reader)));
++  // one snapshot: every state read below is bound to this block's hash (review round 4), so it is made once and may
++  // run early
++  const { reader: bound, support } = hashBound(deps, head);
++  const shared = options.parallel === false ? undefined : pinnedReads(bound);
++  const d: DemoDeps = { ...deps, reader: shared ? shared.reader : bound };
++  await Promise.all([
++    support,
++    shared
++      ? settleAll(armingReads(record, plan, head.number).map((f) => () => f(d.reader)))
++      : undefined,
++  ]);
+   await checkProvenance(d, b, record, plan, head);
+   if (!(await valueFree(d, deployed.proxy.address, head.number))) {
+     throw new DemoError(
+@@ -684,7 +748,7 @@ export async function checkDemoStack(
+     preflight: { passed: true, reference: `demo preflight of code ${scan.codeKeccak256}` },
+   };
+   const before = await checkBeforeTransfer(d.reader, arming, b.build, head.number);
+-  // the snapshot's block is still the canonical one at that height (no reorganisation under the checks)
++  // the snapshot's block is still the canonical one at that height: the hash-bound answers are the canonical state
+   if (!same((await deps.reader.block(head.number)).hash, head.hash)) {
+     throw new DemoError(
+       "not-sent",
+@@ -813,7 +877,7 @@ export async function executeArm(
+     journal.write({ event: "armed-with-value", hash });
+     throw new DemoError(
+       "failed-on-chain",
+-      msg`the ProxyAdmin was transferred (${hash}) but the vault was not shown empty at that block: do not use this stack as a disposable demonstration`,
++      msg`the ProxyAdmin was transferred (${ours(hash)}) but the vault was not shown empty at that block: do not use this stack as a disposable demonstration`,
+       hash,
+     );
+   }
+@@ -823,7 +887,7 @@ export async function executeArm(
+       journal.write({ event: "post-arm-check-failed", hash });
+       throw new DemoError(
+         "failed-on-chain",
+-        msg`the ProxyAdmin was transferred (${hash}) but a check after it failed: ${safeError(e)}`,
++        msg`the ProxyAdmin was transferred (${ours(hash)}) but a check after it failed: ${safeError(e)}`,
+         hash,
+       );
+     },
+diff --git a/tools/src/demo/plan.ts b/tools/src/demo/plan.ts
+index 23a79dc..f60f813
+--- a/tools/src/demo/plan.ts
++++ b/tools/src/demo/plan.ts
+@@ -32,11 +32,12 @@ import {
+ } from "../k2/gate.js";
+ import { checkApprovalRecord, type SignedApproval } from "../approve.js";
+ import type { EvidenceReader } from "../k2/reader.js";
++import type { BlockRef, HashReads } from "./bound.js";
+ import { DEMO_MARKER_OWNER } from "../k2/record.js";
+ import { planBudget } from "../window/policy.js";
+ import { windowProblems } from "../window/state.js";
+ import type { EvmReader, NativeReader } from "../window/native.js";
+-import { msg, SafeText } from "./safe.js";
++import { msg, ours, SafeText } from "./safe.js";
+ 
+ export class DemoError extends Error {
+   override name = "DemoError";
+@@ -194,6 +195,11 @@ export interface DemoDeps {
+   ) => Promise<{ reverted: boolean; data: Hex | undefined }>;
+   /** Set by the pre-send checks: no read is retried beyond this plan expiry (see retry.ts). */
+   limitReads?: (notAfter: bigint | undefined) => void;
++  /**
++   * State reads at one block named by its hash (EIP-1898, bound.ts). The arming checks need it: without it they
++   * refuse, never falling back to reads by number.
++   */
++  atHash?: (at: BlockRef) => HashReads;
+   /** Gas used and effective price of a mined transaction, for evidence. */
+   receiptCost?: (hash: Hex) => Promise<{ gasUsed: bigint; effectiveGasPrice: bigint }>;
+ }
+@@ -589,7 +595,7 @@ export async function makePlan(
+     txs = deployTxs(b, inputs, nonce);
+     for (const t of txs) {
+       if ((await deps.reader.code(t.expectedAddress!, head.number)) !== "0x") {
+-        fail(msg`${t.step}: there is already code at ${t.expectedAddress}`);
++        fail(msg`${t.step}: there is already code at ${ours(t.expectedAddress!)}`);
+       }
+     }
+   } else {
+diff --git a/tools/src/demo/retry.ts b/tools/src/demo/retry.ts
+index 4bc89f3..5da0cd4
+--- a/tools/src/demo/retry.ts
++++ b/tools/src/demo/retry.ts
+@@ -173,6 +173,24 @@ export function withReadRetries(deps: DemoDeps, options: RetryOptions): DemoDeps
+     ...(deps.simulate
+       ? { simulate: wrap("eth_call (simulation)", rpc, deps.simulate.bind(deps)) }
+       : {}),
++    ...(deps.atHash
++      ? {
++          atHash: (at: Parameters<NonNullable<DemoDeps["atHash"]>>[0]) => {
++            const h = deps.atHash!(at);
++            return {
++              call: wrap("eth_call", rpc, (...a: Parameters<typeof h.call>) => h.call(...a)),
++              storageAt: wrap("eth_getStorageAt", rpc, (...a: Parameters<typeof h.storageAt>) =>
++                h.storageAt(...a),
++              ),
++              code: wrap("eth_getCode", rpc, (...a: Parameters<typeof h.code>) => h.code(...a)),
++              balance: wrap("eth_getBalance", rpc, (...a: Parameters<typeof h.balance>) =>
++                h.balance(...a),
++              ),
++              unknownHashRefused: wrap("eth_getBalance", rpc, () => h.unknownHashRefused()),
++            };
++          },
++        }
++      : {}),
+     ...(deps.receiptCost
+       ? { receiptCost: wrap("receipt cost", rpc, deps.receiptCost.bind(deps)) }
+       : {}),
+diff --git a/tools/src/demo/safe.ts b/tools/src/demo/safe.ts
+index a4fed25..a79d70c
+--- a/tools/src/demo/safe.ts
++++ b/tools/src/demo/safe.ts
+@@ -2,9 +2,12 @@
+ //
+ // An error message is safe only if it was BUILT safe: the `msg` template below is the only way to make the text the
+ // sender's own errors carry (DemoError and SafeError require it). It keeps the template's literal text and admits as
+-// values only numbers, hex data (addresses, hashes, revert data), identifiers from a fixed list and text that is
+-// already safe. Every other string becomes "[redacted]", whatever it looks like: a lowercase token, a path or a word.
++// values only numbers, identifiers from a fixed list and text that is already safe. Hex data is never shown as it is:
++// it is reduced to its length and a digest, because a credential can be valid hex (review round 4). Only a hex value
++// this tool produced itself (an address of its plan or record, the keccak of bytes it signed) is shown verbatim, and
++// only when the call site says so with `ours`. Every other string becomes "[redacted]", whatever it looks like.
+ // Errors of other modules are reduced to fixed texts, error names, system codes and an HTTP status.
++import { keccak256, type Hex } from "viem";
+ import { ArmingError } from "../arming.js";
+ import { K2Error } from "../k2/error.js";
+ import { KeyFileError } from "../keyfile.js";
+@@ -61,6 +64,27 @@ const DECIMAL = /^[0-9]{1,80}$/;
+ const MAX_HEX = 200;
+ const REDACTED = "[redacted]";
+ 
++/**
++ * How hex data from outside is shown: its length and the first 8 bytes of its keccak256, never the bytes. Enough to
++ * tell two answers apart or match one against a known value; a secret cannot be read back from it.
++ */
++export function hexDigest(v: string): string {
++  if (!HEX.test(v) || v.length % 2 !== 0) return "[malformed hex]";
++  const bytes = (v.length - 2) / 2;
++  return bytes === 0
++    ? "[0 bytes]"
++    : `[${bytes} bytes, keccak256 ${keccak256(v as Hex).slice(0, 18)}…]`;
++}
++
++/**
++ * A hex value this tool produced itself: an address from its own plan or record, or the keccak of bytes it signed.
++ * Shown verbatim. NEVER for a field of an endpoint's answer (call data, revert data, a hash or address it reported):
++ * those go into `msg` as they are and are shown as a digest.
++ */
++export function ours(v: string): SafeText {
++  return new SafeText(HEX.test(v) && v.length <= MAX_HEX ? v : REDACTED);
++}
++
+ function value(v: unknown): string {
+   if (v instanceof SafeText) return v.text;
+   if (v === undefined || v === null) return "";
+@@ -68,7 +92,7 @@ function value(v: unknown): string {
+   if (typeof v === "number") return Number.isFinite(v) ? String(v) : REDACTED;
+   if (Array.isArray(v)) return v.map(value).join(", ");
+   if (typeof v === "string") {
+-    if (HEX.test(v)) return v.length > MAX_HEX ? `${v.slice(0, MAX_HEX)}…` : v;
++    if (HEX.test(v)) return hexDigest(v);
+     if (DECIMAL.test(v) || IDENTIFIERS.has(v)) return v;
+   }
+   return REDACTED;
+diff --git a/tools/src/demo/scenarios.ts b/tools/src/demo/scenarios.ts
+index 09cdf47..9235ccf
+--- a/tools/src/demo/scenarios.ts
++++ b/tools/src/demo/scenarios.ts
+@@ -34,7 +34,7 @@ import {
+   openingCheck,
+   signOnce,
+ } from "./execute.js";
+-import { describeCause, msg, safeError, type SafeText } from "./safe.js";
++import { describeCause, hexDigest, msg, ours, safeError, type SafeText } from "./safe.js";
+ import {
+   approvedCap,
+   assertPlanIntact,
+@@ -195,7 +195,10 @@ export interface ScenarioEvidence {
+   actual: {
+     outcome: "success" | "reverted" | "refused-by-window" | "accepted-by-window";
+     errorName?: string;
++    /** Only when it is the expected revert: bytes the tool knew beforehand. */
+     revertData?: Hex;
++    /** Any other revert data, from the endpoint: its length and digest, never the bytes (INV-16). */
++    revertDataDigest?: string;
+     txHash?: Hex;
+     block?: string;
+     gasLimit: string;
+@@ -244,7 +247,7 @@ export async function snapshot(
+     const res = await deps.reader.call(to, to, data, block);
+     if (res.reverted || res.data === "0x") {
+       if (optional) return null;
+-      throw new DemoError("not-sent", msg`${functionName}() gave no answer on ${to}`);
++      throw new DemoError("not-sent", msg`${functionName}() gave no answer on ${ours(to)}`);
+     }
+     return decodeFunctionResult({ abi: ABI, functionName, data: res.data }) as T;
+   };
+@@ -499,7 +502,7 @@ async function oneScenario(
+   if (!simulatedAsExpected) {
+     throw new DemoError(
+       "not-sent",
+-      msg`${spec.id}: the simulation gives ${simulation.outcome} ${sim.data ?? ""}, not the expected outcome: nothing sent`,
++      msg`${spec.id}: the simulation gives ${simulation.outcome} with data ${sim.data ?? msg`(none)`}, not the expected outcome: nothing sent`,
+     );
+   }
+   // 0n: a revert is returned, not thrown, so the actual outcome is recorded either way
+@@ -518,7 +521,7 @@ async function oneScenario(
+   } catch (e) {
+     throw new DemoError(
+       "outcome-unknown",
+-      msg`${spec.id}: ${sent.hash} WAS mined (status ${sent.status}) but its evidence could not be read: ${message(e)}. Do NOT resend`,
++      msg`${spec.id}: ${ours(sent.hash)} WAS mined (status ${sent.status}) but its evidence could not be read: ${message(e)}. Do NOT resend`,
+       sent.hash,
+     );
+   }
+@@ -539,7 +542,12 @@ async function oneScenario(
+     actual: {
+       outcome,
+       ...(outcome === "reverted" && errorOk ? { errorName: spec.expected.errorName! } : {}),
+-      ...(revertData === undefined ? {} : { revertData }),
++      // unexpected bytes came from the endpoint and could carry anything: only their digest is recorded
++      ...(revertData === undefined
++        ? {}
++        : want !== undefined && revertData.toLowerCase() === want.toLowerCase()
++          ? { revertData }
++          : { revertDataDigest: hexDigest(revertData) }),
+       txHash: sent.hash,
+       block: sent.blockNumber.toString(),
+       gasLimit: t.gas,
+@@ -723,7 +731,7 @@ export async function executeLv08(
+       journal.write({ step: "lv08", event: "unknown", hash });
+       throw new DemoError(
+         "outcome-unknown",
+-        msg`LV-08: not a window refusal (${rejection.kind}; ${describeCause(e)}). Do NOT resend: look up ${hash}`,
++        msg`LV-08: not a window refusal (${rejection.kind}; ${describeCause(e)}). Do NOT resend: look up ${ours(hash)}`,
+         hash,
+       );
+     }
+@@ -740,7 +748,7 @@ export async function executeLv08(
+       journal.write({ step: "lv08", event: "unknown", hash });
+       throw new DemoError(
+         "outcome-unknown",
+-        msg`LV-08: the signed transaction WAS handed over and the state could not be read (${message(e)}). Do NOT resend: look up ${hash}`,
++        msg`LV-08: the signed transaction WAS handed over and the state could not be read (${message(e)}). Do NOT resend: look up ${ours(hash)}`,
+         hash,
+       );
+     }
+@@ -749,7 +757,7 @@ export async function executeLv08(
+   if (outcome === "refused-by-window" && pending !== BigInt(t.nonce)) {
+     throw new DemoError(
+       "outcome-unknown",
+-      msg`LV-08: refused, yet the account nonce moved to ${pending}. Do NOT resend: look up ${hash}`,
++      msg`LV-08: refused, yet the account nonce moved to ${pending}. Do NOT resend: look up ${ours(hash)}`,
+       hash,
+     );
+   }

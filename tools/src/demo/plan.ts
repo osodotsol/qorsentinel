@@ -32,20 +32,23 @@ import {
 } from "../k2/gate.js";
 import { checkApprovalRecord, type SignedApproval } from "../approve.js";
 import type { EvidenceReader } from "../k2/reader.js";
+import type { BlockRef, HashReads } from "./bound.js";
 import { DEMO_MARKER_OWNER } from "../k2/record.js";
 import { planBudget } from "../window/policy.js";
 import { windowProblems } from "../window/state.js";
 import type { EvmReader, NativeReader } from "../window/native.js";
+import { msg, ours, SafeText } from "./safe.js";
 
 export class DemoError extends Error {
   override name = "DemoError";
   constructor(
     /** "not-sent": nothing was handed to any endpoint by the failing step. Otherwise do NOT resend. */
     readonly state: "not-sent" | "outcome-unknown" | "failed-on-chain",
-    message: string,
+    /** Built with `msg` (safe.ts): the only text an error of the sender may carry. */
+    readonly safe: SafeText,
     readonly txHash?: Hex,
   ) {
-    super(message);
+    super(safe.text);
   }
 }
 
@@ -190,11 +193,18 @@ export interface DemoDeps {
     tx: { from: Address; to: Address; data: Hex; value: bigint; gas: bigint },
     block: bigint,
   ) => Promise<{ reverted: boolean; data: Hex | undefined }>;
+  /** Set by the pre-send checks: no read is retried beyond this plan expiry (see retry.ts). */
+  limitReads?: (notAfter: bigint | undefined) => void;
+  /**
+   * State reads at one block named by its hash (EIP-1898, bound.ts). The arming checks need it: without it they
+   * refuse, never falling back to reads by number.
+   */
+  atHash?: (at: BlockRef) => HashReads;
   /** Gas used and effective price of a mined transaction, for evidence. */
   receiptCost?: (hash: Hex) => Promise<{ gasUsed: bigint; effectiveGasPrice: bigint }>;
 }
 
-const fail = (message: string): never => {
+const fail = (message: SafeText): never => {
   throw new DemoError("not-sent", message);
 };
 const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
@@ -205,7 +215,7 @@ export function assertDemoBuild(b: DemoBuild): void {
     keccak256(b.malicious.creation) !== b.maliciousPins.creationKeccak256 ||
     keccak256(b.malicious.runtime) !== b.maliciousPins.runtimeKeccak256
   ) {
-    fail("the demonstration's MaliciousV2 build differs from its pin");
+    fail(msg`the demonstration's MaliciousV2 build differs from its pin`);
   }
 }
 
@@ -215,15 +225,15 @@ function checkInputs(i: DemoInputs): void {
     ["guardian", i.guardian],
   ] as const) {
     if (!isAddress(a, { strict: false }) || BigInt(a) === 0n)
-      fail(`${name}: not a non-zero address`);
+      fail(msg`${name}: not a non-zero address`);
   }
-  if (same(i.deployer, i.guardian)) fail("the guardian must not be the deployer");
-  if (!/^0x[0-9a-f]{64}$/.test(i.guardianKeyHash)) fail("no guardian key fingerprint");
+  if (same(i.deployer, i.guardian)) fail(msg`the guardian must not be the deployer`);
+  if (!/^0x[0-9a-f]{64}$/.test(i.guardianKeyHash)) fail(msg`no guardian key fingerprint`);
   if (i.maxFeePerGas <= 0n || i.maxFeePerGas > MAX_FEE_CAP_WEI) {
-    fail(`maxFeePerGas must be between 1 wei and ${MAX_FEE_CAP_WEI} wei`);
+    fail(msg`maxFeePerGas must be between 1 wei and ${MAX_FEE_CAP_WEI} wei`);
   }
   if (i.maxPriorityFeePerGas < 0n || i.maxPriorityFeePerGas > i.maxFeePerGas) {
-    fail("maxPriorityFeePerGas must be between 0 and maxFeePerGas");
+    fail(msg`maxPriorityFeePerGas must be between 0 and maxFeePerGas`);
   }
 }
 
@@ -278,7 +288,8 @@ export function deployTxs(b: DemoBuild, i: DemoInputs, nonceStart: bigint): Plan
 /** The single arming transaction: the DEMO proxy's own ProxyAdmin to the DEMO lock. */
 export function armTxs(record: DemoRecord, nonce: bigint): PlannedDemoTx[] {
   const admin = getContractAddress({ from: record.creations.proxy.address, nonce: 1n });
-  if (!same(admin, record.proxyAdmin)) fail("the record's ProxyAdmin is not the demo proxy's own");
+  if (!same(admin, record.proxyAdmin))
+    fail(msg`the record's ProxyAdmin is not the demo proxy's own`);
   return [
     {
       step: "arm",
@@ -310,7 +321,7 @@ export function windowNeed(txs: readonly PlannedDemoTx[], maxFeePerGas: bigint) 
 /** The exact recipient list each phase's window must have. Empty means unscoped (contract creation only). */
 export function windowTargets(phase: Phase, record?: DemoRecord): Address[] {
   if (phase === "deploy") return [];
-  const r = record ?? fail("this phase needs the demonstration record");
+  const r = record ?? fail(msg`this phase needs the demonstration record`);
   const lock = getAddress(r.creations.lock.address);
   const admin = getAddress(r.proxyAdmin);
   const proxy = getAddress(r.creations.proxy.address);
@@ -335,12 +346,12 @@ export function approvedCap(approval: SignedApproval): bigint {
   try {
     decoded = decodeFunctionData({ abi: ABI, data: approval.calldata });
   } catch {
-    return fail("the approval's calldata is not initializeV2(cap)");
+    return fail(msg`the approval's calldata is not initializeV2(cap)`);
   }
   if (decoded.functionName !== "initializeV2")
-    fail("the approval's calldata is not initializeV2(cap)");
+    fail(msg`the approval's calldata is not initializeV2(cap)`);
   const cap = (decoded.args as readonly [bigint])[0];
-  if (cap < DEPOSIT_WEI) fail("the approved cap is below the demonstration deposit");
+  if (cap < DEPOSIT_WEI) fail(msg`the approved cap is below the demonstration deposit`);
   return cap;
 }
 
@@ -420,7 +431,7 @@ export function checkScenarioApproval(
   headTimestamp: bigint,
 ): void {
   const problem = checkApprovalRecord(approval, publicKey);
-  if (problem !== undefined) fail(`the approval is invalid: ${problem}`);
+  if (problem !== undefined) fail(msg`the approval is invalid: ${problem}`);
   const wrong: string[] = [];
   if (!same(approval.lock, record.creations.lock.address)) wrong.push("lock");
   if (!same(approval.proxy, record.creations.proxy.address)) wrong.push("proxy");
@@ -429,10 +440,10 @@ export function checkScenarioApproval(
   if (approval.nonce !== "0") wrong.push("nonce");
   if (!same(approval.guardian, record.guardian)) wrong.push("guardian");
   if (!same(approval.guardianKeyHash, record.guardianKeyHash)) wrong.push("guardianKeyHash");
-  if (wrong.length) fail(`the approval is not for this demonstration stack: ${wrong.join(", ")}`);
+  if (wrong.length) fail(msg`the approval is not for this demonstration stack: ${wrong}`);
   approvedCap(approval);
   if (BigInt(approval.deadline) < headTimestamp + MIN_APPROVAL_MARGIN_SECONDS) {
-    fail("the approval expires too soon: sign a new one");
+    fail(msg`the approval expires too soon: sign a new one`);
   }
 }
 
@@ -442,12 +453,12 @@ export async function checkNetwork(deps: DemoDeps, b: DemoBuild) {
   await (deps.identity ?? assertDianaChain)(deps.reader);
   const cosmosId = await deps.native.network();
   if (cosmosId !== "qorechain-diana")
-    fail(`the REST node is on "${cosmosId}", not qorechain-diana`);
+    fail(msg`the REST node is not on qorechain-diana (its answer is not shown)`);
   const head = await deps.reader.block();
   const now = deps.clock();
   const skew = head.timestamp > now ? head.timestamp - now : now - head.timestamp;
   if (skew > MAX_HEAD_SKEW_SECONDS)
-    fail(`the head block's time differs from this clock by ${skew} s`);
+    fail(msg`the head block's time differs from this clock by ${skew} s`);
   return head;
 }
 
@@ -457,12 +468,12 @@ export async function checkSequence(deps: DemoDeps, deployer: Address, expected?
   const pending = await deps.evm.pendingNonce(deployer);
   if (pending !== info.sequence) {
     fail(
-      `pending EVM nonce ${pending} differs from the account sequence ${info.sequence}: a transaction is in flight`,
+      msg`pending EVM nonce ${pending} differs from the account sequence ${info.sequence}: a transaction is in flight`,
     );
   }
   if (expected !== undefined && pending !== expected) {
     fail(
-      `the account's next nonce is ${pending}, the plan expects ${expected}: plan again, never resend`,
+      msg`the account's next nonce is ${pending}, the plan expects ${expected}: plan again, never resend`,
     );
   }
   return pending;
@@ -477,7 +488,14 @@ export async function checkWindow(
   targets: readonly Address[],
 ): Promise<void> {
   const need = windowNeed(remaining, maxFeePerGas);
-  const w = await deps.native.window(evmToQor(deployer));
+  const answered = await deps.native.window(evmToQor(deployer));
+  // the recipient list is endpoint text and ends up in messages: anything but an address is not repeated
+  const w = {
+    ...answered,
+    allowedTargets: answered.allowedTargets.map((t) =>
+      isAddress(t, { strict: false }) ? t : "[not an address]",
+    ),
+  };
   const problems = windowProblems(w, {
     targets,
     txs: need.txs,
@@ -491,21 +509,42 @@ export async function checkWindow(
       problems.push("window allows more value than needed");
     }
   }
-  if (problems.length > 0) fail(`window: ${problems.join("; ")}`);
+  if (problems.length > 0) fail(msg`window: ${problems.map(windowProblem)}`);
+}
+
+/** A window problem (window/state.ts) restated from its known forms; values are re-admitted only as numbers or addresses. */
+export function windowProblem(p: string): SafeText {
+  const fixed = [
+    "window is UNSCOPED but a recipient list was expected",
+    "window admits native transfers only",
+    "window allows more transactions than needed",
+    "window allows more value than needed",
+  ];
+  if (fixed.includes(p)) return msg`${new SafeText(p)}`;
+  let m = /^window is ([a-z-]+)$/.exec(p);
+  if (m) return msg`window is ${m[1]}`;
+  m = /^window scope differs from the expected list: (.*)$/.exec(p);
+  if (m) return msg`window scope differs from the expected list: ${m[1]!.split(", ")}`;
+  m = /^only ([0-9]+) (transactions|uqor|blocks) left, ([0-9]+) (needed|required)$/.exec(p);
+  if (m) {
+    const unit = new SafeText(m[2]!);
+    return msg`only ${m[1]} ${unit} left, ${m[3]} ${new SafeText(m[4]!)}`;
+  }
+  return msg`an unrecognised window problem`;
 }
 
 export async function checkFunds(deps: DemoDeps, i: DemoInputs, txs: readonly PlannedDemoTx[]) {
   const need = windowNeed(txs, i.maxFeePerGas);
   if (need.valueUqor > MAX_TOTAL_UQOR) {
-    fail(`maximum cost ${need.valueUqor} uqor exceeds the sender's cap ${MAX_TOTAL_UQOR} uqor`);
+    fail(msg`maximum cost ${need.valueUqor} uqor exceeds the sender's cap ${MAX_TOTAL_UQOR} uqor`);
   }
   const price = await deps.evm.gasPrice();
   if (price > i.maxFeePerGas) {
-    fail(`the current gas price ${price} wei exceeds maxFeePerGas ${i.maxFeePerGas} wei`);
+    fail(msg`the current gas price ${price} wei exceeds maxFeePerGas ${i.maxFeePerGas} wei`);
   }
   const balance = await deps.native.balanceUqor(evmToQor(i.deployer));
   if (balance < need.valueUqor)
-    fail(`balance ${balance} uqor is below the maximum cost ${need.valueUqor} uqor`);
+    fail(msg`balance ${balance} uqor is below the maximum cost ${need.valueUqor} uqor`);
 }
 
 /** The registered key, which must be the fingerprinted, proven ML-DSA-87 key (the lock reads it from here). */
@@ -517,14 +556,14 @@ export async function registryKey(
 ): Promise<Uint8Array> {
   const data = encodeFunctionData({ abi: ABI, functionName: "pqcKeyStatus", args: [guardian] });
   const res = await deps.reader.call(guardian, PQC_KEY_STATUS_ADDRESS, data, block);
-  if (res.reverted || res.data === "0x") fail("pqcKeyStatus gave no answer");
+  if (res.reverted || res.data === "0x") fail(msg`pqcKeyStatus gave no answer`);
   const [registered, alg, key, proven] = decodeFunctionResult({
     abi: ABI,
     functionName: "pqcKeyStatus",
     data: (res as { data: Hex }).data,
   }) as readonly [boolean, number, Hex, boolean];
   if (!registered || alg !== 1 || !proven || !same(keccak256(key), keyHash)) {
-    fail("the registry does not hold the guardian's fingerprinted key");
+    fail(msg`the registry does not hold the guardian's fingerprinted key`);
   }
   return hexToBytes(key);
 }
@@ -556,16 +595,16 @@ export async function makePlan(
     txs = deployTxs(b, inputs, nonce);
     for (const t of txs) {
       if ((await deps.reader.code(t.expectedAddress!, head.number)) !== "0x") {
-        fail(`${t.step}: there is already code at ${t.expectedAddress}`);
+        fail(msg`${t.step}: there is already code at ${ours(t.expectedAddress!)}`);
       }
     }
   } else {
-    const r = record ?? fail("this phase needs the demonstration record");
+    const r = record ?? fail(msg`this phase needs the demonstration record`);
     parseDemoRecord(r);
     if (phase === "arm") txs = armTxs(r, nonce);
     else if (phase === "lv08") txs = lv08Txs(nonce);
     else {
-      const a = approval ?? fail("the scenarios need the guardian's signed approval");
+      const a = approval ?? fail(msg`the scenarios need the guardian's signed approval`);
       const key = await registryKey(deps, inputs.guardian, inputs.guardianKeyHash, head.number);
       checkScenarioApproval(b, r, a, key, head.timestamp);
       txs = scenarioTxs(r, a, nonce);
@@ -618,21 +657,21 @@ export function parseDemoRecord(value: unknown): DemoRecord {
     r === null ||
     Object.keys(r).sort().join() !== [...keys].sort().join()
   ) {
-    fail("not a demonstration record");
+    fail(msg`not a demonstration record`);
   }
   if (r!.schema !== RECORD_SCHEMA || r!.label !== LABEL || r!.k2Gated !== false) {
-    fail("not a demonstration record (schema, label or k2Gated)");
+    fail(msg`not a demonstration record (schema, label or k2Gated)`);
   }
   for (const step of DEPLOY_STEPS) {
     const c = r!.creations?.[step];
     if (!c || !isAddress(c.address, { strict: false }) || !/^0x[0-9a-f]{64}$/.test(c.txHash)) {
-      fail(`demonstration record: ${step} is missing or malformed`);
+      fail(msg`demonstration record: ${step} is missing or malformed`);
     }
   }
   // the ProxyAdmin is the demo proxy's own, never an address taken from the file (review DR-02)
   const admin = getContractAddress({ from: r!.creations!.proxy.address, nonce: 1n });
   if (typeof r!.proxyAdmin !== "string" || !same(r!.proxyAdmin, admin)) {
-    fail("demonstration record: the ProxyAdmin is not the demo proxy's own");
+    fail(msg`demonstration record: the ProxyAdmin is not the demo proxy's own`);
   }
   return r as DemoRecord;
 }
@@ -642,7 +681,7 @@ export function parseDemoRecord(value: unknown): DemoRecord {
  */
 export function assertPlanIntact(b: DemoBuild, plan: DemoPlan): void {
   if (plan?.schema !== PLAN_SCHEMA || plan.label !== LABEL || plan.chainId !== "9800") {
-    fail("not a demonstration plan");
+    fail(msg`not a demonstration plan`);
   }
   const inputs = inputsOf(plan);
   checkInputs(inputs);
@@ -655,15 +694,15 @@ export function assertPlanIntact(b: DemoBuild, plan: DemoPlan): void {
         : plan.phase === "scenarios"
           ? scenarioTxs(
               parseDemoRecord(plan.record),
-              plan.approval ?? fail("the plan has no approval"),
+              plan.approval ?? fail(msg`the plan has no approval`),
               nonce,
             )
           : plan.phase === "lv08"
             ? lv08Txs(nonce)
-            : fail("unknown phase");
+            : fail(msg`unknown phase`);
   const norm = (t: PlannedDemoTx[]): string => JSON.stringify(t).toLowerCase();
   if (norm(plan.txs) !== norm(expected as PlannedDemoTx[])) {
-    fail("the plan's transactions differ from what the pinned build and inputs give");
+    fail(msg`the plan's transactions differ from what the pinned build and inputs give`);
   }
   const need = windowNeed(expected as PlannedDemoTx[], inputs.maxFeePerGas);
   if (
@@ -677,10 +716,10 @@ export function assertPlanIntact(b: DemoBuild, plan: DemoPlan): void {
         ),
       ).toLowerCase()
   ) {
-    fail("the plan's window requirement was changed");
+    fail(msg`the plan's window requirement was changed`);
   }
   if (BigInt(plan.notAfter) !== BigInt(plan.planBlock.timestamp) + planLifetime(plan.phase)) {
-    fail("the plan's expiry was changed");
+    fail(msg`the plan's expiry was changed`);
   }
 }
 
@@ -689,17 +728,17 @@ export async function checkBinding(deps: DemoDeps, b: DemoBuild, plan: DemoPlan)
   const head = await checkNetwork(deps, b);
   const now = deps.clock();
   if (now > BigInt(plan.notAfter) || head.timestamp > BigInt(plan.notAfter)) {
-    fail("the plan has expired: plan again");
+    fail(msg`the plan has expired: plan again`);
   }
   const number = BigInt(plan.planBlock.number);
-  if (head.number < number) fail("the head is before the plan's block");
+  if (head.number < number) fail(msg`the head is before the plan's block`);
   const planned = await deps.reader.block(number);
   if (!same(planned.hash, plan.planBlock.hash)) {
-    fail("the plan's block is not canonical on this endpoint");
+    fail(msg`the plan's block is not canonical on this endpoint`);
   }
   // the expiry is derived from this time: it must be the chain's, not the plan file's (review DR-01)
   if (planned.timestamp !== BigInt(plan.planBlock.timestamp)) {
-    fail("the plan's block time differs from the chain's");
+    fail(msg`the plan's block time differs from the chain's`);
   }
   return head;
 }

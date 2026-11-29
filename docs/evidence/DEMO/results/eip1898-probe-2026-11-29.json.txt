@@ -1,0 +1,222 @@
+# Read-only EIP-1898 probe of diana (T3, read-only; no key, no signature, no transaction). Script: docs/evidence/DEMO/eip1898-probe.mjs. Run 2026-11-29 from WSL with node --dns-result-order=ipv4first --no-network-family-autoselection. Public chain data only; result strings truncated to 80 characters.
+{
+ "utc": "2026-11-29T16:15:51.789Z",
+ "endpoint": "https://evm-testnet.qore.host",
+ "clientVersion": {
+  "result": "Version dev ()\nCompiled at  using Go go1.26.11 (amd64)"
+ },
+ "chainId": {
+  "result": "0x2648"
+ },
+ "H": {
+  "number": "10978360",
+  "hash": "0xb40dabd1055633a34dead779e4fa6589fb53650e190ad13040710a7de06b0e37",
+  "txs": 0
+ },
+ "old": {
+  "number": "10978060",
+  "hash": "0xdd7fab64589bd6fc9c9933e9fa56eb5d0d65549dea2f52976c09a7b74411f60a"
+ },
+ "getBlockByHash": {
+  "matches": true
+ },
+ "sender": "0x36326f7c7e66f03cadac25e873bde506fe0c8fd0",
+ "atH": {
+  "eth_getBalance": {
+   "number": {
+    "result": "0x408ecc3699be800"
+   },
+   "hashCanonical": {
+    "result": "0x408ecc3699be800"
+   },
+   "hashNoFlag": {
+    "result": "0x408ecc3699be800"
+   },
+   "hashNonCanonicalOk": {
+    "result": "0x408ecc3699be800"
+   },
+   "numberObject": {
+    "result": "0x408ecc3699be800"
+   },
+   "oldByHash": {
+    "result": "0x4c8fe5215c75000"
+   },
+   "oldByNumber": {
+    "result": "0x4c8fe5215c75000"
+   },
+   "bogusHashCanonical": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   },
+   "bogusHashNoFlag": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  },
+  "eth_getTransactionCount": {
+   "number": {
+    "result": "0x13"
+   },
+   "hashCanonical": {
+    "result": "0x13"
+   },
+   "hashNoFlag": {
+    "result": "0x13"
+   },
+   "hashNonCanonicalOk": {
+    "result": "0x13"
+   },
+   "numberObject": {
+    "result": "0x13"
+   },
+   "oldByHash": {
+    "result": "0x11"
+   },
+   "oldByNumber": {
+    "result": "0x11"
+   },
+   "bogusHashCanonical": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   },
+   "bogusHashNoFlag": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  },
+  "eth_getCode": {
+   "number": {
+    "result": "0x608060405234801561000f575f5ffd5b5060043610610085575f3560e01c806385272915116100"
+   },
+   "hashCanonical": {
+    "result": "0x608060405234801561000f575f5ffd5b5060043610610085575f3560e01c806385272915116100"
+   },
+   "hashNoFlag": {
+    "result": "0x608060405234801561000f575f5ffd5b5060043610610085575f3560e01c806385272915116100"
+   },
+   "hashNonCanonicalOk": {
+    "result": "0x608060405234801561000f575f5ffd5b5060043610610085575f3560e01c806385272915116100"
+   },
+   "numberObject": {
+    "result": "0x608060405234801561000f575f5ffd5b5060043610610085575f3560e01c806385272915116100"
+   },
+   "oldByHash": {
+    "result": "0x608060405234801561000f575f5ffd5b5060043610610085575f3560e01c806385272915116100"
+   },
+   "oldByNumber": {
+    "result": "0x608060405234801561000f575f5ffd5b5060043610610085575f3560e01c806385272915116100"
+   },
+   "bogusHashCanonical": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   },
+   "bogusHashNoFlag": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  },
+  "eth_getStorageAt": {
+   "number": {
+    "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+   },
+   "hashCanonical": {
+    "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+   },
+   "hashNoFlag": {
+    "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+   },
+   "hashNonCanonicalOk": {
+    "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+   },
+   "numberObject": {
+    "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+   },
+   "oldByHash": {
+    "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+   },
+   "oldByNumber": {
+    "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+   },
+   "bogusHashCanonical": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   },
+   "bogusHashNoFlag": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  },
+  "eth_call": {
+   "number": {
+    "error": {
+     "code": -32000,
+     "message": "execution reverted"
+    }
+   },
+   "hashCanonical": {
+    "error": {
+     "code": -32000,
+     "message": "execution reverted"
+    }
+   },
+   "hashNoFlag": {
+    "error": {
+     "code": -32000,
+     "message": "execution reverted"
+    }
+   },
+   "hashNonCanonicalOk": {
+    "error": {
+     "code": -32000,
+     "message": "execution reverted"
+    }
+   },
+   "numberObject": {
+    "error": {
+     "code": -32000,
+     "message": "execution reverted"
+    }
+   },
+   "oldByHash": {
+    "error": {
+     "code": -32000,
+     "message": "execution reverted"
+    }
+   },
+   "oldByNumber": {
+    "error": {
+     "code": -32000,
+     "message": "execution reverted"
+    }
+   },
+   "bogusHashCanonical": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   },
+   "bogusHashNoFlag": {
+    "error": {
+     "code": -32000,
+     "message": "header not found for hash 0x1111111111111111111111111111111111111111111111111111111111111111"
+    }
+   }
+  }
+ }
+}

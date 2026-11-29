@@ -19,6 +19,7 @@ import type { SignedApproval } from "../approve.js";
 import { loadBuild, loadPins } from "../k2/artifacts.js";
 import { originOf, tierOf } from "../k2/evidence.js";
 import { rpcEvidenceReader } from "../k2/reader.js";
+import { rpcHashReads } from "../demo/bound.js";
 import { parseFingerprint } from "../fingerprint.js";
 import { boundGlobalFetch, evmReader, readTimeoutMs, restReader } from "../window/native.js";
 import { loadDemoBuild } from "../demo/build.js";
@@ -29,9 +30,12 @@ import {
   executeDeploy,
   fileJournal,
   httpBroadcaster,
+  type Journal,
   saveResult,
 } from "../demo/execute.js";
 import { approvalGate, loadDemoSigner, planDigest } from "../demo/live.js";
+import { type ReadFailure, withReadRetries } from "../demo/retry.js";
+import { describeCause, msg, safeError } from "../demo/safe.js";
 import {
   approvedCap,
   armTxs,
@@ -70,14 +74,34 @@ const PHASES: Phase[] = ["deploy", "arm", "scenarios", "lv08"];
 
 const need = (values: Record<string, unknown>, name: string): string => {
   const v = values[name];
-  if (typeof v !== "string" || v === "") throw new DemoError("not-sent", `--${name} is required`);
+  if (typeof v !== "string" || v === "")
+    throw new DemoError("not-sent", msg`--${name} is required`);
   return v;
 };
-const json = (path: string): unknown => JSON.parse(readFileSync(path, "utf8")) as unknown;
+/** A parse error quotes the file, which may be the wrong one (a key file): only the option is named. */
+const json = (values: Record<string, unknown>, name: string): unknown => {
+  const path = need(values, name);
+  try {
+    return JSON.parse(readFileSync(path, "utf8")) as unknown;
+  } catch (e) {
+    throw new DemoError("not-sent", msg`--${name}: not a readable JSON file (${describeCause(e)})`);
+  }
+};
+const address = (values: Record<string, unknown>, name: string) => {
+  const v = need(values, name);
+  try {
+    return getAddress(v);
+  } catch {
+    throw new DemoError("not-sent", msg`--${name} is not an address`);
+  }
+};
 const write = (path: string, value: unknown): void =>
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, { flag: "wx" });
 const git = (...args: string[]): string =>
-  execFileSync("git", ["-C", REPO, ...args], { encoding: "utf8" });
+  execFileSync("git", ["-C", REPO, ...args], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
 const loadAll = (): DemoBuild => loadDemoBuild(REPO, loadBuild(REPO), loadPins(REPO));
 
 /** Window budget of every phase, without any network. */
@@ -124,12 +148,12 @@ async function main(): Promise<void> {
   if (argv.some((a) => /^--(private-key|send|yes)(=|$)/.test(a))) {
     throw new DemoError(
       "not-sent",
-      "unsupported option: there is no key argument and no automatic yes",
+      msg`unsupported option: there is no key argument and no automatic yes`,
     );
   }
   const [command, ...rest] = argv;
   if (command !== "send" && rest.some((a) => /^--(broadcast|key-file)(=|$)/.test(a))) {
-    throw new DemoError("not-sent", "only the send command can broadcast");
+    throw new DemoError("not-sent", msg`only the send command can broadcast`);
   }
   const { values } = parseArgs({
     args: rest,
@@ -158,13 +182,24 @@ async function main(): Promise<void> {
   });
   const maxFeePerGas = BigInt(values["max-fee-gwei"]!) * GWEI;
   const maxPriorityFeePerGas = BigInt(values["priority-fee-gwei"]!) * GWEI;
-  const deps = (): DemoDeps => ({
-    reader: rpcEvidenceReader(need(values, "rpc")),
-    evm: evmReader(need(values, "rpc")),
-    native: restReader(need(values, "rest"), readTimeoutMs()),
-    clock: () => BigInt(Math.floor(Date.now() / 1000)),
-    ...rpcScenarioIo(need(values, "rpc")),
-  });
+  // failed reads go to stderr, and into the journal while a send has one
+  let readLog: Journal | undefined;
+  const logRead = (entry: ReadFailure): void => {
+    console.error(JSON.stringify(entry));
+    readLog?.write({ ...entry, utc: new Date().toISOString() });
+  };
+  const deps = (): DemoDeps =>
+    withReadRetries(
+      {
+        reader: rpcEvidenceReader(need(values, "rpc")),
+        atHash: rpcHashReads(need(values, "rpc")),
+        evm: evmReader(need(values, "rpc")),
+        native: restReader(need(values, "rest"), readTimeoutMs()),
+        clock: () => BigInt(Math.floor(Date.now() / 1000)),
+        ...rpcScenarioIo(need(values, "rpc")),
+      },
+      { rpc: need(values, "rpc"), rest: need(values, "rest"), log: logRead },
+    );
   const context = () => ({
     tier: tierOf(need(values, "rpc")),
     commit: git("rev-parse", "HEAD").trim(),
@@ -176,27 +211,36 @@ async function main(): Promise<void> {
   if (command === "plan") {
     const phase = need(values, "phase") as Phase;
     if (!PHASES.includes(phase)) {
-      throw new DemoError("not-sent", `--phase is one of ${PHASES.join(", ")}`);
+      throw new DemoError("not-sent", msg`--phase is one of ${PHASES}`);
     }
-    const fingerprint = parseFingerprint(readFileSync(need(values, "fingerprint"), "utf8"));
-    const guardian = getAddress(need(values, "guardian"));
+    const fingerprintPath = need(values, "fingerprint");
+    let fingerprint: ReturnType<typeof parseFingerprint>;
+    try {
+      fingerprint = parseFingerprint(readFileSync(fingerprintPath, "utf8"));
+    } catch (e) {
+      throw new DemoError(
+        "not-sent",
+        msg`--fingerprint: not a fingerprint file (${describeCause(e)})`,
+      );
+    }
+    const guardian = address(values, "guardian");
     if (getAddress(fingerprint.guardianEvm) !== guardian) {
-      throw new DemoError("not-sent", "the fingerprint file is for another guardian");
+      throw new DemoError("not-sent", msg`the fingerprint file is for another guardian`);
     }
     const approval =
-      phase === "scenarios" ? (json(need(values, "approval")) as SignedApproval) : undefined;
+      phase === "scenarios" ? (json(values, "approval") as SignedApproval) : undefined;
     const plan = await makePlan(
       deps(),
       loadAll(),
       {
-        deployer: getAddress(need(values, "deployer")),
+        deployer: address(values, "deployer"),
         guardian,
         guardianKeyHash: fingerprint.publicKeyKeccak256 as Hex,
         maxFeePerGas,
         maxPriorityFeePerGas,
       },
       phase,
-      phase === "deploy" ? undefined : parseDemoRecord(json(need(values, "record"))),
+      phase === "deploy" ? undefined : parseDemoRecord(json(values, "record")),
       approval,
     );
     write(need(values, "out"), plan);
@@ -208,7 +252,7 @@ async function main(): Promise<void> {
   }
 
   if (command === "check") {
-    const plan = json(need(values, "plan")) as DemoPlan;
+    const plan = json(values, "plan") as DemoPlan;
     try {
       const report =
         plan.phase === "scenarios"
@@ -217,7 +261,7 @@ async function main(): Promise<void> {
       write(need(values, "out"), { ...context(), result: "ready", ...report });
       console.log(`dry run ready; nothing was sent. Report: ${values.out}`);
     } catch (e) {
-      const message = e instanceof Error ? e.message.slice(0, 500) : "unknown failure";
+      const message = safeError(e);
       write(need(values, "out"), {
         ...context(),
         label: LABEL,
@@ -231,13 +275,16 @@ async function main(): Promise<void> {
   }
 
   if (command === "send") {
-    const plan = json(need(values, "plan")) as DemoPlan;
+    const plan = json(values, "plan") as DemoPlan;
     const keyFile = need(values, "key-file");
     const out = need(values, "out");
     const journalPath = need(values, "journal");
     // refuse before anything is sent: a result that cannot be written afterwards would be lost
     if (existsSync(out) || existsSync(journalPath) || !existsSync(dirname(resolve(out)))) {
-      throw new DemoError("not-sent", "--out and --journal must be new files in existing folders");
+      throw new DemoError(
+        "not-sent",
+        msg`--out and --journal must be new files in existing folders`,
+      );
     }
     const rpc = need(values, "rpc");
     const d = deps();
@@ -262,6 +309,7 @@ async function main(): Promise<void> {
     const signer = loadDemoSigner(keyFile, plan.deployer);
     const broadcaster = httpBroadcaster(rpc);
     const journal = fileJournal(journalPath);
+    readLog = journal;
     const meta = (phase: RunMeta["phase"]): RunMeta => ({
       schema: RUN_SCHEMA,
       phase,
@@ -303,6 +351,7 @@ async function main(): Promise<void> {
         console.log(`LV-08: ${r.actual.outcome}`);
       }
     } finally {
+      readLog = undefined;
       journal.close();
     }
     return;
@@ -310,10 +359,10 @@ async function main(): Promise<void> {
 
   if (command === "evidence") {
     const part = (name: "arm" | "scenarios" | "lv08") =>
-      values[name] === undefined ? {} : { [name]: json(values[name]) };
+      values[name] === undefined ? {} : { [name]: json(values, name) };
     const evidence = buildEvidence({
       utc: new Date().toISOString(),
-      record: parseDemoRecord(json(need(values, "record"))),
+      record: parseDemoRecord(json(values, "record")),
       ...part("arm"),
       ...part("scenarios"),
       ...part("lv08"),
@@ -325,11 +374,18 @@ async function main(): Promise<void> {
     );
     return;
   }
-  throw new DemoError("not-sent", "usage: demo budget | plan | check | send | evidence");
+  throw new DemoError("not-sent", msg`usage: demo budget | plan | check | send | evidence`);
 }
 
+// nothing may reach the terminal unformatted, including what no handler expected
+for (const event of ["uncaughtException", "unhandledRejection"] as const) {
+  process.on(event, (e: unknown) => {
+    console.error(`error: ${safeError(e)}`);
+    process.exit(1);
+  });
+}
 boundGlobalFetch(readTimeoutMs());
 main().catch((e: unknown) => {
-  console.error(`error: ${e instanceof Error ? e.message.split("\n")[0] : "unknown failure"}`);
+  console.error(`error: ${safeError(e)}`);
   process.exitCode = 1;
 });

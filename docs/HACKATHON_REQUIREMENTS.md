@@ -12,10 +12,11 @@ Target: **Build Before Q-Day — QoreChain Developer Fest**, category **Post-Qua
 | Workshop 4: protocol building and submission clinic | Fri 27 Nov 2026 16:30 | S-01 |
 | **Hard submission deadline** | **Wed 2 Dec 2026 23:59** | S-03, S-04 |
 | **Internal target submission (≥ 48 h early)** | **Mon 30 Nov 2026 23:59** | DECISION (SDLC.md) |
-| Internal feature freeze (final 24 h before target protected) | Sun 29 Nov 2026 23:59 | DECISION |
 | Automatic and manual checks | 3–5 Dec | S-03 |
 | Jury scoring (finalists may get a 48 h change request) | 6–15 Dec | S-03 |
 | Winners announced | 16 Dec | S-03 |
+
+Smart-contract functionality is frozen; essential tooling fixes, frontend development, integration, auditing and submission preparation remain permitted, and all mandatory security gates still apply (owner directive 2026-11-29, which removed the former 29 Nov feature-freeze date).
 
 At the verification time (2026-11-25 20:15 UTC) about **172 h** remained to the hard deadline and about **124 h** to the internal target.
 

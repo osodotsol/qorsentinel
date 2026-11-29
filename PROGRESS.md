@@ -2,14 +2,16 @@
 
 ## Active milestone
 
-**2026-11-28: demonstration deploy, attempt 1, is prepared; nothing funded.** The owner approved 4 QOR over at most two separately authorised attempts and accepted the timing (review NO-GO) and self-review limitations for the disposable demonstration only. Record and commands: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md). Run live commands from the WSL clone `~/qorsentinel-run`.
+**2026-11-28: demonstration deploy attempt 1 stopped before any creation (`fetch failed` in a pre-send read); 0.1 QOR spent (window fee); window expired; nothing deployed.** Reconciliation: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md). One attempt and 3.9 QOR remain; not authorised.
+
+**Sender read retries, round-2 remediation, round 3 and round 4: Codex round-4 review passed (relayed by the owner, 2026-11-29); both Medium findings closed.** Approved by the owner for the disposable testnet demonstration only; package challenges 1–7 accepted as limitations; `httpStatus` Info open, non-blocking ([review record](docs/reviews/README.md), [round-4 package](docs/reviews/2026-11-29-SENDER-round4-package.md)). Committed locally (see session log).
 
 **Disposable demonstration stack (ADR-22): live-sending capability and all scenarios implemented, tested locally, self-reviewed before deployment in two rounds (2026-11-28, no Medium or higher; DR-01…DR-07 fixed, DR-08 accepted) and committed locally; nothing sent.** Exact live commands: [review](docs/reviews/2026-11-28-DEMO-live.md#exact-live-commands-none-run-each-funded-line-needs-the-owners-approval). The dry-run sender and the INV-20/ADR-22 scoping are committed (`c3a8673`; no remote). K2 is unchanged except that its plan now rejects the demonstration marker; it stays unreviewed independently and unused. Evidence and live steps: [DEMO](docs/evidence/DEMO/README.md).
 
-Authorised scope for the next session: **none until the owner approves.** Awaiting, separately: (1) the ADR-16 guardian attestation; (2) approval of the first funded operation (window opening, deploy send, deployer key read, emergency close).
+Authorised scope for the next session: **none.** Owner decision needed: attempt 2 (separate authorisation of each funded step), on the fresh read-only checks in the latest session log.
 
 ## Key dates (UTC)
-Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. About 2 days remain to the feature freeze.
+Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov feature-freeze deadline was removed (owner directive 2026-11-29): smart-contract functionality is frozen; essential tooling fixes, frontend development, integration, auditing and submission preparation remain permitted; all mandatory security gates still apply.
 
 ## Status summary
 
@@ -26,6 +28,85 @@ Feature freeze **29 Nov 23:59** · target submission **30 Nov 23:59** · hard de
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
 | Code | Demonstration live sending and scenarios with review fixes DR-01…DR-07 (`6837b94` and its successor); no `contracts/src` change since H5 |
 | Git repository | Local, branch `main`, 14 commits, no remote |
+
+## Session log — 2026-11-29 (Claude Code, Opus 5.5): round-4 approval, commit, attempt-2 readiness checks
+
+**Owner directive:** Codex's independent round-4 review passed and both Medium findings are closed; approve the reviewed sender changes for the disposable testnet demonstration only; record the verdict, the accepted limitations and the remaining Info; commit locally; update the WSL execution clone; fresh read-only connectivity, deployment and arming timing checks; confirm the margin for attempt 2. **Not done:** features, general audit, key access, signing, broadcast, push.
+
+**Recorded:** [review record](docs/reviews/README.md) and the [round-4 package](docs/reviews/2026-11-29-SENDER-round4-package.md) header (verdict relayed by the owner; Codex's written report is not in the repository). Accepted for the demonstration only: package challenges 1–7. Open, non-blocking Info: `httpStatus` (challenge 8).
+
+**Pre-commit checks:** the DEMO manifest lacked `build.ts`, `bound.ts` and `bound.test.ts` (my omission in round 4): added, 46 lines, verifies. Gitleaks on the 38 changed files: only the known commit-pinned `DEPLOYMENT.md:12` false positive. No code changed after the review.
+
+## Session log — 2026-11-29 (Claude Code, Opus 5.5): review round 4
+
+**Authorised (owner):** resolve the two remaining Codex Medium findings: redact external hex from errors and logs, with a credential regression; verify diana's EIP-1898 support by read-only probes; bind the arming snapshot reads to the captured block hash with canonicality enforced, fail closed, A→B→A regression; targeted regression and mutation tests; diff for Codex. **Not done:** Solidity change, key access, signing, broadcast, commit.
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| diana EIP-1898 probe (5 read methods) | T3 read-only | hash form accepted and honoured; unknown hash refused; `requireCanonical` enforcement not demonstrable ([result](docs/evidence/DEMO/results/eip1898-probe-2026-11-29.json.txt)) |
+| `demo.e2e.ts` | T1 | 57/57 (3 new) |
+| Unit; `approve`, `arming`, `k2` e2e | T1/T2 | 158/158; 1/1, 1/1, 22/22 |
+| Typecheck, ESLint, Prettier, mutant patterns (289) | static | clean |
+| Mutation, demo set, targeted | T1 | **48/48 killed** (targeted: the 17 new H-/B- and the P-, M2-, F3-, F1-, S-18/19/44/45 definitions; [log](docs/evidence/DEMO/results/mutants-round4-2026-11-29.txt)). B-12 (command line without hash reads) survived the campaign; a source check was added and B-12 rerun: killed. `bound.test.ts` added to the demo set's test list. The other 77 demo definitions were not rerun |
+| Full signing e2e on diana, diana timing, other mutation sets, Foundry | – | **not run** |
+
+**Changes:** `msg` shows hex only as length + keccak digest; `ours()` (11 checked sites) for the tool's own hashes and addresses; unexpected revert data in evidence becomes `revertDataDigest` (SCHEMA). New `demo/bound.ts`: arming snapshot state reads carry `{blockHash, requireCanonical: true}`; an unknown-hash probe per snapshot; no fallback to reads by number; the end-of-checks canonicality re-check kept. Mutation definitions: 17 new (H-, B-), P-1 repointed.
+
+**Decisions (Proposed):** canonicality is enforced by the sender (hash-bound answers + same hash at that height after the checks), not by relying on `requireCanonical`, which diana's enforcement of could not be shown. Only the arming snapshot is bound; scenario snapshots, LV-08 and K2 still read by number (package, challenge 3).
+
+**Unresolved:** challenges 1–8 in the package; pre-existing Info: `httpStatus` reads an exec exit status (128) as HTTP.
+
+**Next proposed action:** owner relays round 4 to Codex for re-review; no commit before approval.
+
+## Session log — 2026-11-29 (Claude Code, Opus 5.5): feature-freeze date removed
+
+**Owner directive:** remove the 29 Nov feature-freeze deadline from active planning documents; smart-contract functionality stays frozen; essential tooling fixes, frontend, integration, auditing and submission preparation stay permitted; all mandatory security gates stay. **Changed:** AGENTS.md, this file's key dates, HACKATHON_REQUIREMENTS §1, SDLC §1/§2a/§3/§7, `qcai-audit` skill. The "Critical/High unresolved at freeze" gate now reads "before submission" (SDLC §7, skill), so it still applies. Historical session logs left unchanged. Docs only; no tests run (not applicable). **Next:** unchanged (see Active milestone).
+
+## Session log — 2026-11-29 (Claude Code, Opus 5.5): review round 3
+
+**Authorised (owner):** resolve both Codex Medium findings (opening-check freshness and state revalidation; fixed allow-listed messages); reduce ARM latency by bounded parallel, deduplicated block-pinned reads; tests, mutants, local benchmark; diff for Codex. **Not done:** Solidity change, signing, key access, deployment, broadcast, commit.
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| `demo.e2e.ts`; unit; `approve`/`arming`/`k2` e2e | T1 | 54/54; 149/149; 1/1, 1/1, 22/22 |
+| `demo` mutants (108) | T1 | 108/108 killed, one pass on the final source |
+| Arming benchmark, latency 40/150/400 ms per read | T1 | sequential 1.24/4.43/11.69 s, parallel 0.40/1.40/3.65 s; identical checks |
+| Typecheck, ESLint, Prettier, pins, mutant definitions | static | clean; match |
+| Other mutation sets, Foundry, Slither, diana | — | not run |
+
+**Unresolved:** no diana timing for the parallel reads; K2/window command lines not sanitized; diagnostics of K2/arming failures reduced. **Next:** Codex re-review. **Stopped.**
+
+## Session log — 2026-11-28 (Claude Code, Sonnet 5.5): remediation of four review findings
+
+**Authorised (owner):** resolve the four independent review findings with targeted tests and mutants; affected suites; remediation diff for Codex. **Not done:** Solidity change, deployment, key access, signing, broadcast, commit, clone update.
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| `demo.e2e.ts` (three runs); unit; `approve`/`arming`/`k2` e2e | T1 | 47/47; 142/142; 1/1, 1/1, 22/22 |
+| `demo` mutants (92) | T1 | all killed after fixing two test gaps and one timing-dependent test (details in the package) |
+| Typecheck, ESLint, Prettier, pins, mutant definitions | static | clean; match |
+| Other mutation sets, Foundry, Slither, diana | — | not run |
+
+**Unresolved:** arming makes 50 reads before its hand-over, all inside 60 s (feasibility on this connection doubtful); LV-08 and scenario initial checks not counted in the age; K2/window command lines not sanitized. **Next:** Codex re-review. **Stopped.**
+
+## Session log — 2026-11-28 (Claude Code, Sonnet 5.5): sender read retries
+
+**Authorised (owner):** bounded retries for transient read failures; classification of pre-broadcast failures; request logging; regression tests; regression and mutation runs; review diff. **Not done:** contract change, deployment, key access, signing, broadcast, commit, clone update.
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| `demo.e2e.ts`; unit; `approve`/`arming`/`k2` e2e | T1 | 40/40; 139/139; 1/1, 1/1, 22/22 |
+| `demo` mutants (70, incl. R-01…R-23) | T1 | 70/70 killed (two parts: host restart after 31; source unchanged) |
+| Typecheck, ESLint, Prettier, pins, other mutant definitions | static | clean; match; all match once |
+| Foundry, Slither, other mutation sets, diana | — | not run |
+
+**Added stricter stop (Proposed):** no signing if the pre-send checks are over 60 s old. **Unresolved:** independent review; 300 s plan expiry against current latency; window tool has no retries; REST node-info/balance 5xx not retried. **Next:** owner decisions above. **Stopped.**
+
+## Session log — 2026-11-28 (Claude Code, Sonnet 5.5): attempt 1 reconciliation
+
+**Authorised (owner):** read-only reconciliation, record, recommend. **Not done:** retry, key access, signing, broadcast, code change, commit. The funded window transaction and `send` were run by the owner.
+
+**Actual (T3 read-only):** window tx mined (block 10916845, fee 0.1 QOR); journal has no `sending` entry; nonce 11; five predicted addresses empty; balance 94093125 uqor; window expired, unused. Failing request narrowed to seven pre-send reads, not identified. **New Low (open):** step-0 read failure reported as `outcome-unknown`. **Next:** owner decision. **Stopped.**
 
 ## Session log — 2026-11-28 (Claude Code, Sonnet 5.5): approvals recorded, attempt 1 prepared
 

@@ -8,10 +8,11 @@ Purpose: the dependency-ordered plan from foundation to submission and beyond. E
 |---|---|---|
 | Hard deadline | Wed 2 Dec 23:59 | ≈ 172 h |
 | **Target submission (≥ 48 h early)** | **Mon 30 Nov 23:59** | ≈ 124 h |
-| **Feature freeze** (protects the final 24 h before the target) | **Sun 29 Nov 23:59** | ≈ 100 h |
 | Buffer (no planned work; only fixes for submission-check failures) | 1–2 Dec | — |
 
-Realistic build capacity: Thu 26 – Sun 29 Nov (4 days) plus Mon 30 Nov for docs, video and submission. With roughly 10–12 focused hours/day across the owner and agents, that is about **45–55 working hours** before freeze.
+Realistic build capacity: Thu 26 – Sun 29 Nov (4 days) plus Mon 30 Nov for docs, video and submission. With roughly 10–12 focused hours/day across the owner and agents, that is about **45–55 working hours** (estimate of 2026-11-25).
+
+**Scope rule (owner directive 2026-11-29; replaces the former 29 Nov feature-freeze date):** Smart-contract functionality is frozen; essential tooling fixes, frontend development, integration, auditing and submission preparation remain permitted; all mandatory security gates still apply (§5 "Never cut", §7). Any change to `contracts/src` needs a separate owner decision.
 
 ## 2. Effort estimate (hours; agent + owner time)
 
@@ -58,9 +59,9 @@ Basis: C is done (≈ 3.5 h used, including the account gates); B, C, D/E/F docu
 | T Submission | 1 | 1.5 | 3 | unchanged |
 | **Total remaining** | **≈ 32** | **≈ 54** | **≈ 93** | sums of the rows above |
 
-Capacity: from Thu 26 Nov midday to the freeze (29 Nov 23:59) is about 3.5 days; at 10–12 focused hours per day that is **≈ 36–44 h** of build time, plus Mon 30 Nov (≈ 8–10 h) for R, S, T and overflow, i.e. **≈ 44–54 h in total**. Pre-freeze items (D…Q) are **≈ 45 h realistic**; R, S, T add ≈ 8.5 h.
+Capacity: from Thu 26 Nov midday to Sun 29 Nov 23:59 is about 3.5 days; at 10–12 focused hours per day that is **≈ 36–44 h** of build time, plus Mon 30 Nov (≈ 8–10 h) for R, S, T and overflow, i.e. **≈ 44–54 h in total**. Items D…Q are **≈ 45 h realistic**; R, S, T add ≈ 8.5 h.
 
-**Assessment: tight, not comfortable.** The realistic total (≈ 54 h) is at the top of the capacity range, and the pre-freeze items (≈ 45 h) exceed the low end (≈ 36 h) by up to 9 h. The review remediation added about 6.5 h of security work (H +3, I +1, K +1, L +1.5) and the one-page decision removed about 7 h (M −3, N −3, O −1), so the net total is roughly **6 h lower than the original plan (≈ 60 h)** but still not slack. Mitigations, in order: (1) approve D/E/F in one sitting so G/H start today; (2) run QCAI and Codex review in parallel with other work (waiting time is not counted); (3) ladder steps 1–2 (history, then preflight as a manual checklist; note the preflight also serves ARM-5b, so keep PF-06 as a script even if the polish is cut); (4) the optional browser add-on (N) is already out of the plan. The pessimistic case (≈ 93 h) cannot fit and would trigger a re-plan with the owner. The ladder step "reduce the console to one page" is now the baseline (ADR-20), not a reserve. Security work (INV-01…INV-14, 19, 20 tests; QCAI; scoped window evidence) is never cut.
+**Assessment: tight, not comfortable.** The realistic total (≈ 54 h) is at the top of the capacity range, and items D…Q (≈ 45 h) exceed the low end (≈ 36 h) by up to 9 h. The review remediation added about 6.5 h of security work (H +3, I +1, K +1, L +1.5) and the one-page decision removed about 7 h (M −3, N −3, O −1), so the net total is roughly **6 h lower than the original plan (≈ 60 h)** but still not slack. Mitigations, in order: (1) approve D/E/F in one sitting so G/H start today; (2) run QCAI and Codex review in parallel with other work (waiting time is not counted); (3) ladder steps 1–2 (history, then preflight as a manual checklist; note the preflight also serves ARM-5b, so keep PF-06 as a script even if the polish is cut); (4) the optional browser add-on (N) is already out of the plan. The pessimistic case (≈ 93 h) cannot fit and would trigger a re-plan with the owner. The ladder step "reduce the console to one page" is now the baseline (ADR-20), not a reserve. Security work (INV-01…INV-14, 19, 20 tests; QCAI; scoped window evidence) is never cut.
 
 ## 3. Calendar (proposed)
 
@@ -70,7 +71,7 @@ Capacity: from Thu 26 Nov midday to the freeze (29 Nov 23:59) is about 3.5 days;
 | Thu 26 Nov | C read-only gates → account/window gates; D/E/F owner approvals in parallel; G scaffold; start H | C exit; E approved |
 | Fri 27 Nov | H finish; I; J | H, I, J tests green |
 | Sat 28 Nov | K + Codex review (SG-2); **QCAI Stage 1** (free UTC-day run); Q remediation; **L** deploy remediated contracts + live demos; M starts | K, L evidence |
-| Sun 29 Nov | **QCAI Stage 2** (free UTC-day run); Q (if needed: redeploy + rerun scripted LV); M/N/O | **Feature freeze 23:59** |
+| Sun 29 Nov | **QCAI Stage 2** (free UTC-day run); Q (if needed: redeploy + rerun scripted LV); M/N/O | — |
 | Mon 30 Nov | R verification; S docs/video/image; **T submit** | Submitted |
 | Tue 1 – Wed 2 Dec | Buffer: fix submission-check failures only; re-verify rules | — |
 
@@ -203,5 +204,5 @@ Evidence E-01…E-06. Remaining live items moved to C.
 | G0C-18 shows classical-only key rotation | **Reconsider** ADR-03 (pin the key hash in the lock) before H. *Done 2026-11-26: the pin was adopted (D-10).* |
 | G0C-17 fails | **Simplify**: CLI signing path; continue |
 | Critical path > 4 h behind | **Simplify**: ladder step 1 |
-| Codex/QCAI Critical/High unresolved at freeze | **Do not release** that code; submit the last clean deployment with disclosure, or fix |
+| Codex/QCAI Critical/High unresolved before submission | **Do not release** that code; submit the last clean deployment with disclosure, or fix |
 | Two failed attempts at any blocker | **Stop** and report (standing rule) |

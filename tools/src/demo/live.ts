@@ -5,6 +5,7 @@ import { keccak256, toHex, type Address, type Hex } from "viem";
 import { KeyFileError, type LoadOptions, readKeyRecord } from "../keyfile.js";
 import { DemoError, type DemoPlan } from "./plan.js";
 import type { DemoSigner } from "./execute.js";
+import { msg, type SafeText } from "./safe.js";
 
 export function planDigest(plan: DemoPlan): Hex {
   return keccak256(toHex(JSON.stringify(plan)));
@@ -25,17 +26,17 @@ export interface Gate {
 
 /** Every gate must pass; the typed phrase is bound to this exact plan. */
 export async function approvalGate(plan: DemoPlan, gate: Gate): Promise<void> {
-  const refuse = (why: string): never => {
-    throw new DemoError("not-sent", `live sending refused: ${why}`);
+  const refuse = (why: SafeText): never => {
+    throw new DemoError("not-sent", msg`live sending refused: ${why}`);
   };
-  if (!gate.broadcast) refuse("--broadcast was not given");
-  if (!gate.isTTY) refuse("confirmation needs an interactive terminal");
-  if (gate.dirty().trim() !== "") refuse("the working tree is not clean (commit first)");
+  if (!gate.broadcast) refuse(msg`--broadcast was not given`);
+  if (!gate.isTTY) refuse(msg`confirmation needs an interactive terminal`);
+  if (gate.dirty().trim() !== "") refuse(msg`the working tree is not clean (commit first)`);
   const phrase = confirmationPhrase(plan);
   const answer = await gate.ask(
     `About to send ${plan.txs.length} transaction(s) on diana testnet (${plan.phase}); maximum ${plan.window.valueUqor} uqor. Type "${phrase}" to proceed: `,
   );
-  if (answer.trim() !== phrase) refuse("the confirmation phrase does not match");
+  if (answer.trim() !== phrase) refuse(msg`the confirmation phrase does not match`);
 }
 
 /**

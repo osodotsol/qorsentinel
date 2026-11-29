@@ -28,7 +28,13 @@ import {
   prechecks,
   sendOnce,
   verifySigned,
+  assertFreshForHandOver,
+  assertStillFresh,
+  beforeHandOver,
+  openingCheck,
+  signOnce,
 } from "./execute.js";
+import { describeCause, hexDigest, msg, ours, safeError, type SafeText } from "./safe.js";
 import {
   approvedCap,
   assertPlanIntact,
@@ -189,7 +195,10 @@ export interface ScenarioEvidence {
   actual: {
     outcome: "success" | "reverted" | "refused-by-window" | "accepted-by-window";
     errorName?: string;
+    /** Only when it is the expected revert: bytes the tool knew beforehand. */
     revertData?: Hex;
+    /** Any other revert data, from the endpoint: its length and digest, never the bytes (INV-16). */
+    revertDataDigest?: string;
     txHash?: Hex;
     block?: string;
     gasLimit: string;
@@ -238,7 +247,7 @@ export async function snapshot(
     const res = await deps.reader.call(to, to, data, block);
     if (res.reverted || res.data === "0x") {
       if (optional) return null;
-      throw new DemoError("not-sent", `${functionName}() gave no answer on ${to}`);
+      throw new DemoError("not-sent", msg`${functionName}() gave no answer on ${ours(to)}`);
     }
     return decodeFunctionResult({ abi: ABI, functionName, data: res.data }) as T;
   };
@@ -294,7 +303,7 @@ function valuesAsExpected(
 
 function simulator(deps: DemoDeps) {
   if (!deps.simulate || !deps.receiptCost) {
-    throw new DemoError("not-sent", "no simulation or receipt reader configured");
+    throw new DemoError("not-sent", msg`no simulation or receipt reader configured`);
   }
   return { simulate: deps.simulate, receiptCost: deps.receiptCost };
 }
@@ -306,15 +315,15 @@ export async function checkScenarioStack(deps: DemoDeps, b: DemoBuild, plan: Dem
   const head = await deps.reader.block();
   const state = await snapshot(deps, record, head.number);
   if (state.proxyAdminOwner.toLowerCase() !== record.creations.lock.address.toLowerCase()) {
-    throw new DemoError("not-sent", "the demonstration stack is not armed");
+    throw new DemoError("not-sent", msg`the demonstration stack is not armed`);
   }
   if (state.vaultOwner !== getAddress(DEMO_MARKER_OWNER)) {
-    throw new DemoError("not-sent", "the vault does not carry the demonstration marker");
+    throw new DemoError("not-sent", msg`the vault does not carry the demonstration marker`);
   }
   if (BigInt(state.vaultBalanceWei) > DEPOSIT_WEI) {
     throw new DemoError(
       "not-sent",
-      "the vault holds more than the demonstration deposit: refusing",
+      msg`the vault holds more than the demonstration deposit: refusing`,
     );
   }
   return { record, state, head };
@@ -383,7 +392,7 @@ async function approvalCalls(
 
 /** Dry run: every check, the read-only calls, and a simulation of each scenario valid in the current state. */
 export async function dryRunScenarios(deps: DemoDeps, b: DemoBuild, plan: DemoPlan) {
-  if (plan.phase !== "scenarios") throw new DemoError("not-sent", "not a scenario plan");
+  if (plan.phase !== "scenarios") throw new DemoError("not-sent", msg`not a scenario plan`);
   const report = await dryRun(deps, b, plan);
   const { record, head } = await checkScenarioStack(deps, b, plan);
   const calls = await approvalCalls(deps, b, plan, record);
@@ -405,7 +414,7 @@ export async function dryRunScenarios(deps: DemoDeps, b: DemoBuild, plan: DemoPl
   }
   const bad = [...calls.filter((c) => !c.matches), ...simulations.filter((s) => !s.matches)];
   if (bad.length) {
-    throw new DemoError("not-sent", `dry run mismatch: ${bad.map((x) => x.id).join(", ")}`);
+    throw new DemoError("not-sent", msg`dry run mismatch: ${bad.map((x) => x.id)}`);
   }
   return { ...report, calls, simulations };
 }
@@ -418,6 +427,37 @@ const txCall = (plan: DemoPlan, t: PlannedDemoTx) => ({
   gas: BigInt(t.gas),
 });
 
+/**
+ * The opening preconditions, again on the state the send will act on: armed, the demonstration marker, and no value
+ * beyond the opening's plus this run's own deposit. Before the first send the stack must still be the fresh V1.
+ */
+export function assertScenarioState(
+  id: string,
+  k: number,
+  record: DemoRecord,
+  opening: Snapshot,
+  now: Snapshot,
+): void {
+  const refuse = (why: SafeText): never => {
+    throw new DemoError("not-sent", msg`${id}: ${why} since the opening checks: nothing sent`);
+  };
+  if (now.proxyAdminOwner.toLowerCase() !== record.creations.lock.address.toLowerCase()) {
+    refuse(msg`the stack is no longer armed`);
+  }
+  if (now.vaultOwner !== getAddress(DEMO_MARKER_OWNER)) refuse(msg`the marker changed`);
+  const allowed = BigInt(opening.vaultBalanceWei) + (k === 0 ? 0n : DEPOSIT_WEI);
+  if (BigInt(now.vaultBalanceWei) > allowed) refuse(msg`the vault received value`);
+  if (
+    k === 0 &&
+    (now.version !== "1" ||
+      now.lockNonce !== "0" ||
+      now.totalDeposits !== "0" ||
+      now.implementation !== opening.implementation)
+  ) {
+    refuse(msg`the stack changed`);
+  }
+}
+
 async function oneScenario(
   deps: DemoDeps,
   b: DemoBuild,
@@ -428,16 +468,29 @@ async function oneScenario(
   broadcaster: Broadcaster,
   journal: Journal,
   options: ExecuteOptions,
+  opening: { at: bigint; state: Snapshot },
 ): Promise<ScenarioEvidence> {
   const step = SCENARIO_STEPS[k]!;
   const spec = SCENARIOS[step];
   const t = plan.txs[k]!;
   const { simulate, receiptCost } = simulator(deps);
-  await prechecks(deps, b, plan, plan.txs.slice(k));
-  const head = await deps.reader.block();
-  const before = await snapshot(deps, record, head.number);
+  const prechecked = await prechecks(deps, b, plan, plan.txs.slice(k));
+  // the first send also rests on the opening checks (stack, provenance, verification calls): its age starts there
+  const checkedAt = k === 0 ? opening.at : prechecked;
+  const { before, sim } = await openingCheck(
+    deps,
+    plan,
+    msg`${spec.id}: a read before the send`,
+    async () => {
+      const head = await deps.reader.block();
+      return {
+        before: await snapshot(deps, record, head.number),
+        sim: await simulate(txCall(plan, t), head.number),
+      };
+    },
+  );
+  assertScenarioState(spec.id, k, record, opening.state, before);
   const want = expectedRevert(step, plan.deployer);
-  const sim = await simulate(txCall(plan, t), head.number);
   const simulation = {
     outcome: sim.reverted ? ("reverted" as const) : ("success" as const),
     ...(sim.data === undefined || !sim.reverted ? {} : { revertData: sim.data }),
@@ -449,11 +502,11 @@ async function oneScenario(
   if (!simulatedAsExpected) {
     throw new DemoError(
       "not-sent",
-      `${spec.id}: the simulation gives ${simulation.outcome} ${sim.data ?? ""}, not the expected outcome: nothing sent`,
+      msg`${spec.id}: the simulation gives ${simulation.outcome} with data ${sim.data ?? msg`(none)`}, not the expected outcome: nothing sent`,
     );
   }
   // 0n: a revert is returned, not thrown, so the actual outcome is recorded either way
-  const sent = await sendOnce(deps, signer, broadcaster, plan, t, journal, options, 0n);
+  const sent = await sendOnce(deps, signer, broadcaster, plan, t, journal, options, checkedAt, 0n);
   let after: Snapshot;
   let revertData: Hex | undefined;
   let cost: { gasUsed: bigint; effectiveGasPrice: bigint };
@@ -468,7 +521,7 @@ async function oneScenario(
   } catch (e) {
     throw new DemoError(
       "outcome-unknown",
-      `${spec.id}: ${sent.hash} WAS mined (status ${sent.status}) but its evidence could not be read: ${message(e).slice(0, 200)}. Do NOT resend`,
+      msg`${spec.id}: ${ours(sent.hash)} WAS mined (status ${sent.status}) but its evidence could not be read: ${message(e)}. Do NOT resend`,
       sent.hash,
     );
   }
@@ -489,7 +542,12 @@ async function oneScenario(
     actual: {
       outcome,
       ...(outcome === "reverted" && errorOk ? { errorName: spec.expected.errorName! } : {}),
-      ...(revertData === undefined ? {} : { revertData }),
+      // unexpected bytes came from the endpoint and could carry anything: only their digest is recorded
+      ...(revertData === undefined
+        ? {}
+        : want !== undefined && revertData.toLowerCase() === want.toLowerCase()
+          ? { revertData }
+          : { revertDataDigest: hexDigest(revertData) }),
       txHash: sent.hash,
       block: sent.blockNumber.toString(),
       gasLimit: t.gas,
@@ -505,7 +563,7 @@ async function oneScenario(
   };
 }
 
-const message = (e: unknown): string => (e instanceof Error ? e.message.slice(0, 600) : "unknown");
+const message = safeError;
 
 /** Runs the operations scenarios. Returns the evidence even when it stops: a stop is a result, never retried. */
 export async function executeScenarios(
@@ -518,16 +576,22 @@ export async function executeScenarios(
   options: ExecuteOptions = {},
 ): Promise<ScenarioRun> {
   assertPlanIntact(b, plan);
-  if (plan.phase !== "scenarios") throw new DemoError("not-sent", "not a scenario plan");
+  if (plan.phase !== "scenarios") throw new DemoError("not-sent", msg`not a scenario plan`);
   if (signer.address.toLowerCase() !== plan.deployer.toLowerCase()) {
-    throw new DemoError("not-sent", "the signer is not the planned deployer");
+    throw new DemoError("not-sent", msg`the signer is not the planned deployer`);
   }
-  const { record, state } = await checkScenarioStack(deps, b, plan);
+  // the age of the checks the first send rests on starts here, before the opening checks
+  const openedAt = deps.clock();
+  const { record, state } = await openingCheck(deps, plan, msg`the stack check`, () =>
+    checkScenarioStack(deps, b, plan),
+  );
   if (state.version !== "1" || state.lockNonce !== "0" || state.totalDeposits !== "0") {
-    throw new DemoError("not-sent", "the scenarios need the freshly armed V1 stack");
+    throw new DemoError("not-sent", msg`the scenarios need the freshly armed V1 stack`);
   }
   const run: ScenarioRun = { result: "passed", calls: [], scenarios: [] };
-  run.calls = await approvalCalls(deps, b, plan, record);
+  run.calls = await openingCheck(deps, plan, msg`a verification call`, () =>
+    approvalCalls(deps, b, plan, record),
+  );
   if (run.calls.some((c) => !c.matches)) {
     return { ...run, result: "failed", error: "the read-only verification calls did not match" };
   }
@@ -543,6 +607,7 @@ export async function executeScenarios(
         broadcaster,
         journal,
         options,
+        { at: openedAt, state },
       );
       run.scenarios.push(evidence);
       journal.write({ event: "scenario", id: evidence.id, matches: evidence.matches });
@@ -555,7 +620,7 @@ export async function executeScenarios(
       }
     } catch (e) {
       journal.write({ event: "stopped", step: SCENARIO_STEPS[k] });
-      return { ...run, result: "failed", error: message(e) };
+      return { ...run, result: "failed", error: message(e).text };
     }
   }
   const lock = getAddress(record.creations.lock.address);
@@ -577,7 +642,9 @@ export async function executeScenarios(
     return {
       ...run,
       result: "failed",
-      error: `LV-09: the final state could not be read (${message(e).slice(0, 200)}); all ${run.scenarios.length} transactions above WERE sent. Do NOT resend`,
+      error:
+        msg`LV-09: the final state could not be read (${message(e)}); all ${run.scenarios.length} transactions above WERE sent. Do NOT resend`
+          .text,
     };
   }
   const green =
@@ -608,37 +675,53 @@ export async function executeLv08(
   options: ExecuteOptions & { settleMs?: number } = {},
 ): Promise<ScenarioEvidence> {
   assertPlanIntact(b, plan);
-  if (plan.phase !== "lv08") throw new DemoError("not-sent", "not an LV-08 plan");
+  if (plan.phase !== "lv08") throw new DemoError("not-sent", msg`not an LV-08 plan`);
   if (signer.address.toLowerCase() !== plan.deployer.toLowerCase()) {
-    throw new DemoError("not-sent", "the signer is not the planned deployer");
+    throw new DemoError("not-sent", msg`the signer is not the planned deployer`);
   }
   const record = parseDemoRecord(plan.record);
-  await checkProvenance(deps, b, record, plan);
+  // the age of the checks the send rests on starts before the provenance check
+  const checkedAt = deps.clock();
+  await openingCheck(deps, plan, msg`the provenance check`, () =>
+    checkProvenance(deps, b, record, plan),
+  );
   await prechecks(deps, b, plan, plan.txs);
   const t = plan.txs[0]!;
-  if (t.to !== LV08_RECIPIENT) throw new DemoError("not-sent", "unexpected LV-08 recipient");
-  const head = await deps.reader.block();
-  const before = await snapshot(deps, record, head.number);
-  const raw = await signer.sign({
-    type: "eip1559",
-    chainId: 9800,
-    nonce: Number(t.nonce),
-    to: t.to,
-    value: BigInt(t.value),
-    gas: BigInt(t.gas),
-    maxFeePerGas: BigInt(plan.maxFeePerGas),
-    maxPriorityFeePerGas: BigInt(plan.maxPriorityFeePerGas),
+  const to = t.to;
+  if (to !== LV08_RECIPIENT) throw new DemoError("not-sent", msg`unexpected LV-08 recipient`);
+  const before = await openingCheck(deps, plan, msg`the state read`, async () =>
+    snapshot(deps, record, (await deps.reader.block()).number),
+  );
+  if (before.vaultOwner !== getAddress(DEMO_MARKER_OWNER)) {
+    throw new DemoError(
+      "not-sent",
+      msg`LV-08: the marker changed since the provenance check: nothing sent`,
+    );
+  }
+  const { raw, hash } = await beforeHandOver(msg`lv08: signing`, async () => {
+    assertStillFresh(deps, plan, checkedAt);
+    const signed = await signOnce(signer, "lv08", {
+      type: "eip1559",
+      chainId: 9800,
+      nonce: Number(t.nonce),
+      to,
+      value: BigInt(t.value),
+      gas: BigInt(t.gas),
+      maxFeePerGas: BigInt(plan.maxFeePerGas),
+      maxPriorityFeePerGas: BigInt(plan.maxPriorityFeePerGas),
+    });
+    const computed = await verifySigned(signed, t, plan);
+    journal.write({ step: "lv08", event: "sending", hash: computed, nonce: t.nonce });
+    return { raw: signed, hash: computed };
   });
-  const hash = await verifySigned(raw, t, plan);
-  journal.write({ step: "lv08", event: "sending", hash, nonce: t.nonce });
   const spec = SCENARIOS.lv08;
   let outcome: "refused-by-window" | "accepted-by-window";
   let endpointMessage: string | undefined;
+  assertFreshForHandOver(deps, plan, checkedAt, journal, "lv08", hash);
   try {
     await broadcaster.sendRaw(raw);
     outcome = "accepted-by-window"; // unexpected: the window should refuse it
   } catch (e) {
-    endpointMessage = message(e);
     const rejection = classifyRejection(e);
     // only the scope refusal naming this recipient proves the claim (an exhausted window would not)
     if (
@@ -648,22 +731,39 @@ export async function executeLv08(
       journal.write({ step: "lv08", event: "unknown", hash });
       throw new DemoError(
         "outcome-unknown",
-        `LV-08: not a window refusal (${endpointMessage}). Do NOT resend: look up ${hash}`,
+        msg`LV-08: not a window refusal (${rejection.kind}; ${describeCause(e)}). Do NOT resend: look up ${ours(hash)}`,
         hash,
       );
     }
     outcome = "refused-by-window";
+    // rebuilt from the recognised refusal, never the endpoint's own text
+    endpointMessage = `recognised refusal (not verbatim): the window does not list ${LV08_RECIPIENT} as an allowed recipient`;
   }
   await new Promise((done) => setTimeout(done, options.settleMs ?? 5000));
-  const pending = await deps.evm.pendingNonce(plan.deployer);
+  // after the hand-over a failed read leaves the outcome open: it must never read as "nothing sent"
+  const afterHandOver = async <T>(run: () => Promise<T>): Promise<T> => {
+    try {
+      return await run();
+    } catch (e) {
+      journal.write({ step: "lv08", event: "unknown", hash });
+      throw new DemoError(
+        "outcome-unknown",
+        msg`LV-08: the signed transaction WAS handed over and the state could not be read (${message(e)}). Do NOT resend: look up ${ours(hash)}`,
+        hash,
+      );
+    }
+  };
+  const pending = await afterHandOver(() => deps.evm.pendingNonce(plan.deployer));
   if (outcome === "refused-by-window" && pending !== BigInt(t.nonce)) {
     throw new DemoError(
       "outcome-unknown",
-      `LV-08: refused, yet the account nonce moved to ${pending}. Do NOT resend: look up ${hash}`,
+      msg`LV-08: refused, yet the account nonce moved to ${pending}. Do NOT resend: look up ${ours(hash)}`,
       hash,
     );
   }
-  const after = await snapshot(deps, record, (await deps.reader.block()).number);
+  const after = await afterHandOver(async () =>
+    snapshot(deps, record, (await deps.reader.block()).number),
+  );
   const changed = diff(before, after);
   journal.write({ step: "lv08", event: outcome, hash });
   return {
@@ -754,15 +854,15 @@ export function buildEvidence(input: {
     ) {
       throw new DemoError(
         "not-sent",
-        `the ${phase} result is not a run of this demonstration stack`,
+        msg`the ${phase} result is not a run of this demonstration stack`,
       );
     }
     metas.push(part.meta);
   }
   const first = metas[0];
-  if (!first) throw new DemoError("not-sent", "no run result to report");
+  if (!first) throw new DemoError("not-sent", msg`no run result to report`);
   if (metas.some((m) => m.tier !== first.tier || m.source !== first.source)) {
-    throw new DemoError("not-sent", "the results come from different sources or tiers");
+    throw new DemoError("not-sent", msg`the results come from different sources or tiers`);
   }
   const run = input.scenarios?.result;
   const scenarios = [...(run?.scenarios ?? []), ...(input.lv08 ? [input.lv08.result] : [])];

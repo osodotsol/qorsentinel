@@ -1,6 +1,6 @@
 # Review record
 
-What has been reviewed, by whom, and what has not. **None of this is an audit.** Last updated 2026-11-28.
+What has been reviewed, by whom, and what has not. **None of this is an audit.** Last updated 2026-11-29.
 
 ## Independent security review: SG-2
 
@@ -49,6 +49,19 @@ What has been reviewed, by whom, and what has not. **None of this is an audit.**
 | Report | [2026-11-28-DEMO-live.md](2026-11-28-DEMO-live.md) |
 | Result | No Critical, High or Medium; three Low (DR-01…DR-03) fixed with regression tests shown failing first, one evidence Low (DR-04) fixed; four Info ([evidence](../evidence/DEMO/results/review-2026-11-28.txt)). Round 2: DR-05, DR-07 fixed, DR-06 confirmed Low and fixed, DR-08 accepted by the owner; 8/8 targeted mutants killed ([evidence](../evidence/DEMO/results/review-2026-11-28-round2.txt)) |
 
+## Demonstration sender read retries and review rounds 2–4: passed (Codex, round 4)
+
+| | |
+|---|---|
+| Reviewer | Codex, independent of the implementer. **Verdict relayed by the owner, 2026-11-29; the written report is not in this repository** |
+| Target | The uncommitted round-4 tree on `068b66c` (retry, remediation, round-3 and round-4 diffs), committed afterwards unchanged |
+| Result | **Passed.** Both remaining Medium findings closed (hex credentials in errors; snapshot canonicality A→B→A). The freshness Medium was closed in round 3 |
+| Approval (owner, 2026-11-29) | Approved for the **disposable testnet demonstration only** (ADR-22, INV-20 scope). Not a clearance for a real stack or for K2 |
+| Accepted limitations (owner, demonstration only) | Round-4 package challenges 1–7: `requireCanonical` sent but not relied on; the support probe is one negative test and the single endpoint stays trusted for what it answers; only the arming snapshot is hash-bound (scenario snapshots, LV-08 and K2 read by number); evidence state fields are recorded as the endpoint returns them; the digest is 8 bytes of keccak256 (unsafe only for low-entropy secrets); in-flight prefetch reads are discarded after an early failure; the `ours` test checks argument expressions, not provenance |
+| Open, non-blocking | **Info:** `httpStatus` reads any numeric `status` 100–599 on an error as HTTP, so a failed `git` call (exit 128) is shown as `Error (HTTP 128)` (pre-existing; not fixed) |
+
+History: [package](2026-11-28-SENDER-retry-review-package.md) and [source diff](2026-11-28-SENDER-retry.diff), prepared 2026-11-28 after attempt 1 stopped on a failed read. The owner relayed four independent review findings (the written report is not in this repository). Remediation: [package](2026-11-28-SENDER-remediation-package.md), [diff](2026-11-28-SENDER-remediation.diff). Codex re-review (relayed by the owner, 2026-11-29): NO-GO, two Medium; round 3: [package](2026-11-29-SENDER-round3-package.md), [diff](2026-11-29-SENDER-round3.diff). Codex review of round 3 (relayed by the owner, 2026-11-29): NO-GO, freshness Medium closed, two Medium remaining (hex credential in errors; snapshot canonicality A→B→A). Round 4: [package](2026-11-29-SENDER-round4-package.md), [diff](2026-11-29-SENDER-round4.diff); Codex review passed (above).
+
 ## Other checks
 
 [docs/evidence/SG2R-independent](../evidence/SG2R-independent/summary.txt): a targeted rerun by another reviewer session on the tree before the SG-2R fixes (final pass: all nine checks exit 0). It has logs only, **no written report**, and is corroboration, not a review.
@@ -56,7 +69,7 @@ What has been reviewed, by whom, and what has not. **None of this is an audit.**
 ## Not independently reviewed
 
 - **The K2 gate, preflight, orchestration and evidence code** ([K2 evidence](../evidence/K2/README.md)). It is the control in front of the irreversible transfer and should be reviewed before any diana use.
-- **The demonstration live sender** (`tools/src/demo`, `tools/src/cli/demo.ts`) and the review fixes DR-01…DR-07.
+- **The demonstration live sender as a whole** (`tools/src/demo`, `tools/src/cli/demo.ts`) and the review fixes DR-01…DR-07. Codex reviewed the four sender diffs above (read retries through round 4); the record does not show a full independent review of the base sender from `6837b94`.
 - All mutation-survivor classifications since SG-2.
 
 ## Still required

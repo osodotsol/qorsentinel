@@ -31,9 +31,10 @@ Integers that can exceed 2^53 are decimal **strings**.
 | `id`, `title`, `actor` | `D0`, `LV-02`…`LV-08`, `LV-10` |
 | `expected` | `outcome`: `success` \| `reverted` \| `refused-by-window`; `errorName` for reverts |
 | `actual.outcome` | The same values, or `accepted-by-window` (the window failed to refuse) |
-| `actual.errorName`, `actual.revertData` | The revert, obtained by **replaying the call** on the previous block (a receipt carries no reason) |
+| `actual.errorName`, `actual.revertData` | The revert, obtained by **replaying the call** on the previous block (a receipt carries no reason). `revertData` is recorded only when it equals the expected revert, bytes the tool knew beforehand |
+| `actual.revertDataDigest` | Any other revert data (it came from the endpoint and could carry anything, INV-16): `[N bytes, keccak256 0x<first 8 bytes>…]`, never the bytes (review round 4) |
 | `actual.txHash`, `block`, `gasLimit`, `gasUsed`, `effectiveGasPriceWei`, `feeWei` | Receipt facts. `LV-08` has a hash of a transaction that was **refused and never mined**: no block, gas or explorer page; do not link it |
-| `actual.endpointMessage` | `LV-08` only: the chain's refusal text, as reported by the endpoint (untrusted text: render as text, never as HTML) |
+| `actual.endpointMessage` | `LV-08` only: a description rebuilt from the recognised window refusal and the fixed recipient, **not** the endpoint's own text (the endpoint's wording is never stored). The recognition rests on that untrusted endpoint's answer |
 | `simulation` | The `eth_call` made before sending |
 | `stateBefore`, `stateAfter` | `implementation`, `implementationCodehash`, `version`, `initializedVersion`, `lockNonce`, `proxyAdminOwner`, `vaultOwner`, `totalDeposits`, `vaultBalanceWei`, `depositCap` (`null` on V1) |
 | `changed[]` | Names of the state fields that differ |

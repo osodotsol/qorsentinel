@@ -1,0 +1,676 @@
+diff --git a/tools/src/cli/demo.ts b/tools/src/cli/demo.ts
+index 884b22b..ac22dbb 100644
+--- a/tools/src/cli/demo.ts
++++ b/tools/src/cli/demo.ts
+@@ -29,9 +29,11 @@ import {
+   executeDeploy,
+   fileJournal,
+   httpBroadcaster,
++  type Journal,
+   saveResult,
+ } from "../demo/execute.js";
+ import { approvalGate, loadDemoSigner, planDigest } from "../demo/live.js";
++import { type ReadFailure, withReadRetries } from "../demo/retry.js";
+ import {
+   approvedCap,
+   armTxs,
+@@ -158,13 +160,23 @@ async function main(): Promise<void> {
+   });
+   const maxFeePerGas = BigInt(values["max-fee-gwei"]!) * GWEI;
+   const maxPriorityFeePerGas = BigInt(values["priority-fee-gwei"]!) * GWEI;
+-  const deps = (): DemoDeps => ({
+-    reader: rpcEvidenceReader(need(values, "rpc")),
+-    evm: evmReader(need(values, "rpc")),
+-    native: restReader(need(values, "rest"), readTimeoutMs()),
+-    clock: () => BigInt(Math.floor(Date.now() / 1000)),
+-    ...rpcScenarioIo(need(values, "rpc")),
+-  });
++  // failed reads go to stderr, and into the journal while a send has one
++  let readLog: Journal | undefined;
++  const logRead = (entry: ReadFailure): void => {
++    console.error(JSON.stringify(entry));
++    readLog?.write({ ...entry, utc: new Date().toISOString() });
++  };
++  const deps = (): DemoDeps =>
++    withReadRetries(
++      {
++        reader: rpcEvidenceReader(need(values, "rpc")),
++        evm: evmReader(need(values, "rpc")),
++        native: restReader(need(values, "rest"), readTimeoutMs()),
++        clock: () => BigInt(Math.floor(Date.now() / 1000)),
++        ...rpcScenarioIo(need(values, "rpc")),
++      },
++      { rpc: need(values, "rpc"), rest: need(values, "rest"), log: logRead },
++    );
+   const context = () => ({
+     tier: tierOf(need(values, "rpc")),
+     commit: git("rev-parse", "HEAD").trim(),
+@@ -262,6 +274,7 @@ async function main(): Promise<void> {
+     const signer = loadDemoSigner(keyFile, plan.deployer);
+     const broadcaster = httpBroadcaster(rpc);
+     const journal = fileJournal(journalPath);
++    readLog = journal;
+     const meta = (phase: RunMeta["phase"]): RunMeta => ({
+       schema: RUN_SCHEMA,
+       phase,
+@@ -303,6 +316,7 @@ async function main(): Promise<void> {
+         console.log(`LV-08: ${r.actual.outcome}`);
+       }
+     } finally {
++      readLog = undefined;
+       journal.close();
+     }
+     return;
+diff --git a/tools/src/demo/execute.ts b/tools/src/demo/execute.ts
+index 1760f95..5471e9d 100644
+--- a/tools/src/demo/execute.ts
++++ b/tools/src/demo/execute.ts
+@@ -46,6 +46,7 @@ import {
+   type PlannedDemoTx,
+   RECORD_SCHEMA,
+ } from "./plan.js";
++import { describeCause } from "./retry.js";
+ 
+ export interface DemoSigner {
+   address: Address;
+@@ -53,6 +54,8 @@ export interface DemoSigner {
+   sign(tx: TransactionSerializableEIP1559): Promise<Hex>;
+ }
+ export interface Broadcaster {
++  /** Scheme, host and port of the endpoint, for the log of a failed request. */
++  readonly endpoint?: string;
+   /** Hands the raw transaction to the endpoint exactly once and returns the hash it reports. */
+   sendRaw(raw: Hex): Promise<Hex>;
+ }
+@@ -65,6 +68,7 @@ export function httpBroadcaster(rpcUrl: string, timeoutMs = 60_000): Broadcaster
+   const url = requireHttps(rpcUrl);
+   const f = boundedFetch(timeoutMs);
+   return {
++    endpoint: new URL(url).origin,
+     sendRaw: async (raw) => {
+       const res = await f(url, {
+         method: "POST",
+@@ -182,6 +186,49 @@ export async function verifySigned(raw: Hex, t: PlannedDemoTx, plan: DemoPlan):
+   return keccak256(raw);
+ }
+ 
++/** Pre-send checks older than this are not acted on: slow or retried reads must not stretch their meaning. */
++export const MAX_CHECK_AGE_SECONDS = 60n;
++
++/** A failure of anything that happens before a hand-over: it is certain that this step sent nothing. */
++export async function beforeHandOver<T>(what: string, run: () => Promise<T>): Promise<T> {
++  try {
++    return await run();
++  } catch (e) {
++    if (e instanceof DemoError) throw e;
++    throw new DemoError(
++      "not-sent",
++      `${what} failed before anything was handed over: ${e instanceof Error ? e.message.slice(0, 300) : "unknown"}`,
++    );
++  }
++}
++
++/** Expiry and age of the checks, again, immediately before signing. */
++export function assertStillFresh(deps: DemoDeps, plan: DemoPlan, checkedAt: bigint): void {
++  const now = deps.clock();
++  if (now > BigInt(plan.notAfter)) {
++    throw new DemoError("not-sent", "the plan expired before signing: plan again");
++  }
++  if (now - checkedAt > MAX_CHECK_AGE_SECONDS) {
++    throw new DemoError(
++      "not-sent",
++      `the pre-send checks are ${now - checkedAt} s old (limit ${MAX_CHECK_AGE_SECONDS} s): not signing`,
++    );
++  }
++}
++
++/** One signing attempt. The signer's own error text is never repeated: it holds the key. */
++export async function signOnce(
++  signer: DemoSigner,
++  step: string,
++  tx: TransactionSerializableEIP1559,
++): Promise<Hex> {
++  try {
++    return await signer.sign(tx);
++  } catch {
++    throw new DemoError("not-sent", `${step}: the signer failed; nothing was sent for this step`);
++  }
++}
++
+ export async function sendOnce(
+   deps: DemoDeps,
+   signer: DemoSigner,
+@@ -190,21 +237,28 @@ export async function sendOnce(
+   t: PlannedDemoTx,
+   journal: Journal,
+   options: ExecuteOptions,
++  checkedAt: bigint,
+   expectStatus: 0n | 1n = 1n,
+ ): Promise<{ hash: Hex; blockNumber: bigint; status: bigint }> {
+-  const raw = await signer.sign({
+-    type: "eip1559",
+-    chainId: 9800,
+-    nonce: Number(t.nonce),
+-    ...(t.to === null ? {} : { to: t.to }),
+-    data: t.data,
+-    value: BigInt(t.value),
+-    gas: BigInt(t.gas),
+-    maxFeePerGas: BigInt(plan.maxFeePerGas),
+-    maxPriorityFeePerGas: BigInt(plan.maxPriorityFeePerGas),
++  // signed once, handed over once: neither is ever retried
++  const { raw, hash } = await beforeHandOver(`${t.step}: signing`, async () => {
++    assertStillFresh(deps, plan, checkedAt);
++    const signed = await signOnce(signer, t.step, {
++      type: "eip1559",
++      chainId: 9800,
++      nonce: Number(t.nonce),
++      ...(t.to === null ? {} : { to: t.to }),
++      data: t.data,
++      value: BigInt(t.value),
++      gas: BigInt(t.gas),
++      maxFeePerGas: BigInt(plan.maxFeePerGas),
++      maxPriorityFeePerGas: BigInt(plan.maxPriorityFeePerGas),
++    });
++    const computed = await verifySigned(signed, t, plan);
++    // before the hand-over
++    journal.write({ step: t.step, event: "sending", hash: computed, nonce: t.nonce });
++    return { raw: signed, hash: computed };
+   });
+-  const hash = await verifySigned(raw, t, plan);
+-  journal.write({ step: t.step, event: "sending", hash, nonce: t.nonce }); // before the hand-over
+   const unknown = (why: string): DemoError =>
+     new DemoError(
+       "outcome-unknown",
+@@ -215,9 +269,16 @@ export async function sendOnce(
+   try {
+     reported = await broadcaster.sendRaw(raw);
+   } catch (e) {
+-    journal.write({ step: t.step, event: "unknown", hash });
++    journal.write({
++      step: t.step,
++      event: "unknown",
++      hash,
++      method: "eth_sendRawTransaction",
++      endpoint: broadcaster.endpoint ?? "not named",
++      cause: describeCause(e),
++    });
+     throw unknown(
+-      `the endpoint did not accept it clearly (${e instanceof Error ? e.message.slice(0, 120) : "error"})`,
++      `the endpoint did not accept it clearly (${e instanceof Error ? e.message.slice(0, 120) : "error"}; ${describeCause(e)})`,
+     );
+   }
+   if (typeof reported !== "string" || !same(reported, hash)) {
+@@ -278,11 +339,27 @@ export async function prechecks(
+   b: DemoBuild,
+   plan: DemoPlan,
+   remaining: PlannedDemoTx[],
+-): Promise<void> {
+-  await checkBinding(deps, b, plan);
+-  await checkSequence(deps, plan.deployer, BigInt(remaining[0]!.nonce));
+-  await checkWindow(deps, plan.deployer, remaining, BigInt(plan.maxFeePerGas), plan.window.targets);
+-  await checkFunds(deps, inputsOf(plan), remaining);
++): Promise<bigint> {
++  const startedAt = deps.clock();
++  deps.limitReads?.(BigInt(plan.notAfter));
++  try {
++    await beforeHandOver("a pre-send check", async () => {
++      await checkBinding(deps, b, plan);
++      await checkSequence(deps, plan.deployer, BigInt(remaining[0]!.nonce));
++      await checkWindow(
++        deps,
++        plan.deployer,
++        remaining,
++        BigInt(plan.maxFeePerGas),
++        plan.window.targets,
++      );
++      await checkFunds(deps, inputsOf(plan), remaining);
++    });
++  } finally {
++    // reads after a hand-over reconcile what happened: the plan's expiry must not shorten them
++    deps.limitReads?.(undefined);
++  }
++  return startedAt;
+ }
+ 
+ export async function executeDeploy(
+@@ -379,14 +456,18 @@ async function deployStep(
+   created: DemoRecord["creations"],
+ ): Promise<void> {
+   const t = plan.txs[k]!;
+-  await prechecks(deps, b, plan, plan.txs.slice(k)).catch((e: unknown) => {
++  // a stop before this step's hand-over: this step sent nothing, whatever earlier steps did
++  const stopped = (e: unknown): never => {
++    if (!(e instanceof DemoError) || e.state !== "not-sent") throw e;
++    const why = e.message.slice(0, 300);
++    journal.write({ step: t.step, event: "stopped", state: "not-sent", error: why });
+     if (k === 0) throw e;
+-    journal.write({ step: t.step, event: "stopped" });
+     throw new DemoError(
+       "not-sent",
+-      `stopped before ${t.step}; ${k} earlier step(s) WERE sent (see the journal): ${e instanceof Error ? e.message.slice(0, 200) : "unknown"}`,
++      `stopped before ${t.step}; ${k} earlier step(s) WERE sent (see the journal): ${why}`,
+     );
+-  });
++  };
++  const checkedAt = await prechecks(deps, b, plan, plan.txs.slice(k)).catch(stopped);
+   const { hash, blockNumber } = await sendOnce(
+     deps,
+     signer,
+@@ -395,7 +476,8 @@ async function deployStep(
+     t,
+     journal,
+     options,
+-  );
++    checkedAt,
++  ).catch(stopped);
+   const step = t.step as (typeof DEPLOY_STEPS)[number];
+   const code = await deps.reader.code(t.expectedAddress!, blockNumber).catch(() => {
+     throw new DemoError(
+@@ -556,16 +638,20 @@ export async function executeArm(
+     throw new DemoError("not-sent", "the signer is not the planned deployer");
+   }
+   const record = parseDemoRecord(plan.record);
+-  const { arming, before } = await checkDemoStack(deps, b, record, plan).catch((e: unknown) => {
+-    throw e instanceof ArmingError ? new DemoError("not-sent", e.message) : e;
+-  });
++  const { arming, before } = await beforeHandOver("an arming check", () =>
++    checkDemoStack(deps, b, record, plan).catch((e: unknown) => {
++      throw e instanceof ArmingError ? new DemoError("not-sent", e.message) : e;
++    }),
++  );
+   journal.write({ event: "arm-checks-passed", block: before.block });
+-  await prechecks(deps, b, plan, plan.txs);
++  const checkedAt = await prechecks(deps, b, plan, plan.txs);
+   // review DR-05: "holds no value when armed" is re-checked at the latest block before the transfer ...
+   const proxy = record.creations.proxy.address;
+-  if (!(await valueFree(deps, proxy, (await deps.reader.block()).number))) {
+-    throw new DemoError("not-sent", "the vault received value before arming: refusing");
+-  }
++  await beforeHandOver("the value check", async () => {
++    if (!(await valueFree(deps, proxy, (await deps.reader.block()).number))) {
++      throw new DemoError("not-sent", "the vault received value before arming: refusing");
++    }
++  });
+   const { hash, blockNumber } = await sendOnce(
+     deps,
+     signer,
+@@ -574,6 +660,7 @@ export async function executeArm(
+     plan.txs[0]!,
+     journal,
+     options,
++    checkedAt,
+   );
+   // ... and at the arming block itself; it cannot be undone, so a deposit there marks the stack unusable
+   const emptyWhenArmed = await valueFree(deps, proxy, blockNumber).catch(() => false);
+diff --git a/tools/src/demo/plan.ts b/tools/src/demo/plan.ts
+index 09cfb47..5eafa2a 100644
+--- a/tools/src/demo/plan.ts
++++ b/tools/src/demo/plan.ts
+@@ -190,6 +190,8 @@ export interface DemoDeps {
+     tx: { from: Address; to: Address; data: Hex; value: bigint; gas: bigint },
+     block: bigint,
+   ) => Promise<{ reverted: boolean; data: Hex | undefined }>;
++  /** Set by the pre-send checks: no read is retried beyond this plan expiry (see retry.ts). */
++  limitReads?: (notAfter: bigint | undefined) => void;
+   /** Gas used and effective price of a mined transaction, for evidence. */
+   receiptCost?: (hash: Hex) => Promise<{ gasUsed: bigint; effectiveGasPrice: bigint }>;
+ }
+diff --git a/tools/src/demo/scenarios.ts b/tools/src/demo/scenarios.ts
+index f7638e9..5a4b932 100644
+--- a/tools/src/demo/scenarios.ts
++++ b/tools/src/demo/scenarios.ts
+@@ -28,6 +28,9 @@ import {
+   prechecks,
+   sendOnce,
+   verifySigned,
++  assertStillFresh,
++  beforeHandOver,
++  signOnce,
+ } from "./execute.js";
+ import {
+   approvedCap,
+@@ -433,11 +436,15 @@ async function oneScenario(
+   const spec = SCENARIOS[step];
+   const t = plan.txs[k]!;
+   const { simulate, receiptCost } = simulator(deps);
+-  await prechecks(deps, b, plan, plan.txs.slice(k));
+-  const head = await deps.reader.block();
+-  const before = await snapshot(deps, record, head.number);
++  const checkedAt = await prechecks(deps, b, plan, plan.txs.slice(k));
++  const { before, sim } = await beforeHandOver(`${spec.id}: a read before the send`, async () => {
++    const head = await deps.reader.block();
++    return {
++      before: await snapshot(deps, record, head.number),
++      sim: await simulate(txCall(plan, t), head.number),
++    };
++  });
+   const want = expectedRevert(step, plan.deployer);
+-  const sim = await simulate(txCall(plan, t), head.number);
+   const simulation = {
+     outcome: sim.reverted ? ("reverted" as const) : ("success" as const),
+     ...(sim.data === undefined || !sim.reverted ? {} : { revertData: sim.data }),
+@@ -453,7 +460,7 @@ async function oneScenario(
+     );
+   }
+   // 0n: a revert is returned, not thrown, so the actual outcome is recorded either way
+-  const sent = await sendOnce(deps, signer, broadcaster, plan, t, journal, options, 0n);
++  const sent = await sendOnce(deps, signer, broadcaster, plan, t, journal, options, checkedAt, 0n);
+   let after: Snapshot;
+   let revertData: Hex | undefined;
+   let cost: { gasUsed: bigint; effectiveGasPrice: bigint };
+@@ -522,12 +529,16 @@ export async function executeScenarios(
+   if (signer.address.toLowerCase() !== plan.deployer.toLowerCase()) {
+     throw new DemoError("not-sent", "the signer is not the planned deployer");
+   }
+-  const { record, state } = await checkScenarioStack(deps, b, plan);
++  const { record, state } = await beforeHandOver("the stack check", () =>
++    checkScenarioStack(deps, b, plan),
++  );
+   if (state.version !== "1" || state.lockNonce !== "0" || state.totalDeposits !== "0") {
+     throw new DemoError("not-sent", "the scenarios need the freshly armed V1 stack");
+   }
+   const run: ScenarioRun = { result: "passed", calls: [], scenarios: [] };
+-  run.calls = await approvalCalls(deps, b, plan, record);
++  run.calls = await beforeHandOver("a verification call", () =>
++    approvalCalls(deps, b, plan, record),
++  );
+   if (run.calls.some((c) => !c.matches)) {
+     return { ...run, result: "failed", error: "the read-only verification calls did not match" };
+   }
+@@ -613,24 +624,30 @@ export async function executeLv08(
+     throw new DemoError("not-sent", "the signer is not the planned deployer");
+   }
+   const record = parseDemoRecord(plan.record);
+-  await checkProvenance(deps, b, record, plan);
+-  await prechecks(deps, b, plan, plan.txs);
++  await beforeHandOver("the provenance check", () => checkProvenance(deps, b, record, plan));
++  const checkedAt = await prechecks(deps, b, plan, plan.txs);
+   const t = plan.txs[0]!;
+-  if (t.to !== LV08_RECIPIENT) throw new DemoError("not-sent", "unexpected LV-08 recipient");
+-  const head = await deps.reader.block();
+-  const before = await snapshot(deps, record, head.number);
+-  const raw = await signer.sign({
+-    type: "eip1559",
+-    chainId: 9800,
+-    nonce: Number(t.nonce),
+-    to: t.to,
+-    value: BigInt(t.value),
+-    gas: BigInt(t.gas),
+-    maxFeePerGas: BigInt(plan.maxFeePerGas),
+-    maxPriorityFeePerGas: BigInt(plan.maxPriorityFeePerGas),
++  const to = t.to;
++  if (to !== LV08_RECIPIENT) throw new DemoError("not-sent", "unexpected LV-08 recipient");
++  const before = await beforeHandOver("the state read", async () =>
++    snapshot(deps, record, (await deps.reader.block()).number),
++  );
++  const { raw, hash } = await beforeHandOver("lv08: signing", async () => {
++    assertStillFresh(deps, plan, checkedAt);
++    const signed = await signOnce(signer, "lv08", {
++      type: "eip1559",
++      chainId: 9800,
++      nonce: Number(t.nonce),
++      to,
++      value: BigInt(t.value),
++      gas: BigInt(t.gas),
++      maxFeePerGas: BigInt(plan.maxFeePerGas),
++      maxPriorityFeePerGas: BigInt(plan.maxPriorityFeePerGas),
++    });
++    const computed = await verifySigned(signed, t, plan);
++    journal.write({ step: "lv08", event: "sending", hash: computed, nonce: t.nonce });
++    return { raw: signed, hash: computed };
+   });
+-  const hash = await verifySigned(raw, t, plan);
+-  journal.write({ step: "lv08", event: "sending", hash, nonce: t.nonce });
+   const spec = SCENARIOS.lv08;
+   let outcome: "refused-by-window" | "accepted-by-window";
+   let endpointMessage: string | undefined;
+@@ -655,7 +672,20 @@ export async function executeLv08(
+     outcome = "refused-by-window";
+   }
+   await new Promise((done) => setTimeout(done, options.settleMs ?? 5000));
+-  const pending = await deps.evm.pendingNonce(plan.deployer);
++  // after the hand-over a failed read leaves the outcome open: it must never read as "nothing sent"
++  const afterHandOver = async <T>(run: () => Promise<T>): Promise<T> => {
++    try {
++      return await run();
++    } catch (e) {
++      journal.write({ step: "lv08", event: "unknown", hash });
++      throw new DemoError(
++        "outcome-unknown",
++        `LV-08: the signed transaction WAS handed over and the state could not be read (${message(e).slice(0, 200)}). Do NOT resend: look up ${hash}`,
++        hash,
++      );
++    }
++  };
++  const pending = await afterHandOver(() => deps.evm.pendingNonce(plan.deployer));
+   if (outcome === "refused-by-window" && pending !== BigInt(t.nonce)) {
+     throw new DemoError(
+       "outcome-unknown",
+@@ -663,7 +693,9 @@ export async function executeLv08(
+       hash,
+     );
+   }
+-  const after = await snapshot(deps, record, (await deps.reader.block()).number);
++  const after = await afterHandOver(async () =>
++    snapshot(deps, record, (await deps.reader.block()).number),
++  );
+   const changed = diff(before, after);
+   journal.write({ step: "lv08", event: outcome, hash });
+   return {
+diff --git a/tools/src/demo/retry.ts b/tools/src/demo/retry.ts
+new file mode 100644
+index 0000000..d35c466
+--- /dev/null
++++ b/tools/src/demo/retry.ts
+@@ -0,0 +1,211 @@
++// Bounded retries for the demonstration sender's READ-ONLY requests. A read has no effect on chain, so repeating it is
++// safe; signing and broadcasting are separate objects (DemoSigner, Broadcaster) that this module never sees.
++// Only connection-level failures and gateway answers are retried. An answer from the node (an RPC error, missing or
++// malformed data, a refusal, a redirect, a certificate problem) is never retried: every check still decides on it.
++import type { DemoDeps } from "./plan.js";
++
++/** Waits before the second and third attempt: at most three attempts per read. */
++export const RETRY_DELAYS_MS: readonly number[] = [500, 1500];
++/** No new attempt starts later than this after the first one started. */
++export const RETRY_BUDGET_MS = 30_000;
++
++const TRANSIENT_CODES = new Set([
++  "EAI_AGAIN",
++  "ECONNREFUSED",
++  "ECONNRESET",
++  "EHOSTUNREACH",
++  "ENETDOWN",
++  "ENETUNREACH",
++  "ENOTFOUND",
++  "EPIPE",
++  "ETIMEDOUT",
++  "UND_ERR_BODY_TIMEOUT",
++  "UND_ERR_CONNECT_TIMEOUT",
++  "UND_ERR_HEADERS_TIMEOUT",
++  "UND_ERR_SOCKET",
++]);
++const TRANSIENT_HTTP = new Set([429, 502, 503, 504]);
++
++interface ErrorLink {
++  name?: unknown;
++  message?: unknown;
++  code?: unknown;
++  status?: unknown;
++  cause?: unknown;
++}
++
++function chainOf(e: unknown): ErrorLink[] {
++  const out: ErrorLink[] = [];
++  let at = e;
++  while (typeof at === "object" && at !== null && out.length < 6) {
++    out.push(at as ErrorLink);
++    at = (at as ErrorLink).cause;
++  }
++  return out;
++}
++
++const text = (v: unknown): string => (typeof v === "string" ? v : "");
++
++function httpStatus(links: ErrorLink[]): number | undefined {
++  for (const l of links) {
++    if (typeof l.status === "number") return l.status;
++    const m = /\bHTTP (\d{3})\b/.exec(text(l.message));
++    if (m) return Number(m[1]);
++  }
++  return undefined;
++}
++
++/** Whether repeating the same read could help. Anything not recognised is NOT retried. */
++export function isTransient(e: unknown): boolean {
++  const links = chainOf(e);
++  if (links.some((l) => /redirect/i.test(text(l.message)))) return false;
++  const status = httpStatus(links);
++  if (status !== undefined) return TRANSIENT_HTTP.has(status);
++  // DOMException carries a numeric code; only the string codes of Node and undici say what failed
++  const codes = links.map((l) => text(l.code)).filter((c) => c !== "");
++  if (codes.length > 0) return codes.every((c) => TRANSIENT_CODES.has(c));
++  return links.some(
++    (l) =>
++      l.name === "TimeoutError" ||
++      l.name === "AbortError" ||
++      (l.name === "TypeError" && /^(fetch failed|terminated)$/.test(text(l.message))),
++  );
++}
++
++/**
++ * What failed, safe to log: error names, system codes and an HTTP status only. Never a message, which can quote a
++ * URL, a request body or a response.
++ */
++export function describeCause(e: unknown): string {
++  const safe = (v: unknown): string => (/^[A-Za-z0-9_]{1,40}$/.test(text(v)) ? text(v) : "");
++  const links = chainOf(e);
++  const parts = links.map((l) =>
++    [safe(l.name) || "Error", safe(l.code)].filter((x) => x !== "").join("/"),
++  );
++  const status = httpStatus(links);
++  return `${parts.join(" <- ") || "unknown"}${status === undefined ? "" : ` (HTTP ${status})`}`;
++}
++
++export class ReadError extends Error {
++  override name = "ReadError";
++}
++
++export interface ReadFailure {
++  event: "read-retry" | "read-failed";
++  method: string;
++  /** Scheme, host and port only: never a path, query or credentials. */
++  endpoint: string;
++  attempt: number;
++  cause: string;
++  /** Why no further attempt is made (read-failed only). */
++  reason?: "not-transient" | "attempts-exhausted" | "time-budget" | "plan-expiry";
++}
++
++export interface RetryOptions {
++  rpc: string;
++  rest: string;
++  log: (entry: ReadFailure) => void;
++  delaysMs?: readonly number[];
++  budgetMs?: number;
++  sleep?: (ms: number) => Promise<void>;
++  nowMs?: () => number;
++}
++
++/** The same dependencies with every read repeated on a transient failure, within the bounds above. */
++export function withReadRetries(deps: DemoDeps, options: RetryOptions): DemoDeps {
++  const delays = options.delaysMs ?? RETRY_DELAYS_MS;
++  const budget = options.budgetMs ?? RETRY_BUDGET_MS;
++  const nowMs = options.nowMs ?? Date.now;
++  const sleep = options.sleep ?? ((ms) => new Promise<void>((done) => setTimeout(done, ms)));
++  const rpc = new URL(options.rpc).origin;
++  const rest = new URL(options.rest).origin;
++  let notAfter: bigint | undefined;
++
++  const report = (entry: ReadFailure): void => {
++    try {
++      options.log(entry);
++    } catch {
++      // logging must never change the outcome of a read
++    }
++  };
++
++  const wrap =
++    <A extends unknown[], R>(method: string, endpoint: string, read: (...a: A) => Promise<R>) =>
++    async (...args: A): Promise<R> => {
++      const started = nowMs();
++      for (let attempt = 1; ; attempt++) {
++        try {
++          return await read(...args);
++        } catch (e) {
++          const cause = describeCause(e);
++          const delay = delays[attempt - 1];
++          const expired = (ms: number): boolean =>
++            notAfter !== undefined && deps.clock() + BigInt(Math.ceil(ms / 1000)) > notAfter;
++          const reason: ReadFailure["reason"] = !isTransient(e)
++            ? "not-transient"
++            : delay === undefined
++              ? "attempts-exhausted"
++              : nowMs() - started + delay > budget
++                ? "time-budget"
++                : expired(delay)
++                  ? "plan-expiry"
++                  : undefined;
++          const entry = { method, endpoint, attempt, cause };
++          if (reason === undefined) {
++            report({ event: "read-retry", ...entry });
++            await sleep(delay!);
++            if (!expired(0)) continue;
++          }
++          // a receipt that is not there yet is the normal answer while waiting, not a failure worth recording
++          const pending = method === "eth_getTransactionReceipt" && reason === "not-transient";
++          if (!pending) report({ event: "read-failed", ...entry, reason: reason ?? "plan-expiry" });
++          if (reason === "not-transient") throw e;
++          throw new ReadError(
++            `read failed: ${method} at ${endpoint} (${cause}) after ${attempt} attempt(s), ${reason ?? "plan-expiry"}`,
++            { cause: e },
++          );
++        }
++      }
++    };
++
++  const r = deps.reader;
++  return {
++    ...deps,
++    limitReads: (limit) => {
++      notAfter = limit;
++    },
++    reader: {
++      ...r,
++      chainId: wrap("eth_chainId", rpc, () => r.chainId()),
++      blockNumber: wrap("eth_blockNumber", rpc, () => r.blockNumber()),
++      block: wrap("eth_getBlockByNumber", rpc, (n?: bigint) => r.block(n)),
++      call: wrap("eth_call", rpc, (...a: Parameters<typeof r.call>) => r.call(...a)),
++      storageAt: wrap("eth_getStorageAt", rpc, (...a: Parameters<typeof r.storageAt>) =>
++        r.storageAt(...a),
++      ),
++      code: wrap("eth_getCode", rpc, (...a: Parameters<typeof r.code>) => r.code(...a)),
++      balance: wrap("eth_getBalance", rpc, (...a: Parameters<typeof r.balance>) => r.balance(...a)),
++      tx: wrap("eth_getTransactionByHash", rpc, (...a: Parameters<typeof r.tx>) => r.tx(...a)),
++      receipt: wrap("eth_getTransactionReceipt", rpc, (...a: Parameters<typeof r.receipt>) =>
++        r.receipt(...a),
++      ),
++      logs: wrap("eth_getLogs", rpc, (...a: Parameters<typeof r.logs>) => r.logs(...a)),
++    },
++    evm: {
++      pendingNonce: wrap("eth_getTransactionCount", rpc, (a) => deps.evm.pendingNonce(a)),
++      gasPrice: wrap("eth_gasPrice", rpc, () => deps.evm.gasPrice()),
++    },
++    native: {
++      network: wrap("GET node_info", rest, () => deps.native.network()),
++      account: wrap("GET auth/accounts", rest, (a: string) => deps.native.account(a)),
++      window: wrap("GET evm_window", rest, (a: string) => deps.native.window(a)),
++      balanceUqor: wrap("GET bank/balances", rest, (a: string) => deps.native.balanceUqor(a)),
++    },
++    ...(deps.simulate
++      ? { simulate: wrap("eth_call (simulation)", rpc, deps.simulate.bind(deps)) }
++      : {}),
++    ...(deps.receiptCost
++      ? { receiptCost: wrap("receipt cost", rpc, deps.receiptCost.bind(deps)) }
++      : {}),
++  };
++}

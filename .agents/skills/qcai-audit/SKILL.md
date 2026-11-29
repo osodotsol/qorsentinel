@@ -38,7 +38,7 @@ Dashboard down or paste limit → split by contract (record that) or retry the n
 Two PDFs, AUDIT.md, regression tests, README line.
 
 ## Stop conditions
-Critical/High unresolved at feature freeze → escalate to the owner (SDLC §7).
+Critical/High unresolved before submission → escalate to the owner (SDLC §7).
 
 ## Security
 Flattened sources contain no secrets; reports are private by default, and the owner decides visibility.

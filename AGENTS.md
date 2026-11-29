@@ -1,6 +1,6 @@
 # AGENTS.md — rules for every agent (Claude Code, Codex, others)
 
-**QorSentinel UpgradeLock** is a post-quantum upgrade-authorisation controller for OZ transparent proxies on the QoreChain diana testnet. A proxy upgrade happens only with an ML-DSA-87 approval of the exact upgrade, verified on chain with `pqcVerify` (0x…0a01) against the guardian key from `pqcKeyStatus` (0x…0a02). The project targets the Build Before Q-Day fest, category Post-Quantum dApp. **Hard deadline 2 Dec 2026 23:59 UTC; internal target 30 Nov 23:59 UTC; feature freeze 29 Nov 23:59 UTC.**
+**QorSentinel UpgradeLock** is a post-quantum upgrade-authorisation controller for OZ transparent proxies on the QoreChain diana testnet. A proxy upgrade happens only with an ML-DSA-87 approval of the exact upgrade, verified on chain with `pqcVerify` (0x…0a01) against the guardian key from `pqcKeyStatus` (0x…0a02). The project targets the Build Before Q-Day fest, category Post-Quantum dApp. **Hard deadline 2 Dec 2026 23:59 UTC; internal target 30 Nov 23:59 UTC.** Smart-contract functionality is frozen; essential tooling fixes, frontend development, integration, auditing and submission preparation remain permitted. All mandatory security gates still apply.
 
 The repository is the only shared memory between agents. You cannot see other agents' conversations.
 

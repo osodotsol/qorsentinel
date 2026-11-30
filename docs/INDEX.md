@@ -19,6 +19,8 @@ Start with [PROGRESS.md](../PROGRESS.md) for the current state, then load only w
 | [INVARIANTS.md](INVARIANTS.md) | INV-01…INV-20, terms (authorisation vs submission), compatibility condition CI-1…CI-7 | Contract code, tests, reviews |
 | [TESTING_STRATEGY.md](TESTING_STRATEGY.md) | Tiers, fixtures, test matrix, gates | Writing or reporting tests |
 | [UX_DESIGN.md](UX_DESIGN.md) | Personas, journeys, screens, design system | Frontend |
+| [BACKEND_HANDOFF.md](BACKEND_HANDOFF.md) | Addresses, ABIs, integration, verified live results, limitations | Frontend, submission |
+| [FRONTEND_CHECKPOINT.md](FRONTEND_CHECKPOINT.md) | Where to resume: read order, data, gates | Frontend start |
 | [TECH_STACK.md](TECH_STACK.md) | Stack, versions, licences, supply-chain policy | Installing anything |
 | [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md) | Conventions, secrets, git, CI, severity policy | Writing code; commits |
 | [FEASIBILITY.md](FEASIBILITY.md) | Completed feasibility + Phase 0C gates | Milestone C; anything ⚠ |

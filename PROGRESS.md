@@ -29,6 +29,10 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 | Code | Backend complete: contracts unchanged since SG-2; demonstration sender with review fixes; live scenarios and LV-08 passed on diana 2026-11-30 (evidence file 9/9) |
 | Git repository | Local, branch `main`, 14 commits, no remote |
 
+## Session log — 2026-11-30 (Claude Code, Sonnet 5.5): backend accepted; gitleaks exceptions; frontend checkpoint
+
+**Owner:** backend milestone accepted at `898bbc4`. **Verified:** the four gitleaks findings are exclusively the public `guardianKeyHash` (two full values equal `0x221d7e8f…8ce5`; two are 46-hex prefixes of it). **Done:** four commit-pinned `.gitleaksignore` entries (commit `7c64da5`, separate); full-history gitleaks: 18 commits, no leaks; all other rules untouched. [FRONTEND_CHECKPOINT.md](docs/FRONTEND_CHECKPOINT.md) written (read order, data, gates) and indexed. **Not done:** backend code, tests, funded operation, key access, push. **Deferred gates preserved:** QCAI audit, `signArbitrary`, submission items. **Decisions (Proposed):** none. **Next proposed action:** owner states the frontend scope; then `frontend-ux`. **Stopped at the frontend start gate.**
+
 ## Session log — 2026-11-30 (Claude Code, Sonnet 5.5): LV-08 reconciled; evidence validated; backend complete
 
 **Owner-run:** S3/S4 → `refused-by-window`. **Agent, read-only:** reconciliation, evidence validation. **Not done:** any funded operation, broadcast, key access, contract/tool code change, general testing.
@@ -41,7 +45,7 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 
 **Delivered:** [BACKEND_HANDOFF.md](docs/BACKEND_HANDOFF.md) (addresses, ABIs, integration, results, accurate review wording, limitations, deferred gates, frontend start); README status corrected (it still said nothing was deployed); SCHEMA.md pointer. **Deferred mandatory gates (not run):** QCAI two-stage audit (G0C-15), QoreX `signArbitrary` (G0C-17), final submission items. **Decisions (Proposed):** none. **Unresolved:** `httpStatus` Info; the sender's recognition of the window refusal rests on a rebuilt description, not the endpoint's text; the LV-08 window stays live until it expires.
 
-**Pre-commit scan:** gitleaks on the staged files found 4 `generic-api-key` hits, all the public `guardianKeyHash` (keccak of the guardian's public key) in the new evidence files; no secret. **Decision (Proposed, owner):** add commit-pinned `.gitleaksignore` entries or accept the findings before any CI history scan (not done by me).
+**Pre-commit scan (resolved in `7c64da5`):** gitleaks on the staged files found 4 `generic-api-key` hits, all the public `guardianKeyHash` (keccak of the guardian's public key) in the new evidence files; no secret. **Decision (Proposed, owner):** add commit-pinned `.gitleaksignore` entries or accept the findings before any CI history scan (not done by me).
 
 **Next proposed action:** frontend implementation (`frontend-ux` skill), reading the evidence file; owner to decide on QCAI access (G0C-15) and the `signArbitrary` check. **Stopped at the frontend start gate.**
 

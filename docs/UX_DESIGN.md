@@ -134,23 +134,22 @@ The third section (SC-03, "Evidence") is titled **Security & Evidence**; the pag
 
 ## 8. Visual identity and design system
 
-- **Concept:** "sealed vault document": precise, quiet, high-contrast. Mono for anything that is signed or hashed.
-- **Typography:** Inter (UI) and JetBrains Mono (addresses, hashes, approval text), both OFL-licensed and self-hosted. Scale 12/14/16/20/24/32; line height 1.5 (mono 1.6).
-- **Colour (dark-first, also light):**
+- **Concept (approved 2026-11-30):** cyber-brutalist, monochrome, cinematic: thin architectural gridlines, sharp rectangular components, a halftone Sentinel artwork. Emerald is reserved for verified security states; red for threats and refusals. Mono only for labels, navigation, buttons and anything signed or hashed.
+- **Typography (supersedes Inter / JetBrains Mono):** Space Grotesk (headlines), Geist (body), IBM Plex Mono (labels, navigation, buttons, hashes). All OFL-1.1, self-hosted through `@fontsource` packages. Hero headline 44–88 px, section headings 36–56 px, body 16–18 px, technical labels 11–13 px.
+- **Colour (dark only; supersedes the teal palette above):**
 
-| Token | Dark | Light | Use |
-|---|---|---|---|
-| `--bg` | #0B0F14 | #F7F8FA | canvas |
-| `--surface` | #121821 | #FFFFFF | cards |
-| `--text` | #E6EDF3 | #0B0F14 | body |
-| `--muted` | #8B98A5 | #57606A | secondary |
-| `--accent` (seal teal) | #2DD4BF | #0F766E | primary actions, armed |
-| `--ok` | #3FB950 | #1A7F37 | confirmed on chain |
-| `--warn` | #D29922 | #9A6700 | inert, preflight warnings |
-| `--danger` | #F85149 | #CF222E | misconfigured, unexpected |
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | #080808 | canvas |
+| `--surface` | #141414 | cards, panels |
+| `--border` | #303030 | hairlines, frames |
+| `--text` | #F5F5F5 | primary text |
+| `--text-2` | #A3A3A3 | secondary text |
+| `--accent` | #39E6A0 | verified / active security state only |
+| `--threat` | #F87171 | blocked, refused, compromised |
 
-All text/background pairs must reach WCAG AA (4.5:1 for body text, 3:1 for large text and UI). They are verified with a contrast checker in milestone M; the values above are starting points, not verified.
-
+Contrast is **not yet measured** with a checker (planned for the accessibility pass); the values are the owner-approved palette. Tokens live in `frontend/src/styles/tokens.css`.
+- **Routing (amends the one-page MVP, owner directive 2026-11-30):** the landing page plus a read-only console on hash routes (`#/app/overview`, `#/app/lab`, `#/app/authorize`, `#/app/evidence`), with no router library and no wallet. Browser signing and submission stay out; the Authorization page documents the offline CLI flow.
 - **Components:** StatusPill, StatusCard, AddressRow (truncate + copy + explorer), HashChip, ApprovalText, ScenarioCard, ResultBadge (simulation / recorded variants), TxStepper, WindowStatus, PreflightPanel, Banner, DetailsDrawer, Button (primary/secondary/danger), Skeleton.
 - **Iconography:** Lucide (ISC licence) or inline SVG. Shield, flask (simulation), link (on chain), key (PQ).
 

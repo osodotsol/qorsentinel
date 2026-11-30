@@ -1,0 +1,23 @@
+/* QorSentinel design tokens. Emerald is reserved for verified security states;
+   red for threats/refusals; everything else is black and white. */
+:root {
+  --bg: #080808;
+  --surface: #141414;
+  --surface-2: #0e0e0e;
+  --border: #303030;
+  --border-soft: #1f1f1f;
+  --text: #f5f5f5;
+  --text-2: #a3a3a3;
+  --text-3: #7a7a7a; /* 4.6:1 on --bg; labels only */
+  --accent: #39e6a0;
+  --threat: #f87171;
+
+  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --gutter: clamp(20px, 4vw, 56px);
+  --maxw: 1360px;
+  --grid: 120px; /* architectural gridline pitch */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

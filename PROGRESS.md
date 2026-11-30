@@ -29,6 +29,27 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 | Code | Backend complete: contracts unchanged since SG-2; demonstration sender with review fixes; live scenarios and LV-08 passed on diana 2026-11-30 (evidence file 9/9) |
 | Git repository | Local, branch `main`, 14 commits, no remote |
 
+## Session log — 2026-11-30 (Claude Code, Sonnet 5.5 → Opus 5.5): landing page built and refined (frontend only)
+
+**Owner authorisation:** landing page only (then a refinement pass); essential free frontend dependencies. **Not done:** dashboard/console, live reads, wallet, contract/backend change, key access, broadcast, commit, push, deployment.
+
+**Built:** `frontend/` (Vite 8.4.0, React 19.3.1, TypeScript 5.9.3; exact pins, lockfile, `.npmrc` copied from `tools/`). Dependency justification (TECH_STACK §4): `react`/`react-dom` (UI), `vite`/`@vitejs/plugin-react` (build), `typescript`, `@types/react*`; fonts `@fontsource-variable/space-grotesk`, `@fontsource-variable/geist`, `@fontsource/ibm-plex-mono` (self-hosted, OFL-1.1, owner-specified typography). `npm install`: 0 vulnerabilities. All figures derive from `docs/evidence/DEMO/demo-evidence-diana-2026-11-30.json` at build time (SHA-256 prefix `447cd349` = handoff). Hero art is original and code-generated (ray-marched SDF sentinel → halftone, Web Worker; replaceable via `HeroArt src`).
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| `tsc --noEmit`; `vite build` | static | clean; built; JS 82 KB gzip, CSS 6.6 KB, worker 1.5 KB (NFR-09 limit 500 KB) |
+| Horizontal overflow at 390/820/1440/1917 px (headless Edge, local `dist`) | static | none (`scrollWidth` = viewport) |
+| Screenshots | static | `docs/media/landing/2026-11-30-*.png` |
+| Frontend unit tests, accessibility audit, contrast measurement, Lighthouse | — | **not run** |
+
+**Honesty rules kept:** recorded replay labelled as such (no live simulation); LV-08 hash not linked; no explorer deep links (format unverified); console, GitHub and hosted docs shown as "soon" (no remote, not built); "not an audit", single-operator trust and limitations on the page; CLI-only signing stated.
+
+**Decisions (Proposed):** typography Space Grotesk / Geist / IBM Plex Mono and the owner's palette supersede UX_DESIGN §8 (Inter/JetBrains Mono; teal) — UX_DESIGN and TECH_STACK §3 need updating; `frontend/` (not `app/`) as the frontend root; hero art stays code-generated unless commissioned art is supplied.
+
+**Unresolved:** one earlier WSL build call was denied by the permission classifier (later identical calls succeeded); scroll-reveal hides below-fold content until scrolled into view (tools that capture without scrolling show it blank); no favicon/OG image beyond a simple SVG.
+
+**Next proposed action:** owner reviews the landing page screenshots; then authorises the console (Overview, Attack lab, Security & Evidence) scope. **Stopped at the landing-page review gate.**
+
 ## Session log — 2026-11-30 (Claude Code, Sonnet 5.5): backend accepted; gitleaks exceptions; frontend checkpoint
 
 **Owner:** backend milestone accepted at `898bbc4`. **Verified:** the four gitleaks findings are exclusively the public `guardianKeyHash` (two full values equal `0x221d7e8f…8ce5`; two are 46-hex prefixes of it). **Done:** four commit-pinned `.gitleaksignore` entries (commit `7c64da5`, separate); full-history gitleaks: 18 commits, no leaks; all other rules untouched. [FRONTEND_CHECKPOINT.md](docs/FRONTEND_CHECKPOINT.md) written (read order, data, gates) and indexed. **Not done:** backend code, tests, funded operation, key access, push. **Deferred gates preserved:** QCAI audit, `signArbitrary`, submission items. **Decisions (Proposed):** none. **Next proposed action:** owner states the frontend scope; then `frontend-ux`. **Stopped at the frontend start gate.**

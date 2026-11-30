@@ -20,7 +20,7 @@ Compatibility with QoreChain diana and the official kits; security (audited, min
 | QoreChain EVM kit | `@qorechain/evm` | 0.14.0 (**evaluated in G0C-08: NOT used**, stale precompile ABI, ADR-15) | Not a dependency; revisit only if a gate needs a non-precompile helper | — |
 | RPC client | viem | 2.58.x pinned | Small, typed, tree-shakable | ethers v6 (larger) |
 | CLI language | TypeScript + `tsx` | pin at G | Same language as the SDK | Python SDK (split toolchain) |
-| Frontend (**one page**, ADR-20) | Vite + React + TypeScript | pin at M | Static build, small, fast; no router needed | Next.js (SSR unnecessary), plain HTML (harder to maintain) |
+| Frontend (landing page + read-only console on hash routes; ADR-20 amended by owner directive 2026-11-30) | Vite 8.4.0 + React 19.3.1 + TypeScript 5.9.3 + viem 2.58.6 (read-only `eth_call`); exact pins in `frontend/package.json` | Static build, small, fast; no router needed | Next.js (SSR unnecessary), plain HTML (harder to maintain) |
 | Wallet (**optional add-on, ADR-20**) | QoreX via `window.qorex.native` + `@qorechain/qorex-types` 0.1.0; EVM provider for sends | only if the add-on ships | Official; `signArbitrary` is the PQ signing path (S-02). The MVP page needs no wallet; the CLI is the canonical signer | wagmi + RainbowKit + `@qorechain/qorex-rainbowkit` only if the EVM connector requires it |
 | Template | `create-qorechain-dapp` 0.14.0 | evaluate at M | Official scaffold; must be credited if used | — |
 | Frontend tests | Vitest + Testing Library | pin at M | Lightweight | Cypress/Playwright (heavy; E2E is a scripted checklist + small viem scripts) |
@@ -37,7 +37,7 @@ Explicitly **not used:** databases, servers, containers, indexers (The Graph etc
 | forge-std | MIT/Apache-2.0 | Credit |
 | QoreChain packages, workshop reference | Apache-2.0 | Credit; NOTICE if copying code (we reference, not copy) |
 | viem, React, Vite, Vitest | MIT | Credit |
-| Inter, JetBrains Mono | OFL-1.1 | Include licence with self-hosted fonts |
+| Space Grotesk, Geist, IBM Plex Mono (via `@fontsource` packages; replace Inter and JetBrains Mono, owner-approved 2026-11-30) | OFL-1.1 | Include licence with self-hosted fonts |
 | Lucide | ISC | Credit |
 | Project licence | **Apache-2.0 proposed (D-03)** | LICENSE file at root (HR-11) |
 

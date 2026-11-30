@@ -1,0 +1,56 @@
+# Log of recon2-2026-11-29.sh. The public guardian key hash is shortened (0x221d7e8f…8ce5) so that the secret scanner does not flag a public 32-byte value; nothing else is changed.
+== 2026-11-29T21:35:08Z clone HEAD=7ff3175 status=[]
+== account
+pending=17 latest=17
+"sequence":"17"
+balance={"balance":{"denom":"uqor","amount":"93600031"}}
+spent_uqor=493094
+    "state": "expired",
+    "found": true,
+    "openedHeight": "10989666",
+    "expiryHeight": "10989966",
+    "maxTxs": "5",
+    "usedTxs": "5",
+    "maxValueUqor": "721500",
+    "usedValueUqor": "721500",
+== receipts
+-- v1 tx=0x050b56213450ac231008d3c27bbc41f90e45d681ec9f61fe7f384a8eb450a19a
+ status 0x1 block 10989867 from 0x6807a9109dd5092926a6f67b7b7d08b9f1c95df8 to None contract 0xfa3ff4ff8972580f33604521b7de7a4e46fe11bc gasUsed 357972 effGasPrice 113000000000 fee_wei 40450836000000000 logs 1
+ code bytes=1287 nonce_of_tx=12 gasLimit=470000
+-- v2 tx=0x1b96a2c076f784222d459ba3a499b010a4f318b19654cc5afff2e96e1ba07800
+ status 0x1 block 10989873 from 0x6807a9109dd5092926a6f67b7b7d08b9f1c95df8 to None contract 0x77aabe4991e5eb31138bb9e1f0c0070666752cae gasUsed 475831 effGasPrice 113000000000 fee_wei 53768903000000000 logs 1
+ code bytes=1832 nonce_of_tx=13 gasLimit=620000
+-- malicious tx=0xe864b5b41391e2c9c100031c4d1d7746458d4651aeb3b15717c3b6471233e3e2
+ status 0x1 block 10989879 from 0x6807a9109dd5092926a6f67b7b7d08b9f1c95df8 to None contract 0x2e34f5fb1423dcf03a27698ee3efdd01894802e6 gasUsed 392141 effGasPrice 113000000000 fee_wei 44311933000000000 logs 1
+ code bytes=1445 nonce_of_tx=14 gasLimit=510000
+-- proxy tx=0x56eb4573b297b61aab7eafe776d86e9938c9a668f57ce2f794a60983f805d223
+ status 0x1 block 10989885 from 0x6807a9109dd5092926a6f67b7b7d08b9f1c95df8 to None contract 0xe7876d48e8ce79ab4063fc0a1f57a8c2ec279c29 gasUsed 655292 effGasPrice 113000000000 fee_wei 74047996000000000 logs 4
+ code bytes=1005 nonce_of_tx=15 gasLimit=860000
+-- lock tx=0x30c34b09dd8f2a2eca7d5a6bac944eff88c79710e7b3ea053335772228e5bf32
+ status 0x1 block 10989892 from 0x6807a9109dd5092926a6f67b7b7d08b9f1c95df8 to None contract 0xad95975e775a5a14fc068762de27cb7e93235d3f gasUsed 1597467 effGasPrice 113000000000 fee_wei 180513771000000000 logs 0
+ code bytes=6836 nonce_of_tx=16 gasLimit=2350000
+== configuration (getters)
+lock.guardian=0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e (want 0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e)
+lock.guardianKeyHash=0x221d7e8f…8ce5
+lock.proxy=0xe7876D48e8cE79Ab4063fc0A1F57a8C2EC279C29 (want 0xe7876D48e8cE79Ab4063fc0A1F57a8C2EC279C29)
+lock.proxyAdmin=0xC391f3DCD2f4a64328B148F65Ba5aE9b7069e4e3 (want 0xC391f3DCD2f4a64328B148F65Ba5aE9b7069e4e3)
+lock.expectedChainId=9800
+lock.status=false true true 1 true 2592 true 0 
+registry pqcKeyStatus(guardian)=true 1 true 
+proxy.version="1" owner=0x00000000000000000000000000000000de300001 totalDeposits=0 balance=0
+proxyAdmin.owner=0x6807A9109DD5092926a6F67b7B7d08b9F1c95Df8 (want deployer 0x6807A9109DD5092926a6F67b7B7d08b9F1c95Df8)
+impl slot=0x000000000000000000000000fa3ff4ff8972580f33604521b7de7a4e46fe11bc (want v1 0xFa3Ff4Ff8972580F33604521b7dE7a4e46fE11Bc)
+admin slot=0x000000000000000000000000c391f3dcd2f4a64328b148f65ba5ae9b7069e4e3 (want 0xC391f3DCD2f4a64328B148F65Ba5aE9b7069e4e3)
+== bytecode vs the pinned build
+v1 on-chain=0x844bc1f669debe07e4009018cfccaecf09e3b731fa318b5d4fb766c09f10e539 built=0x844bc1f669debe07e4009018cfccaecf09e3b731fa318b5d4fb766c09f10e539 MATCH
+v2 on-chain=0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8 built=0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8 MATCH
+malicious on-chain=0x724983826232ed31d9c68bd883f75c6f8f1051d66e49b0fdb1ba8f8791445652 built=0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 DIFF
+(proxy, lock, proxyAdmin carry immutables or are OZ-created: checked below by the sender's provenance and arming checks)
+== sender checks: arm plan rehearsal, throwaway folder (not run2)
+plan rc=0 6s
+plan written; expires at unix 1795988494. Window needed: 1 tx(s), 9000 uqor, targets [0xC391f3DCD2f4a64328B148F65Ba5aE9b7069e4e3]. Nothing was sent.
+{'schema': 'qorsentinel.demo-plan/v1', 'label': "DISPOSABLE DEMONSTRATION STACK. Not K2-gated. Single-operator trust assumption: every chain fact is one operator's claim.", 'phase': 'arm', 'chainId': '9800', 'deployer': '0x6807A9109DD5092926a6F67b7B7d08b9F1c95Df8', 'guardian': '0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e', 'guardianKeyHash': '0x221d7e8f…8ce5', 'maxFeePerGas': '150000000000', 'maxPriorityFeePerGas': '13000000000', 'planBlock': '...', 'notAfter': '1795988494', 'nonceStart': '17', 'txs': '...', 'window': '...'}
+window {'targets': ['0xC391f3DCD2f4a64328B148F65Ba5aE9b7069e4e3'], 'txs': '1', 'valueUqor': '9000', 'largestUqor': '9000'} txs [('arm', '17', '0xC391f3DCD2f4a64328B148F65Ba5aE9b7069e4e3', '60000', '0')]
+check rc=1 7s: error: window: window is expired
+run2 files: check-deploy.json env.sh guardian-fingerprint.json journal-deploy.jsonl plan-deploy.json record.json 
+== after 2026-11-29T21:36:44Z pending=17

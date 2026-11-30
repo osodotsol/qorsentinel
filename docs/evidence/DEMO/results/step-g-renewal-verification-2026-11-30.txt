@@ -1,0 +1,11 @@
+== verification (public data only)
+registry: registered=true algorithmId=1 possessionProven=true pkBytes=2592 keccak=0x221d7e8f44…8ce5
+record: schema=qorsentinel.upgrade-approval/v1 evmChainId=9800 lock=0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f proxy=0xe7876D48e8cE79Ab4063fc0A1F57a8C2EC279C29 implementation=0x77aabe4991e5eb31138BB9e1f0C0070666752cAe implementationCodehash=0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8 nonce=0 deadline=1796055865 guardianKeyHash=0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e6
+calldataHash=0x752cd5752757e0823aec4cfea77a95ae9673ba8a52bd26d9c1c6b509bd3d691c keccak(calldata) equal; signature 4627 bytes; message 461 bytes
+deadline 2026-11-30T16:24:25.000Z; lock/proxy/impl/codehash/nonce/chain expected: {"lock":true,"proxy":true,"implementation":true,"codehash":true,"nonce":true,"chain":true,"calldata":true,"guardian":true,"keyHash":true}
+offline check (SDK pqcVerify, message rebuilt from the fields, key from the registry): PASS
+chain pqcVerify(genuine signature): true
+chain pqcVerify(one nibble altered, negative control): false(0x0000000000)
+no secret fields: keys=schema,evmChainId,lock,proxy,implementation,implementationCodehash,calldata,calldataHash,nonce,deadline,guardian,guardianKeyHash,message,signature
+== state after: nonce pending=19 balance=93496641 lock.nonce=0
+deadline: 1796055865 2026-11-30T16:24:25.000Z

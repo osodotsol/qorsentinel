@@ -1,0 +1,32 @@
+== 2026-11-29T22:54:42Z clone HEAD=7ff3175 status=[]
+== arm receipt
+status 0x1 block 10994351 from 0x6807a9109dd5092926a6f67b7b7d08b9f1c95df8 to 0xc391f3dcd2f4a64328b148f65ba5ae9b7069e4e3 gasUsed 30000 effGasPrice 113000000000 fee_wei 3390000000000000n logs 1
+ log 0xc391f3dcd2f4a64328b148f65ba5ae9b7069e4e3 0x8be0079c53165914… 0x6807a9109dd5092926a6f67b7b7d08b9f1c95df8 0xad95975e775a5a14fc068762de27cb7e93235d3f
+tx nonce=18 gas=60000 to=0xC391f3DCD2f4a64328B148F65Ba5aE9b7069e4e3 value=0 input=0xf2fde38b000000000000000000000000ad95975e775a5a14fc068762de27cb7e93235d3f
+expected transferOwnership(0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f) calldata: 0xf2fde38b000000000000000000000000ad95975e775a5a14fc068762de27cb7e93235d3f
+== account
+pending=19 latest=19
+"sequence":"19"
+balance=93496641 spent_since_deploy=103390 spent_attempt2=596484 cumulative=696484
+    "state": "expired",
+    "found": true,
+    "openedHeight": "10994301",
+    "expiryHeight": "10994601",
+    "maxTxs": "1",
+    "usedTxs": "1",
+    "maxValueUqor": "9000",
+    "usedValueUqor": "9000",
+== ownership and lock
+proxyAdmin.owner=0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f (want lock 0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f)
+lock.status=true true true 1 true 2592 true 0 
+lock.guardian=0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e keyHash=0x221d7e8f44… nonce(proxy)=0
+impl slot=0x000000000000000000000000fa3ff4ff8972580f33604521b7de7a4e46fe11bc (want v1 0xFa3Ff4Ff8972580F33604521b7dE7a4e46fE11Bc)
+admin slot=0x000000000000000000000000c391f3dcd2f4a64328b148f65ba5ae9b7069e4e3
+proxy.version="1" owner=0x00000000000000000000000000000000de300001 totalDeposits=0 balance=0
+registry guardian key: true 1 true 
+== arm journal vs chain
+{"event":"arm-checks-passed","block":"10994342"}
+{"step":"arm","event":"sending","hash":"0xe153fa4a07761887003e23e2320aa277305eefd6f4ae38e99d891ca4f35aabad","nonce":"18"}
+{"step":"arm","event":"mined","hash":"0xe153fa4a07761887003e23e2320aa277305eefd6f4ae38e99d891ca4f35aabad","block":"10994351","status":"1"}
+{"event":"armed","hash":"0xe153fa4a07761887003e23e2320aa277305eefd6f4ae38e99d891ca4f35aabad","block":"10994352"}
+run2: arm.json check-arm.json check-deploy.json env.sh guardian-fingerprint.json journal-arm.jsonl journal-deploy.jsonl plan-arm.json plan-deploy.json record.json 

@@ -2,13 +2,13 @@
 
 ## Active milestone
 
-**2026-11-28: demonstration deploy attempt 1 stopped before any creation (`fetch failed` in a pre-send read); 0.1 QOR spent (window fee); window expired; nothing deployed.** Reconciliation: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md). One attempt and 3.9 QOR remain; not authorised.
+**2026-11-29: attempt 2 ARMED (ProxyAdmin owned by the lock; five contracts nonces 12–16; A-06 holds; 596,484 uqor spent in attempt 2, 696,484 cumulative; reconciled read-only). Guardian approval re-signed 2026-11-30 12:26 UTC (first one expired 01:07:58; new deadline **2026-11-30 16:24:25 UTC**, plan before 15:54:25; renewed 14:24). Scenarios passed 2026-11-30 14:38 (8/8 reconciled); LV-08 `refused-by-window`; evidence file 9/9; backend complete (2026-11-30 15:05).** 2026-11-28: demonstration deploy attempt 1 stopped before any creation (`fetch failed` in a pre-send read); 0.1 QOR spent (window fee); window expired; nothing deployed.** Reconciliation: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md). One attempt and 3.9 QOR remain; not authorised.
 
 **Sender read retries, round-2 remediation, round 3 and round 4: Codex round-4 review passed (relayed by the owner, 2026-11-29); both Medium findings closed.** Approved by the owner for the disposable testnet demonstration only; package challenges 1–7 accepted as limitations; `httpStatus` Info open, non-blocking ([review record](docs/reviews/README.md), [round-4 package](docs/reviews/2026-11-29-SENDER-round4-package.md)). Committed locally (see session log).
 
 **Disposable demonstration stack (ADR-22): live-sending capability and all scenarios implemented, tested locally, self-reviewed before deployment in two rounds (2026-11-28, no Medium or higher; DR-01…DR-07 fixed, DR-08 accepted) and committed locally; nothing sent.** Exact live commands: [review](docs/reviews/2026-11-28-DEMO-live.md#exact-live-commands-none-run-each-funded-line-needs-the-owners-approval). The dry-run sender and the INV-20/ADR-22 scoping are committed (`c3a8673`; no remote). K2 is unchanged except that its plan now rejects the demonstration marker; it stays unreviewed independently and unused. Evidence and live steps: [DEMO](docs/evidence/DEMO/README.md).
 
-Authorised scope for the next session: **none.** Owner decision needed: attempt 2 (separate authorisation of each funded step), on the fresh read-only checks in the latest session log.
+Authorised scope for the next session: **none.** Proposed: frontend implementation; owner decisions on QCAI access (G0C-15) and the QoreX `signArbitrary` check.
 
 ## Key dates (UTC)
 Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov feature-freeze deadline was removed (owner directive 2026-11-29): smart-contract functionality is frozen; essential tooling fixes, frontend development, integration, auditing and submission preparation remain permitted; all mandatory security gates still apply.
@@ -26,8 +26,133 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 | Requirements / architecture / threat model | Proposed, **revised 2026-11-26** for QS-F01…F07; not approved. INV-19 accepted by owner directive; INV-20 accepted 2026-11-26 and extended with the K2 gates 2026-11-27 (owner directive); ADR statuses: see DECISIONS |
 | Review remediation (milestones D/E/F) | **Approved by the owner 2026-11-26** (SG-1 conditional): ADR-17…20, INV-19/20, D-10/11 accepted; D-12 deferred (exit mechanism not built; permanent key-loss and rotation limits to be disclosed) |
 | Milestone G scaffold | **Complete** (see session log 2026-11-26 G); no product code |
-| Code | Demonstration live sending and scenarios with review fixes DR-01…DR-07 (`6837b94` and its successor); no `contracts/src` change since H5 |
+| Code | Backend complete: contracts unchanged since SG-2; demonstration sender with review fixes; live scenarios and LV-08 passed on diana 2026-11-30 (evidence file 9/9) |
 | Git repository | Local, branch `main`, 14 commits, no remote |
+
+## Session log — 2026-11-30 (Claude Code, Sonnet 5.5): LV-08 reconciled; evidence validated; backend complete
+
+**Owner-run:** S3/S4 → `refused-by-window`. **Agent, read-only:** reconciliation, evidence validation. **Not done:** any funded operation, broadcast, key access, contract/tool code change, general testing.
+
+| Check (actual, 15:05 UTC) | Tier | Result |
+|---|---|---|
+| LV-08: recognised window refusal; hash not on chain; nonce 29 unused; state unchanged; window live 0/1 | T3 read-only | as expected; not classified beyond what the sender recognised |
+| `demo-evidence.json`: 9/9 matched, `passed`, public fields only | T3 / file check | valid; copied to [demo-evidence-diana-2026-11-30.json](docs/evidence/DEMO/demo-evidence-diana-2026-11-30.json) |
+| **Expenditure** | T3 | LV-08 phase **100,000 uqor**; balance **93,088,800**; attempt 2 **1,004,325** of 1,800,000; cumulative **1,104,325** of 4,000,000; floor margin 795,675 |
+
+**Delivered:** [BACKEND_HANDOFF.md](docs/BACKEND_HANDOFF.md) (addresses, ABIs, integration, results, accurate review wording, limitations, deferred gates, frontend start); README status corrected (it still said nothing was deployed); SCHEMA.md pointer. **Deferred mandatory gates (not run):** QCAI two-stage audit (G0C-15), QoreX `signArbitrary` (G0C-17), final submission items. **Decisions (Proposed):** none. **Unresolved:** `httpStatus` Info; the sender's recognition of the window refusal rests on a rebuilt description, not the endpoint's text; the LV-08 window stays live until it expires.
+
+**Pre-commit scan:** gitleaks on the staged files found 4 `generic-api-key` hits, all the public `guardianKeyHash` (keccak of the guardian's public key) in the new evidence files; no secret. **Decision (Proposed, owner):** add commit-pinned `.gitleaksignore` entries or accept the findings before any CI history scan (not done by me).
+
+**Next proposed action:** frontend implementation (`frontend-ux` skill), reading the evidence file; owner to decide on QCAI access (G0C-15) and the `signArbitrary` check. **Stopped at the frontend start gate.**
+
+## Session log — 2026-11-30 (Claude Code, Sonnet 5.5): S3/S4 authorised; commands presented; handoff drafted
+
+**Owner authorisation:** S3 (LV-08 window) and S4 (LV-08) on the disposable stack only, max 104,501 uqor plus one conditional emergency close (100,000); floors, 150 gwei cap, abort conditions kept; never retry broadcasts; an unrecognised refusal is not to be classed as enforcement. The owner runs the commands. **Done (agent):** the commands re-presented; [BACKEND_HANDOFF.md](docs/BACKEND_HANDOFF.md) drafted from read-only data (addresses from `record.json`, ABI from the pinned build, §4 results; **§5 LV-08/evidence pending**). **Not done:** S3, S4, evidence generation (awaiting execution), key access, code change, commit. **Next:** owner runs S3/S4 and the evidence command; agent reconciles read-only, validates the evidence file, completes §5, updates this file.
+
+## Session log — 2026-11-30 (Claude Code, Sonnet 5.5): scenarios passed; reconciled; LV-08 prepared
+
+**Owner-run:** S1/S2 → `scenarios: passed`. **Agent, read-only:** reconciled all eight transactions and the final state against receipts and chain. **Not done:** broadcast, key access, code change, commit.
+
+| Check (actual, 14:48–14:51 UTC) | Tier | Result |
+|---|---|---|
+| Eight transactions (nonces 20–27, blocks 11033511–11033615): D0 and LV-02 status 1; LV-03…07, LV-10 status 0 with the expected errors; state unchanged by every revert | T3 read-only | all as expected; no resend |
+| LV-02: V1→V2 with the genuine approval relayed by the deployer | T3 | implementation V2, code hash equal, `version` "2", lock nonce 1, cap 1e18; lock green, owns ProxyAdmin |
+| Window | T3 | `tx-limit` 8/8, 529,000/529,000 |
+| **Expenditure** | T3 | **307,841 uqor**; balance 93,188,800; attempt 2 **904,325** of 1,800,000; cumulative **1,004,325** of 4,000,000; floor margin 895,675 |
+| LV-08 window dry run | T3 read-only | 300 blocks, 1 tx, 4,501, lock only, seq 28, no warning |
+
+Record: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md#scenarios-run-passed-reconciled-read-only-2026-11-30-1448-1451-utc). **Decisions (Proposed):** none. **Unresolved:** LV-08's refusal untested on diana; `httpStatus` Info; D0 deposit stays in the vault; evidence uncommitted. **Next proposed action:** owner authorises S3 and S4 (LV-08), then the evidence step. **Stopped at the LV-08 authorisation gate.**
+
+## Session log — 2026-11-30 (later): approval renewed; S1/S2 re-authorised
+
+Reconciled read-only (unchanged), renewed step G (new `approval.json`, SHA-256 `94521ec4…6d6f`, deadline **16:24:25 UTC**, plan before **15:54:25**), verified offline (PASS) and on chain (true; control false), pre-flight and timing as required. Owner re-authorised S1/S2 on it; LV-08 not authorised. Nothing sent. Record: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md#approval-renewed-2026-11-30-1423-1427-utc-offline-signing-nothing-sent-s1s2-re-authorised). **Next:** owner runs S1/S2. **Stopped before broadcasting.**
+
+## Session log — 2026-11-30 (Claude Code, Sonnet 5.5): approval expired; step G repeated
+
+**Owner authorisation:** read-only reconciliation; repeat step G (TTL 7,200 s) only if still armed on V1, lock nonce 0, no scenario transaction; verify offline and on chain with the negative control; refresh pre-flight and timing. **Not done:** broadcast, funded operation, code change, S1 onward, commit. No secret printed or stored. Record: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md#approval-expired-step-g-repeated-2026-11-30-1225-1229-utc-offline-signing-nothing-sent).
+
+| Check (actual, 12:25–12:29 UTC) | Tier | Result |
+|---|---|---|
+| Reconciliation: armed on V1, ProxyAdmin owned by the lock, lock nonce 0, nonce 19 = 19 = sequence 19, balance 93,496,641, window `expired` | T3 read-only | as required; no scenario sent |
+| New approval signed offline (text reviewed first without `--yes`); offline check | T2 | PASS |
+| Chain `pqcVerify` eth_call; altered-nibble control | T3 read-only | true; false |
+| Scenario pre-flight and timing (plan 5.4–6.3 s, check set 3.9–4.8 s, 0 failures, 0 retries) | T3 read-only | all required values met; state after signing unchanged |
+
+**Approval:** `run2/approval.json` (not in the repository; SHA-256 `f5994513…6087`), deadline **2026-11-30 14:26:30 UTC**; scenarios plan before **13:56:30 UTC**; the expired one is kept as `approval-1-expired-20261130T0107Z.json`. **Decisions (Proposed):** none. **Unresolved:** as before. Evidence uncommitted. **Next proposed action:** owner runs S1/S2 (authorised 29 Nov; confirm it still stands, as the approval is new) from the record; LV-08 (S3/S4) not authorised. **Stopped before S1.**
+
+## Session log — 2026-11-29/30 (Claude Code, Sonnet 5.5): step G, genuine guardian approval
+
+**Owner authorisation:** step G only: read the guardian key file, sign the V1 → V2 approval offline, TTL 7,200 s, verify, record public evidence. **Done:** the reviewed `npm run approve` run once (text reviewed first without `--yes`, before the key was opened). **Not done:** broadcast, funded operation, code change, scenarios, commit. No secret printed or stored.
+
+| Check (actual, 23:07 UTC) | Tier | Result |
+|---|---|---|
+| Fingerprint; chain 9800; lock, proxy, V2, V2 code hash, calldata `initializeV2(1e18)`, lock nonce 0, guardian, key hash | T3 read-only | all equal to the stack |
+| Signature, offline (key from the registry, message rebuilt) | T2 | PASS |
+| Signature, chain `pqcVerify` eth_call; altered-nibble control | T3 read-only | true; false |
+| State after | T3 read-only | nonce 19, balance 93,496,641, lock nonce 0 (nothing sent) |
+
+**Approval:** `run2/approval.json` (not in the repository; SHA-256 `d5dfe996…77c6`), deadline **2026-11-30 01:07:58 UTC**. The scenarios plan must be made before **00:37:58 UTC** (1,800 s margin rule) and LV-02 must be mined before 01:07:58. If it lapses, repeat step G. Record: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md#step-g-genuine-guardian-approval-for-v1--v2-2026-11-29-2307-utc-offline-signing-nothing-sent). A flaw in my own verification script (wrong ABI order, fixed) is noted there.
+
+**Decisions (Proposed):** none. **Unresolved:** as before (`httpStatus` Info; scenario behaviour untested on diana; D0 deposit stays in the vault). Evidence uncommitted.
+
+**Owner authorisation (later):** S1 and S2 only (LV-08 not authorised); pre-flight passed 23:11–23:13 UTC (approval 6,877 s left, lock nonce 0, window dry run exact, timing thresholds met). **Next proposed action:** owner runs S1/S2 from the record, then decides on S3/S4 (LV-08). Commands are in the record. **Stopped at the scenario execution approval gate.**
+
+## Session log — 2026-11-29 (Claude Code, Sonnet 5.5): attempt 2 armed; reconciliation; scenarios prepared
+
+**Owner-run:** arming (A1 window, A2 transfer) on `7ff3175`: `armed`. **Agent, read-only:** reconciliation and preparation of the guardian approval and scenarios. **Not done:** key access, signing, broadcast, code change, commit.
+
+| Check (actual, 22:54 UTC) | Tier | Result |
+|---|---|---|
+| Arm tx `0xe153fa4a…abad` (nonce 18, block 10994351) | T3 read-only | status 1; input byte-identical to `transferOwnership(lock)`; one `OwnershipTransferred(deployer → lock)` log; 30,000 gas |
+| ProxyAdmin owner; `lock.status()` | T3 read-only | the lock; all true, algorithm 1, key 2592 B, `keyMatchesPin` true, nonce 0 |
+| Proxy; registry key; nonce; window | T3 read-only | still V1, version "1", no deposit; registered; 19 = 19 = sequence 19; `expired`, 1/1 used |
+| ARM-1…8b before; ARM-1…8, 10, 11 after | T3 (sender's own) | all passed (`arm.json`) |
+| **Expenditure** | T3 | arming **103,390 uqor** (100,000 + 3,390); balance 93,496,641; attempt 2 **596,484** of 1,800,000; cumulative **696,484** of 4,000,000 |
+
+**Prepared** ([record](docs/evidence/DEMO/live-prep-2026-11-28.md#attempt-2-armed-2026-11-29-2244-2245-utc-run-reconciled-read-only-2254-utc)): expected outcomes per scenario, budget (worst case after scenarios 92,867,641, after LV-08 92,763,140, with an emergency close 92,663,140: all above the 92,293,125 floor), timing (about 2–3 min estimated against a 900 s plan life; not measured on diana), commands in order, authorisation table. Proposed: approval TTL 7,200 s (the older list had 14,400). Window sequence: the scenarios window takes nonce 19, scenarios 20–27, LV-08 window 28, LV-08 29.
+
+**Decisions (Proposed):** the 7,200 s approval TTL. **Unresolved:** `httpStatus` Info; scenario broadcasts, mined reverts and LV-08's refusal untested on diana; the D0 deposit (0.01 QOR) stays in the vault. Evidence uncommitted.
+
+**Next proposed action:** owner authorises step G (guardian key read, offline signing; not funded), then S1/S2 and S3/S4 separately. **Stopped at the guardian approval gate.**
+
+## Session log — 2026-11-29 (Claude Code, Sonnet 5.5): attempt 2 deployed; reconciliation; arming prepared
+
+**Owner-run:** attempt 2 (authorised on `7ff3175`): window opened and the five creations sent by the owner; result `deployed; the demonstration record was written`. **Agent, read-only:** reconciliation and arming preparation. **Not done:** key access, signing, broadcast, code change, commit.
+
+| Check (actual, 21:35–21:45 UTC) | Tier | Result |
+|---|---|---|
+| Five receipts, nonces 12–16, blocks 10989867–10989892 | T3 read-only | all status 1, from the deployer, addresses = record = plan |
+| Lock constructor config, proxy and ProxyAdmin state, registry key | T3 read-only | all as planned; proxy at V1, ProxyAdmin owned by the deployer, `totalDeposits` 0, balance 0 |
+| Runtime bytecode | T3 read-only | v1, v2, MaliciousV2 equal the build pins; lock and OZ contracts pass ARM-3/ARM-4 |
+| **A-06** | T3 | **holds**: the lock's creation (constructor key-pin check) mined with status 1; first live observation (source and receipt, no trace) |
+| `checkDemoStack` (ARM-1…ARM-8b, hash-bound reads) on the live stack, 3 runs | T3 read-only | passed; 4.7–5.1 s parallel, 9.9–10.4 s sequential; 0 retries |
+| Window; account | T3 read-only | `expired`, 5/5 used; nonce 17 = sequence 17 |
+| **Expenditure** | T3 | **493,094 uqor** (100,000 window + 393,094 creations); balance 93,600,031; attempt 2 floor margin 1,306,906; cumulative with attempt 1 **593,094 of 4,000,000** |
+
+**Record:** [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md#attempt-2-deployed-2026-11-29-about-2055-2057-utc-run-reconciled-read-only-2135-2145-utc) (tables, arming plan, timing, commands, authorisation table). Rehearsal arm plan discarded (real one starts at nonce 18).
+
+**Decisions (Proposed):** none. **Unresolved:** `httpStatus` Info; arming figures are measured on this stack (60 s limit, about 5 s used) but the live `send` itself is untested; scenarios and LV-08 not timed. Evidence uncommitted.
+
+**Owner authorisation (2026-11-29, later):** arming for the disposable demonstration only: A1 open the scoped arm window (max 0.1 QOR), A2 irreversible ProxyAdmin transfer to the verified lock (max 0.009 QOR), one emergency close (0.1 QOR) under the documented conditions; balance floor, 150 gwei cap, freshness and all arming checks kept; never retry broadcasts. **Guardian approval and scenarios not authorised.** The owner runs the commands.
+
+**Next proposed action (superseded by the line above):** owner decides on arming: A1 (open the arm window, 0.1 QOR + 9,000 uqor reserve) and A2 (arm; **irreversible**, hands the ProxyAdmin to the lock) are separate authorisations. **Stopped at the arming approval gate.**
+
+## Session log — 2026-11-29 (Claude Code, Opus 5.5): attempt 2 prepared, final pre-flight
+
+**Owner approval:** prepare attempt 2 on `7ff3175` (disposable testnet demonstration only), fresh `run2`, existing guardian attestation, 1.8 QOR attempt limit; bounded read-only retries; never retry broadcasts. **Not done:** key access (file modes only), signing, broadcast.
+
+**Done:** `~/qorsentinel-demo/run2` created (`env.sh`, copy of the public fingerprint file). Commands and separate funded-step authorisations: [live preparation](docs/evidence/DEMO/live-prep-2026-11-28.md#attempt-2-preparation-and-final-pre-flight-2026-11-29-2020-2026-utc-read-only).
+
+| Check (actual, 20:20–20:26 UTC) | Tier | Result |
+|---|---|---|
+| Clone, pins, fingerprint | static / T3 read-only | `7ff3175` clean; pins match; `MATCH` |
+| Nonce, balance, gas, clock, network | T3 read-only | 11 = 11 = sequence 11; 94093125 uqor; 112.5 gwei; synchronised (1–3 s); 9800, anchor matches |
+| Previous window; dry run | T3 read-only | `expired` (expiry 10917145); 300 / 5 / 721500 / unscoped / seq 11 |
+| HTTPS 30 requests; five timing rounds | T3 read-only | 0 failures (slowest 6.2 s); plan 5.3–18.9 s, check set 3.2–**16.6** s, arming proxy 4.8–7.5 s; 0 read failures, 0 retries; **GO thresholds met in 4 of 5 rounds**; slowest-case margin about 130 s of 300 (deploy), 36 s of 60 (arming) |
+
+**Owner authorisation (2026-11-29, later):** attempt 2 on `7ff3175`: open one 300-block deploy window (max 0.1 QOR), deploy five contracts (max 0.7215 QOR, nonces 12–16), one emergency close only under the documented conditions (max 0.1 QOR). Conditional on a clean final pre-flight and both timing rounds passing; 150 gwei cap, 1.8 QOR attempt budget and 92.293125 QOR floor kept; bounded read-only retries only, never broadcasts. **Arming and scenarios not authorised.** The owner runs the commands; the agent does not touch keys.
+
+**Proposed:** open only if two timing rounds just before opening meet the thresholds (step 1b). **Next:** owner authorises funded operation 1 (window open); deploy `send` and an emergency close are separate authorisations. Evidence uncommitted. **Stopped before key access, signing or broadcast.**
 
 ## Session log — 2026-11-29 (Claude Code, Opus 5.5): round-4 approval, commit, attempt-2 readiness checks
 
@@ -36,6 +161,21 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 **Recorded:** [review record](docs/reviews/README.md) and the [round-4 package](docs/reviews/2026-11-29-SENDER-round4-package.md) header (verdict relayed by the owner; Codex's written report is not in the repository). Accepted for the demonstration only: package challenges 1–7. Open, non-blocking Info: `httpStatus` (challenge 8).
 
 **Pre-commit checks:** the DEMO manifest lacked `build.ts`, `bound.ts` and `bound.test.ts` (my omission in round 4): added, 46 lines, verifies. Gitleaks on the 38 changed files: only the known commit-pinned `DEPLOYMENT.md:12` false positive. No code changed after the review.
+
+**Commit `7ff3175`** (38 files, local, no push). **Clone** `~/qorsentinel-run` fast-forwarded `068b66c` → `7ff3175`: clean, identical to the committed tools tree, no contract or package change, pins match, typecheck clean, `bound`/`retry` unit 29/29.
+
+| Check (actual, 20:06–20:11 UTC) | Tier | Result |
+|---|---|---|
+| DNS 60 lookups, HTTPS 30 requests; clock; chain, anchor, fees | T3 read-only | 0 failures (slowest 1.9 s); synchronised, 2–5 s ahead; 9800, anchor matches, 112.5 gwei |
+| Deployer, guardian, window | T3 read-only | nonce 11 = sequence 11, 94093125 uqor; fingerprint `MATCH`; attempt-1 window `expired`; deploy-window dry run as planned |
+| CLI rehearsal (throwaway folder) | T3 read-only | `plan` 10 s; `check` 8 s, stops at `window is expired` as expected |
+| Five timing rounds, committed modules with retries | T3 read-only | plan 4.4–6.6 s, check set 3.6–4.8 s, post-creation reads 1.4–2.2 s, **arming proxy (36 hash-bound/provenance reads) 3.8–6.4 s**; 0 read failures, 0 retries |
+
+**Margin** ([readiness](docs/evidence/DEMO/live-prep-2026-11-28.md#attempt-2-readiness-2026-11-29-2006-2011-utc-read-only)): deploy transaction 5 starts about 80–88 s after the plan's block, leaving about 210 s of the 300 s plan life (11–28 Nov slowest: about 25 s). Arming is about 11 s of its 60 s. The review's GO thresholds are met in 5 of 5 rounds. **Sufficient on these measurements.** Not measured: broadcast and inclusion (5 s assumed); the arming figure is a proxy (no stack on diana); scenarios and LV-08 were not timed; conditions on 28 Nov were much slower, so the pre-flight must be repeated just before opening.
+
+**Decisions (Proposed):** none new. **Unresolved:** the `httpStatus` Info; the probe's window-wording expectation (probe only, not sender code). Readiness evidence and these notes are **uncommitted** (the commit was of the reviewed changes).
+
+**Next proposed action:** owner decides on attempt 2. Each funded step needs its own authorisation: window open, deploy `send`, and an emergency close if needed. Repeat the pre-flight immediately before. **Stopped at the funded-operation approval gate.**
 
 ## Session log — 2026-11-29 (Claude Code, Opus 5.5): review round 4
 

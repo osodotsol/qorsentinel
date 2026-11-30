@@ -1,0 +1,38 @@
+old approval renamed (sha f5994513)
+codehash=0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8
+== 2026-11-30T14:24:05Z text only (no --yes, stdin not a terminal): key must not be opened
+----- you are about to authorise exactly this -----
+QorSentinel UpgradeLock v1
+action: upgrade
+evm-chain-id: 9800
+lock: 0xad95975e775a5a14fc068762de27cb7e93235d3f
+proxy: 0xe7876d48e8ce79ab4063fc0a1f57a8c2ec279c29
+implementation: 0x77aabe4991e5eb31138bb9e1f0c0070666752cae
+implementation-codehash: 0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8
+calldata-keccak256: 0x752cd5752757e0823aec4cfea77a95ae9673ba8a52bd26d9c1c6b509bd3d691c
+nonce: 0
+deadline: 1796055852
+---------------------------------------------------
+calldata: 0x5b4e128c0000000000000000000000000000000000000000000000000de0b6b3a7640000
+deadline (UTC): 2026-11-30T16:24:12.000Z
+error: not a terminal: review the text, then pass --yes
+exit=1 approval.json exists: no
+---- signing run ----
+== 2026-11-30T14:24:18Z STEP G (repeat): sign offline, nothing sent
+approve exit=0
+----- you are about to authorise exactly this -----
+QorSentinel UpgradeLock v1
+action: upgrade
+evm-chain-id: 9800
+lock: 0xad95975e775a5a14fc068762de27cb7e93235d3f
+proxy: 0xe7876d48e8ce79ab4063fc0a1f57a8c2ec279c29
+implementation: 0x77aabe4991e5eb31138bb9e1f0c0070666752cae
+implementation-codehash: 0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8
+calldata-keccak256: 0x752cd5752757e0823aec4cfea77a95ae9673ba8a52bd26d9c1c6b509bd3d691c
+nonce: 0
+deadline: 1796055865
+---------------------------------------------------
+calldata: 0x5b4e128c0000000000000000000000000000000000000000000000000de0b6b3a7640000
+deadline (UTC): 2026-11-30T16:24:25.000Z
+signed and self-verified. This record contains no secret.
+approval.json: 644 10942 bytes sha256=94521ec4…6d6f

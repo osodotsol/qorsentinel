@@ -1,0 +1,40 @@
+== 2026-11-29T20:20:52Z final pre-flight, attempt 2 (read-only)
+clone HEAD=7ff31753c2e71fd53ad587b7fb51831a87a520f8 status=[] changes-since-7ff3175=[]
+Compiler run successful!
+the local build matches the pins
+MATCH: registry key of 0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e equals 0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5
+chainId=9800 anchor=0x422f29e96ffa0571cea889ec71e197bfdbb4472f9720f3129b9d98dabc27bf30
+pendingNonce=11 latestNonce=11
+"sequence":"11"
+balance={"balance":{"denom":"uqor","amount":"94093125"}}
+gasPrice=112500000000 baseFee=100000000000
+wsl-head=1s
+wsl-head=3s
+wsl-head=3s
+System clock synchronized: yes
+    "state": "expired",
+    "found": true,
+    "expiryHeight": "10917145",
+window status 4s
+== window open, DRY RUN (no --broadcast)
+dryRun true blocks 300 maxTxs 5 maxValue 721500 targets [] seq 11 bal 94093125 warnings ["UNSCOPED window: any recipient and contract creation. Close it right after deploying"]
+== network timing: 3 hosts x 10 HTTPS requests
+https://evm-testnet.qore.host failures=0/10 slowest=3.011866s
+https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/node_info failures=0/10 slowest=6.220583s
+https://rpc-testnet.qore.host/status failures=0/10 slowest=1.805498s
+== timing rounds (committed modules)
+setup: contract 0x55368af1c12589083a036d8f9b85d7b89da369bf, 5 distinct provenance txs, concurrency 6
+== round 1 2026-11-29T20:23:58.054Z
+  RESULT plan=18.9s checks=7.5s postReads=2.3s arming=6.6s newFailures=1
+== round 2 2026-11-29T20:24:33.899Z
+  RESULT plan=7.5s checks=5.4s postReads=1.4s arming=7.5s newFailures=1
+== round 3 2026-11-29T20:24:55.629Z
+  RESULT plan=10.0s checks=16.6s postReads=2.9s arming=4.8s newFailures=1
+== round 4 2026-11-29T20:25:29.983Z
+  RESULT plan=5.4s checks=3.2s postReads=1.9s arming=7.4s newFailures=1
+== round 5 2026-11-29T20:25:48.003Z
+  RESULT plan=5.3s checks=3.6s postReads=1.4s arming=5.5s newFailures=1
+TOTAL failures=5 retries/failed-read log entries=0
+== after 2026-11-29T20:26:03Z: pendingNonce=11
+run2: env.sh guardian-fingerprint.json 
+key files (mode only): 600 ~/qorsentinel-keys/deployer.json 600 ~/qorsentinel-keys/guardian.json 

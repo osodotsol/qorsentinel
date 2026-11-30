@@ -1,0 +1,40 @@
+== journal-lv08 (public)
+{"step":"lv08","event":"sending","hash":"0x50fcc9be0f0ea8774c1622fbab205b85fef6c9681426116a7617c45d35538816","nonce":"29"}
+{"step":"lv08","event":"refused-by-window","hash":"0x50fcc9be0f0ea8774c1622fbab205b85fef6c9681426116a7617c45d35538816"}
+{"event":"result","result":{"meta":{"schema":"qorsentinel.demo-run/v1","phase":"lv08","tier":"T3","commit":"7ff31753c2e71fd53ad587b7fb51831a87a520f8","utc":"2026-11-30T15:04:23.452Z","source":"https://evm-testnet.qore.host","lock":"0xAd95975E775A5a14Fc068762DE
+== evidence
+keys schema,label,trust,tier,commit,utc,source,chainId,stack,arming,calls,scenarios,finalState,summary
+{}
+schema string
+label string
+trust string
+tier string
+commit string
+utc string
+source string
+chainId string
+stack object
+arming object
+calls array[4]
+scenarios array[9]
+finalState object
+summary object
+secret-ish words: []
+ids: ["D0:true","LV-03:true","LV-04:true","LV-05:true","LV-06:true","LV-02:true","LV-10:true","LV-07:true","LV-08:true"]
+== schema doc
+1:# Demonstration evidence file (`qorsentinel.demo-evidence/v1`)
+9:| `schema` | `qorsentinel.demo-evidence/v1` |
+schema = "qorsentinel.demo-evidence/v1"
+label = "DISPOSABLE DEMONSTRATION STACK. Not K2-g…(121)"
+trust = "Single operator: every chain fact is one…(118)"
+tier = "T3"
+commit = "7ff31753c2e71fd53ad587b7fb51831a87a520f8"
+utc = "2026-11-30T15:05:29.769Z"
+source = "https://evm-testnet.qore.host"
+chainId = "9800"
+summary = {"total":9,"matched":9,"notRun":[],"result":"passed"}
+stack {"deployer":"0x6807A9109DD5092926a6F67b7B7d08b9F1c95Df8","guardian":"0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e","guardianKeyHash":"0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5","proxy":"0xe7876D48e8cE79Ab4063fc0A1F57a8C2EC279C29","proxyAdmin":"0xC391f3DCD2f4a64328B148F65Ba5aE9b7069e4e3","lock":"0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f","implementations":{"v1":"0xFa3Ff4Ff8972580F33604521b7dE7a4e46fE11Bc","v2":"0x77aabe4991e5eb31138BB9e1f0C0070666752cAe","malicious":"0x2E34f5fB1423DCf03a27698eE3efdD01894802e6"},"creationTxs":{"v1":"0x050b56213450ac231008d3c27bbc41f90e45d681ec9f61fe7f384a8eb450a19a","v2":"0x1b96a2c076f784222d459ba3a499b010a4f318b19654cc5afff2e96e1ba0780
+arming {"txHash":"0xe153fa4a07761887003e23e2320aa277305eefd6f4ae38e99d891ca4f35aabad","checksBefore":["ARM-1 (deployment)","ARM-2 (deployment)","ARM-3 (deployment)","ARM-4 (deployment)","ARM-5 (deployment)","ARM-6 (deployment)","ARM-7 (deployment)","ARM-8 (deployment)","ARM-8b (deployment)"],"checksAfter":["ARM-1 (after transfer)","ARM-2 (after transfer)","ARM-3 (after transfer)","ARM-4 (after transfer)","ARM-5 (after transfer)","ARM-6 (after transfer)","ARM-7 (after transfer)","ARM-8 (after transfer)"
+calls LV-01-offline:true LV-01:true LV-01-negative:true LV-09:true
+finalState {"implementation":"0x77aabe4991e5eb31138BB9e1f0C0070666752cAe","implementationCodehash":"0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8","version":"2","initializedVersion":"2","lockNonce":"1","proxyAdminOwner":"0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f","vaultOwner":"0x00000000000000000000000000000000de300001","totalDeposits":"10000000000000000","vaultBalanceWei":"100000000000
+distinct field names: schema label trust tier commit utc source chainId stack.deployer stack.guardian stack.guardianKeyHash stack.proxy stack.proxyAdmin stack.lock stack.implementations.v1 stack.implementations.v2 stack.implementations.malicious stack.creationTxs.v1 stack.creationTxs.v2 stack.creationTxs.malicious stack.creationTxs.proxy stack.creationTxs.lock arming.txHash arming.checksBefore.0 arming.checksBefore.1 arming.checksBefore.2 arming.checksBefore.3 arming.checksBefore.4 arming.checksBefore.5 arming.checksBefore.6 arming.checksBefore.7 arming.checksBefore.8 arming.checksAfter.0 arming.checksAfter.1 arming.checksAfter.2 arming.checksAfter.3 arming.checksAfter.4 arming.checksAfter.5 arming.checksAfter.6 arming.checksAfter.7 arming.checksAfter.8 arming.checksAfter.9 calls.id calls.title calls.expected calls.actual calls.matches calls.block scenarios.id scenarios.title scenarios.actor scenarios.expected.outcome scenarios.actual.outcome scenarios.actual.txHash scenarios.actual.block scenarios.actual.gasLimit scenarios.actual.gasUsed scenarios.actual.effectiveGasPriceWei scenarios.actual.feeWei scenarios.simulation.outcome scenarios.stateBefore.implementation scenarios.stateBefore.implementationCodehash scenarios.stateBefore.version scenarios.stateBefore.initializedVersion scenarios.stateBefore.lockNonce scenarios.stateBefore.proxyAdminOwner scenarios.stateBefore.vaultOwner scenarios.stateBefore.totalDeposits scenarios.stateBefore.vaultBalanceWei scenarios.stateBefore.depositCap scenarios.stateAfter.implementation scenarios.stateAfter.implementationCodehash scenarios.stateAfter.version scenarios.stateAfter.initializedVersion scenarios.stateAfter.lockNonce scenarios.stateAfter.proxyAdminOwner scenarios.stateAfter.vaultOwner scenarios.stateAfter.totalDeposits scenarios.stateAfter.vaultBal

@@ -1,0 +1,30 @@
+== 2026-11-30T12:26:50Z pre-flight for S1/S2 (read-only)
+approval deadline 1796048790 (2026-11-30T14:26:30Z): remaining 7180 s; plan must be made with >1800 s left (latest plan time 13:56:30 UTC); S2 itself must finish before the deadline
+approval sha256=f5994513…; files: approval-1-expired-20261130T0107Z.json approval.json approve.stderr approve2.stderr arm.json check-arm.json check-deploy.json env.sh guardian-fingerprint.json journal-arm.jsonl journal-deploy.jsonl plan-arm.json plan-deploy.json record.json 
+clone HEAD=7ff3175 status=[]
+the local build matches the pins
+MATCH: registry key of 0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e equals 0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5
+chainId=9800 pending=19 latest=19
+balance=93496641 (floor 92293125; worst case after S2 92867641; margin over floor after S2 worst 574516)
+gasPrice=112500000000 baseFee=100000000000
+wsl-head=4s
+wsl-head=3s
+System clock synchronized: yes
+lock.nonce=0 status=true true true 1 true 2592 true 0 
+proxyAdmin.owner=0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f
+proxy.version="1" impl=fa3ff4ff8972580f33604521b7de7a4e46fe11bc totalDeposits=0 balance=0 owner=0x00000000000000000000000000000000de300001
+    "state": "expired",
+    "usedTxs": "1",
+== window dry run (scenarios, no --broadcast)
+dryRun true blocks 900 maxTxs 8 maxValue 529000 targets ["0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f","0xC391f3DCD2f4a64328B148F65Ba5aE9b7069e4e3","0xe7876D48e8cE79Ab4063fc0A1F57a8C2EC279C29"] seq 19 bal 93496641 warnings []
+== timing: 3 hosts x 10 HTTPS; 2 module rounds
+https://evm-testnet.qore.host failures=0/10 slowest=0.953990s
+https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/node_info failures=0/10 slowest=1.100932s
+https://rpc-testnet.qore.host/status failures=0/10 slowest=1.696829s
+setup: contract 0x55368af1c12589083a036d8f9b85d7b89da369bf, 5 distinct provenance txs, concurrency 6
+== round 1 2026-11-30T12:28:53.429Z
+  RESULT plan=6.3s checks=4.8s postReads=1.8s arming=3.8s newFailures=1
+== round 2 2026-11-30T12:29:10.164Z
+  RESULT plan=5.4s checks=3.9s postReads=1.9s arming=5.2s newFailures=1
+TOTAL failures=2 retries/failed-read log entries=0
+== after 2026-11-30T12:29:26Z: pending=19 remaining 7022 s

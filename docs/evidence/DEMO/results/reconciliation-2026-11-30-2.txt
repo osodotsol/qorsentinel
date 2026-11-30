@@ -1,0 +1,18 @@
+== 2026-11-30T14:23:17Z recon4 (read-only) clone HEAD=7ff3175 status=[]
+the local build matches the pins
+MATCH: registry key of 0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e equals 0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5
+chainId=9800 block=11032896 pending=19 latest=19
+"sequence":"19"
+balance=93496641
+gasPrice=112500000000 wsl-head=2s
+System clock synchronized: yes
+lock.nonce=0 status=true true true 1 true 2592 true 0 
+proxyAdmin.owner=0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f
+impl slot=fa3ff4ff8972580f33604521b7de7a4e46fe11bc
+proxy.version="1" totalDeposits=0 balance=0
+    "state": "expired",
+    "maxTxs": "1",
+    "usedTxs": "1",
+old approval deadline: 1796048790 2026-11-30T14:26:30.000Z now=2026-11-30T14:23:58Z
+run2: approval-1-expired-20261130T0107Z.json approval.json approve.stderr approve2.stderr arm.json check-arm.json check-deploy.json env.sh guardian-fingerprint.json journal-arm.jsonl journal-deploy.jsonl plan-arm.json plan-deploy.json record.json 
+nonce-19 tx check: 

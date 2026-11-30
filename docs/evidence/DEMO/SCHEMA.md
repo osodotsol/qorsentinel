@@ -1,6 +1,6 @@
 # Demonstration evidence file (`qorsentinel.demo-evidence/v1`)
 
-The one file the console reads for the Attack lab and Security & Evidence sections. Built by `npm run demo -- evidence` from the demonstration record and the outputs of `demo send`. **No such file exists for diana yet**: nothing has been sent. The shape is exercised by `tools/test/e2e/demo.e2e.ts` on a local node only.
+The one file the console reads for the Attack lab and Security & Evidence sections. Built by `npm run demo -- evidence` from the demonstration record and the outputs of `demo send`. **The live diana file is [demo-evidence-diana-2026-11-30.json](demo-evidence-diana-2026-11-30.json)** (T3, 9 of 9 matched, 2026-11-30, public fields only). The shape is exercised by `tools/test/e2e/demo.e2e.ts` on a local node only.
 
 ## Top level
 

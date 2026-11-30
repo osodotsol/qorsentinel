@@ -2,7 +2,7 @@
 
 **Protect the code behind the contract.**
 
-> **Status (2026-11-27): contracts and command-line tools implemented and tested locally; nothing of the product is deployed.** `UpgradeLock`, its libraries and the demo vaults are in `contracts/`; the guardian fingerprint, approval-signing, window, arming-check and deployment-gate (K2) tools are in `tools/`. There is **no live deployment sender and no frontend yet**, and **no `UpgradeLock` exists on any chain**. Review SG-2 found no Critical or High issue; the owner closed its findings for the testnet MVP only (2026-11-27), with deployment gates still open. It is not an audit and not a release clearance. Built for *Build Before Q-Day: The QoreChain Developer Fest*, category **Post-Quantum dApp**, on the QoreChain **diana testnet** only.
+> **Status (2026-11-30): backend complete on a disposable diana testnet demonstration stack; the frontend is not started.** `UpgradeLock`, its libraries and the demo vaults are in `contracts/` (unchanged since the SG-2 review commit); the guardian fingerprint, approval-signing, window, arming-check, deployment-gate (K2) and demonstration sender tools are in `tools/`. On 2026-11-30 the nine live scenarios ran on diana and all matched (genuine approved upgrade V1 → V2 succeeded; the classical admin key, a forged signature, a reused approval, modified calldata, a replayed approval and a direct initialiser call were refused; a transfer outside the scoped window was refused by the window). Evidence: [demo-evidence-diana-2026-11-30.json](docs/evidence/DEMO/demo-evidence-diana-2026-11-30.json); handoff: [BACKEND_HANDOFF.md](docs/BACKEND_HANDOFF.md). **Limits:** disposable stack (not K2-gated, single-operator trust); no independent audit; the mandatory QCAI two-stage audit and QoreX `signArbitrary` check have **not** been run; independent reviews (SG-2 Codex, SG-2R ChatGPT, round-4 Codex on the sender) are scoped reviews, not audits or release clearances (see [docs/reviews/README.md](docs/reviews/README.md)). Built for *Build Before Q-Day: The QoreChain Developer Fest*, category **Post-Quantum dApp**, on the QoreChain **diana testnet** only.
 
 ## The problem
 
@@ -12,7 +12,7 @@ Whoever holds a protocol's upgrade key can replace its code. That key is an ECDS
 
 **UpgradeLock** becomes the sole owner of an OpenZeppelin `ProxyAdmin`. It performs an upgrade only if the guardian has signed, with **ML-DSA-87**, an approval of *exactly* that upgrade: proxy, implementation address and code hash, init calldata, nonce, deadline, chain and lock. The contract checks the signature on chain with QoreChain's `pqcVerify` precompile, against the guardian key it reads from `pqcKeyStatus` (registered and possession-proven). The lock also pins the hash of the guardian's public key at deployment, so a later change in the key registry cannot hand authority to another key. Anyone may *submit* an approved upgrade (a permitted submission); nobody can *authorise* one except the guardian.
 
-Intended to be demonstrated live on diana (not yet run):
+Demonstrated live on diana on 2026-11-30 (disposable stack; see the status above):
 
 - ✅ a legitimate PQ-approved upgrade succeeds, even when a stranger relays it;
 - ❌ the old admin's classical key cannot upgrade;

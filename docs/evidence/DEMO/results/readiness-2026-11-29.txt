@@ -1,0 +1,54 @@
+== 2026-11-29T20:06:15Z clone HEAD=7ff3175 status=[]
+== DNS, 20 lookups per host
+evm-testnet.qore.host failures=0/20
+api-testnet.qore.host failures=0/20
+rpc-testnet.qore.host failures=0/20
+== HTTPS, 10 requests per host (slowest total)
+https://evm-testnet.qore.host failures=0/10 slowest=1.900518s
+https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/node_info failures=0/10 slowest=1.948414s
+https://rpc-testnet.qore.host/status failures=0/10 slowest=1.274372s
+== clock
+wsl-head=4s
+wsl-head=3s
+wsl-head=5s
+System clock synchronized: yes
+== chain
+chainId=9800 block=10987867 anchor=0x422f29e96ffa0571cea889ec71e197bfdbb4472f9720f3129b9d98dabc27bf30
+gasPrice=112500000000 baseFee=100000000000
+pendingNonce=11 latestNonce=11
+"sequence":"11"
+{"balance":{"denom":"uqor","amount":"94093125"}}
+guardianBalanceWei=4900000000000000000 guardianNonce=1
+    "state": "expired",
+    "found": true,
+window status 6s
+MATCH: registry key of 0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e equals 0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5
+== window dry run
+dryRun true blocks 300 maxTxs 5 maxValue 721500 targets [] seq 11 bal 94093125 warnings ["UNSCOPED window: any recipient and contract creation. Close it right after deploying"]
+== CLI rehearsal (throwaway folder; check is expected to stop at 'window is none')
+plan rc=0 10s stderr-lines=0
+nonceStart 11 txs 5 window {"targets":[],"txs":"5","valueUqor":"721500","largestUqor":"352500"}
+check rc=1 8s: 
+== module probe, 5 rounds
+setup: contract 0x55368af1c12589083a036d8f9b85d7b89da369bf, 5 distinct provenance txs, concurrency 6
+== round 1 2026-11-29T20:09:57.916Z
+  FAIL checkWindow after 363ms: window: window is expired
+  RESULT plan=6.6s checks=4.8s postReads=2.2s arming=4.6s newFailures=1
+== round 2 2026-11-29T20:10:16.048Z
+  FAIL checkWindow after 334ms: window: window is expired
+  RESULT plan=4.4s checks=3.6s postReads=1.8s arming=4.9s newFailures=1
+== round 3 2026-11-29T20:10:30.745Z
+  FAIL checkWindow after 327ms: window: window is expired
+  RESULT plan=6.2s checks=4.1s postReads=1.6s arming=5.3s newFailures=1
+== round 4 2026-11-29T20:10:47.903Z
+  FAIL checkWindow after 288ms: window: window is expired
+  RESULT plan=6.2s checks=4.1s postReads=1.4s arming=3.8s newFailures=1
+== round 5 2026-11-29T20:11:03.369Z
+  FAIL checkWindow after 310ms: window: window is expired
+  RESULT plan=4.7s checks=3.6s postReads=1.8s arming=6.4s newFailures=1
+TOTAL failures=5 retries/failed-read log entries=0
+== after: 2026-11-29T20:11:20Z pendingNonce=11 wsl-head=2s
+    "state": "expired",
+run1: check-deploy.json env.sh guardian-fingerprint.json journal-deploy.jsonl plan-deploy.json record.json 
+run2 exists: no
+clone status=[]

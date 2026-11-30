@@ -1,0 +1,54 @@
+== 2026-11-30T14:48:14Z reconciliation (read-only) clone=7ff3175 status=[]
+run2: approval-1-expired-20261130T0107Z.json approval-2-superseded-20261130T1426Z.json approval.json approve.stderr approve2.stderr approve3.stderr arm.json check-arm.json check-deploy.json check-scenarios.json env.sh guardian-fingerprint.json journal-arm.jsonl journal-deploy.jsonl journal-scenarios.jsonl plan-arm.json plan-deploy.json plan-scenarios.json record.json scenarios.json 
+18139 /home/user/qorsentinel-demo/run2/scenarios.json
+15738 /home/user/qorsentinel-demo/run2/journal-scenarios.jsonl
+33877 total
+== chain
+pending=28 latest=28
+"sequence":"28"
+balance=93188800 spent_since_arming_state=307841 attempt2_total=904325 cumulative=1004325
+    "state": "tx-limit",
+    "expiryHeight": "11034333",
+    "maxTxs": "8",
+    "usedTxs": "8",
+    "maxValueUqor": "529000",
+    "usedValueUqor": "529000",
+impl slot=77aabe4991e5eb31138bb9e1f0c0070666752cae (V2 0x77aabe4991e5eb31138BB9e1f0C0070666752cAe)
+version="2" totalDeposits=10000000000000000 [1e16] vaultBalance=10000000000000000 owner=0x00000000000000000000000000000000de300001
+V2 codehash on chain=0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8 implcodehash=0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8
+lock.nonce=1 status=true true true 1 true 2592 true 1 
+proxyAdmin.owner=0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f
+block=11033949 gas=112500000000
+---- per-scenario summary and receipts ----
+D0 exp=success act=success match=true blk=11033511 0xd07ce2352692f8c90fa1f8cc51781882ec55cdd3dd51823c91f8d4fb2ca44b80
+LV-03 exp=reverted/OwnableUnauthorizedAccount act=reverted/OwnableUnauthorizedAccount match=true blk=11033529 0xe546e09e2ea0301b776d7ff6bb80a449ca819f06f60f309868f781ac900ab4b6
+LV-04 exp=reverted/InvalidPqcSignature act=reverted/InvalidPqcSignature match=true blk=11033545 0x572b93c984588a08d7f1d1c5e0b217058c6d7374768d994331a093a9548ac05b
+LV-05 exp=reverted/InvalidPqcSignature act=reverted/InvalidPqcSignature match=true blk=11033562 0x93a5f83b3ce69e12561484842f08931900982e7becddf95b5fd9a9fe93d55e16
+LV-06 exp=reverted/InvalidPqcSignature act=reverted/InvalidPqcSignature match=true blk=11033579 0xe37959bb8ff9d03a16f8fbcba705ae17a915cc4f44dfb30a6de031c66f4bf265
+LV-02 exp=success act=success match=true blk=11033593 0xb5236403b392e88c0e74cdca43ae329c086ba35339fc8328203273552794104e
+LV-10 exp=reverted/InvalidInitialization act=reverted/InvalidInitialization match=true blk=11033604 0xbd04e82f0e53f35f35af11841d8171bc828ef2e4acc088ba7202555c40b37888
+LV-07 exp=reverted/InvalidPqcSignature act=reverted/InvalidPqcSignature match=true blk=11033615 0x967621b3e68078683518d626434a6fccfda44131bca56f765b1c5183921c469b
+other keys: result,calls,scenarios,finalState
+== independent receipts (read-only)
+D0 status 1 block 11033511 from 0x6807a9 to 0xe7876d gasUsed 72090 fee_uqor 8146
+   tx nonce=20 gas=120000 value=10000000000000000
+LV-03 status 0 block 11033529 from 0x6807a9 to 0xc391f3 gasUsed 60000 fee_uqor 6780
+   tx nonce=21 gas=120000 value=0
+LV-04 status 0 block 11033545 from 0x6807a9 to 0xad9597 gasUsed 300000 fee_uqor 33900
+   tx nonce=22 gas=600000 value=0
+LV-05 status 0 block 11033562 from 0x6807a9 to 0xad9597 gasUsed 300000 fee_uqor 33900
+   tx nonce=23 gas=600000 value=0
+LV-06 status 0 block 11033579 from 0x6807a9 to 0xad9597 gasUsed 300000 fee_uqor 33900
+   tx nonce=24 gas=600000 value=0
+LV-02 status 1 block 11033593 from 0x6807a9 to 0xad9597 gasUsed 358715 fee_uqor 40534
+   tx nonce=25 gas=700000 value=0
+LV-10 status 0 block 11033604 from 0x6807a9 to 0xe7876d gasUsed 60000 fee_uqor 6780
+   tx nonce=26 gas=120000 value=0
+LV-07 status 0 block 11033615 from 0x6807a9 to 0xad9597 gasUsed 300000 fee_uqor 33900
+   tx nonce=27 gas=600000 value=0
+---- LV-08 dry run ----
+== 2026-11-30T14:50:34Z LV-08 window dry run (no --broadcast)
+dryRun true blocks 300 maxTxs 1 maxValue 4501 targets ["0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f"] seq 28 bal 93188800 warnings []
+pending=28 gas=112500000000 wsl-head=3s
+finalState: {"implementation":"0x77aabe4991e5eb31138BB9e1f0C0070666752cAe","implementationCodehash":"0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8","version":"2","initializedVersion":"2","lockNonce":"1","proxyAdminOwner":"0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f","vaultOwner":"0x00000000000000000000000000000000de300001","totalDeposits":"10000000000000000","vaultBalanceWei":"10000000000000000","depositCap":"1000000000000000000"}
+error: usage: demo budget | plan | check | send | evidence

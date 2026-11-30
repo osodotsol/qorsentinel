@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "schema": "qorsentinel.demo-run/v1",
+    "phase": "lv08",
+    "tier": "T3",
+    "commit": "7ff31753c2e71fd53ad587b7fb51831a87a520f8",
+    "utc": "2026-11-30T15:04:23.452Z",
+    "source": "https://evm-testnet.qore.host",
+    "lock": "0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f",
+    "planDigest": "0xfad19b0b911d759feec417ccf525520b8e3055423683ec5a4210611904916a90"
+  },
+  "result": {
+    "id": "LV-08",
+    "title": "A transfer to an address outside the scoped window is refused by the chain",
+    "actor": "deployer account under a window scoped to the lock",
+    "expected": {
+      "outcome": "refused-by-window"
+    },
+    "actual": {
+      "outcome": "refused-by-window",
+      "txHash": "0x50fcc9be0f0ea8774c1622fbab205b85fef6c9681426116a7617c45d35538816",
+      "gasLimit": "30000",
+      "endpointMessage": "recognised refusal (not verbatim): the window does not list 0x000000000000000000000000000000000000dEaD as an allowed recipient"
+    },
+    "stateBefore": {
+      "implementation": "0x77aabe4991e5eb31138BB9e1f0C0070666752cAe",
+      "implementationCodehash": "0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8",
+      "version": "2",
+      "initializedVersion": "2",
+      "lockNonce": "1",
+      "proxyAdminOwner": "0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f",
+      "vaultOwner": "0x00000000000000000000000000000000de300001",
+      "totalDeposits": "10000000000000000",
+      "vaultBalanceWei": "10000000000000000",
+      "depositCap": "1000000000000000000"
+    },
+    "stateAfter": {
+      "implementation": "0x77aabe4991e5eb31138BB9e1f0C0070666752cAe",
+      "implementationCodehash": "0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8",
+      "version": "2",
+      "initializedVersion": "2",
+      "lockNonce": "1",
+      "proxyAdminOwner": "0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f",
+      "vaultOwner": "0x00000000000000000000000000000000de300001",
+      "totalDeposits": "10000000000000000",
+      "vaultBalanceWei": "10000000000000000",
+      "depositCap": "1000000000000000000"
+    },
+    "changed": [],
+    "matches": true
+  }
+}

@@ -29,6 +29,28 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 | Code | Backend complete: contracts unchanged since SG-2; demonstration sender with review fixes; live scenarios and LV-08 passed on diana 2026-11-30 (evidence file 9/9) |
 | Git repository | Local, branch `main`, 14 commits, no remote |
 
+## Session log — 2026-11-30 (Claude Code, Sonnet 5.5): plain-language landing; read-only console
+
+**Owner authorisation:** landing copy refinement (committed separately, `4953617`), then the application console (Overview, Attack Lab, Authorization, Security & Evidence) on hash routes; free dependencies. **Not done:** wallet signing, key handling, transactions, funded operations, contract/backend change, push, deployment.
+
+**Built:** `frontend/src/app/` (read-only console), `data/chain.ts` (viem 2.58.6 `eth_call`/`getLogs` to `https://evm-testnet.qore.host`, chain 9800), `data/scenarios.ts` (plain-English wording; facts always from the evidence file), `lib/route.ts` (hash router, no library). Live reads: `lock.status()`, `nonce()`, `guardian()`, `proxy()`, `proxyAdmin()`, `guardianKeyHash()`, proxy `version()`/`totalDeposits()`/`depositCap()`, EIP-1967 implementation slot, ProxyAdmin `owner()`, `pqcKeyStatus(guardian)`, balance, `UpgradeExecuted` logs (10,000-block chunks). "Active" is shown only if every check passes and the addresses equal the evidence; any anomaly reads "Not verified"; unreachable RPC shows recorded data labelled with its timestamp. Every value carries a live / stale (>30 s) / recorded tag.
+
+| Check (actual) | Tier | Result |
+|---|---|---|
+| `tsc --noEmit`; `vite build` | static | clean; JS 179 KB gzip, CSS 8.6 KB (NFR-09 limit 500 KB) |
+| Live reads from the browser build (headless Edge) | T3 read-only | worked: block 11,040,159+, protection Active, all checks passed, version 2, nonce 1, vault 0.01 QOR, `UpgradeExecuted` at block 11,033,593 |
+| RPC blocked in the browser | static | falls back to recorded data, "Network unavailable", "Recorded: Active" |
+| Overflow at 390/820/1440/1917 px; 8 routes at 390/1440 | static | none |
+| DOM audit (one h1, `main`, named buttons/links, alt text, 24 px targets) | static | no findings. Not a full WCAG audit; no screen-reader or contrast measurement |
+| Lab replay controls (Next, Play) | static | worked |
+| Unit tests, Lighthouse, contrast checker | — | **not run** |
+
+**Decisions (Proposed):** hash routes `#/app/{overview,lab,authorize,evidence}` (ADR-20's "no router" amended as a directive; UX_DESIGN updated); tier table on the Evidence page quotes earlier project-log figures (Foundry 193/193 2026-11-27; sender e2e 57/57 and 48/48 mutants 2026-11-29), not rerun today.
+
+**Unresolved:** GitHub and documentation links are disabled (no remote, docs not hosted); explorer links go to the explorer root only (deep-link format unverified); the live read depends on one operator's endpoint (CORS `*` verified 2026-11-30); approvals remain CLI-only (G0C-17 not run); QCAI audit not run; no GitHub Pages deployment (needs owner approval); the website itself has had no independent review.
+
+**Next proposed action:** owner reviews screenshots in `docs/media/`; decides on G0C-15/G0C-17, hosting and the submission items. **Stopped at the review gate.**
+
 ## Session log — 2026-11-30 (Claude Code, Sonnet 5.5 → Opus 5.5): landing page built and refined (frontend only)
 
 **Owner authorisation:** landing page only (then a refinement pass); essential free frontend dependencies. **Not done:** dashboard/console, live reads, wallet, contract/backend change, key access, broadcast, commit, push, deployment.

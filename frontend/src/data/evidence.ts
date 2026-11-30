@@ -44,7 +44,16 @@ interface EvidenceFile {
   };
   scenarios: Scenario[];
   calls: { id: string; matches: boolean; actual: string }[];
-  finalState: { proxyAdminOwner: string; implementation: string; version: string; lockNonce: string };
+  finalState: {
+    proxyAdminOwner: string;
+    implementation: string;
+    version: string;
+    lockNonce: string;
+    totalDeposits: string;
+    vaultBalanceWei: string;
+    depositCap: string | null;
+  };
+  arming?: { txHash: string; checksBefore: string[]; checksAfter: string[] };
   summary: { total: number; matched: number; notRun: string[]; result: string };
 }
 

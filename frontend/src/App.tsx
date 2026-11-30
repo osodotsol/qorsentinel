@@ -1,8 +1,10 @@
 import { Nav } from "./components/Nav";
 import { Hero } from "./components/Hero";
 import { AttackLab, FinalCta, Footer, How, Problem, Proof, Solution } from "./components/Sections";
+import { AppShell } from "./app/AppShell";
+import { useRoute } from "./lib/route";
 
-export default function App() {
+function Landing() {
   return (
     <>
       <a className="skip" href="#main">
@@ -22,4 +24,9 @@ export default function App() {
       <Footer />
     </>
   );
+}
+
+export default function App() {
+  const route = useRoute();
+  return route.kind === "app" ? <AppShell page={route.page} /> : <Landing />;
 }

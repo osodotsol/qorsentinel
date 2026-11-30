@@ -13,3 +13,12 @@ bbce2613f448e91f5b375855914b7604c23025dc:docs/evidence/0C/accounts/1795644708531
 bbce2613f448e91f5b375855914b7604c23025dc:docs/evidence/0C/accounts/1795644755651-register-guardian.json:generic-api-key:1
 # 5) Prose in the deployment prerequisites naming the setting EXPECTED_CHAIN_ID=9800 (a chain id, not a key).
 bbce2613f448e91f5b375855914b7604c23025dc:docs/DEPLOYMENT.md:generic-api-key:12
+#
+# Owner-approved 2026-11-30 for FOUR further verified false positives ONLY (backend completion, commit 898bbc4).
+# 6-9) guardianKeyHash: keccak256 of the guardian's PUBLIC ML-DSA-87 key (0x221d7e8f...8ce5, the pin in the lock and in the
+#      public fingerprint evidence). Two files carry the full value, two a 46-hex-character prefix of it. Verified
+#      2026-11-30: the full values equal the public hash; the prefixes are prefixes of it; no other value is covered.
+898bbc483741d48e14beffce89c046ff5e63848e:docs/evidence/DEMO/demo-evidence-diana-2026-11-30.json:generic-api-key:13
+898bbc483741d48e14beffce89c046ff5e63848e:docs/evidence/DEMO/results/evidence-validation-2026-11-30.txt:generic-api-key:36
+898bbc483741d48e14beffce89c046ff5e63848e:docs/evidence/DEMO/results/step-g-repeat-verification-2026-11-30.txt:generic-api-key:3
+898bbc483741d48e14beffce89c046ff5e63848e:docs/evidence/DEMO/results/step-g-renewal-verification-2026-11-30.txt:generic-api-key:3

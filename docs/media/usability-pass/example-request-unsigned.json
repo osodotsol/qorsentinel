@@ -1,0 +1,38 @@
+{
+  "schema": "qorsentinel.upgrade-request/v1",
+  "status": "unsigned",
+  "approved": false,
+  "notice": "This is a request for approval. It is NOT an approval: nothing has been signed and the lock will not accept it.",
+  "createdAt": "2026-12-01T22:08:04.892Z",
+  "network": {
+    "name": "qorechain-diana testnet",
+    "evmChainId": "9800"
+  },
+  "checkedAtBlock": "11111121",
+  "description": "Test example: reinstall the same V2 software (not a new version)",
+  "descriptionNote": "Informational only. It is not part of the signed text and is ignored by the lock and the approval tool.",
+  "lock": "0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f",
+  "proxy": "0xe7876D48e8cE79Ab4063fc0A1F57a8C2EC279C29",
+  "currentImplementation": "0x77aabe4991e5eb31138BB9e1f0C0070666752cAe",
+  "implementation": "0x77aabe4991e5eb31138BB9e1f0C0070666752cAe",
+  "implementationCodehash": "0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8",
+  "calldata": "0x",
+  "calldataHash": "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470",
+  "nonce": "1",
+  "deadline": "1796166420",
+  "deadlineUtc": "2026-12-01T23:07:00.000Z",
+  "guardian": "0x9E2BCF6f82F65CaCe4A68B5EabF764dC154B989e",
+  "guardianKeyHash": "0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5",
+  "signedText": "QorSentinel UpgradeLock v1\naction: upgrade\nevm-chain-id: 9800\nlock: 0xad95975e775a5a14fc068762de27cb7e93235d3f\nproxy: 0xe7876d48e8ce79ab4063fc0a1f57a8c2ec279c29\nimplementation: 0x77aabe4991e5eb31138bb9e1f0c0070666752cae\nimplementation-codehash: 0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8\ncalldata-keccak256: 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470\nnonce: 1\ndeadline: 1796166420",
+  "messageHex": "0x716f7265636861696e2d6d73672d76317c716f7265636861696e2d6469616e617c516f7253656e74696e656c20557067726164654c6f636b2076310a616374696f6e3a20757067726164650a65766d2d636861696e2d69643a20393830300a6c6f636b3a203078616439353937356537373561356131346663303638373632646532376362376539333233356433660a70726f78793a203078653738373664343865386365373961623430363366633061316635376138633265633237396332390a696d706c656d656e746174696f6e3a203078373761616265343939316535656233313133386262396531663063303037303636363735326361650a696d706c656d656e746174696f6e2d636f6465686173683a203078303436303536656230386230363363363664363861306538326635313634373861656332616362623130616662636161306635316162663064366236303466380a63616c6c646174612d6b656363616b3235363a203078633564323436303138366637323333633932376537646232646363373033633065353030623635336361383232373362376266616438303435643835613437300a6e6f6e63653a20310a646561646c696e653a2031373936313636343230",
+  "messageBytes": 461,
+  "messagePrefix": "qorechain-msg-v1|qorechain-diana|",
+  "matchesLockApprovalMessage": true,
+  "guardianMustVerify": [
+    "The implementation code hash, from your own build of the reviewed source (not from this page or the RPC).",
+    "The approval counter (nonce), from your own record of executed upgrades.",
+    "The exact upgrade instructions (calldata): decode them and confirm they do what you intend.",
+    "The lock, the vault and the expiry."
+  ],
+  "approveCommand": "cd tools && npm run approve -- \\\n  --rpc https://evm-testnet.qore.host \\\n  --lock 0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f \\\n  --proxy 0xe7876D48e8cE79Ab4063fc0A1F57a8C2EC279C29 \\\n  --implementation 0x77aabe4991e5eb31138BB9e1f0C0070666752cAe \\\n  --data 0x \\\n  --deadline 1796166420 \\\n  --expect-codehash 0x046056eb08b063c66d68a0e82f516478aec2acbb10afbcaa0f51abf0d6b604f8 \\\n  --expect-nonce 1 \\\n  --key-file <path to your key file, outside the repository> \\\n  --out approval.json"
+}

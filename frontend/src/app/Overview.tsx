@@ -49,13 +49,13 @@ export function Overview() {
   const upTx = upgrade?.actual.txHash?.toLowerCase();
   const confirmed = !!(snap && snap.upgrades && upTx && snap.upgrades.some((u) => u.txHash.toLowerCase() === upTx));
 
-  const statusWord = prot.id === "active" ? "Protected" : prot.id === "last-verified" ? "Last verified protected" : prot.id === "recorded" ? "Recorded as protected" : prot.id === "checking" ? "Checking…" : "Not verified";
+  const statusWord = prot.id === "active" ? "Upgrade path protected" : prot.id === "last-verified" ? "Last verified protected" : prot.id === "recorded" ? "Recorded as protected" : prot.id === "checking" ? "Checking…" : "Not verified";
   const checks = healthChecks(snap);
   const passed = checks.filter((c) => c.ok === true).length;
 
   return (
     <>
-      <PageHead title="Overview" sub="Is your protected contract safe right now?" />
+      <PageHead title="Overview" sub="Is the upgrade path of your protected contract locked right now?" />
 
       <section className={`c-status c-status--${prot.tone}`} aria-label="Protection status">
         <span className="c-status__ico" aria-hidden="true">
@@ -79,7 +79,7 @@ export function Overview() {
       <div className="c-stats3">
         <Stat label="Protected contracts" value="1" sub="The Demo Vault. This MVP protects one demonstration contract." src={src} />
         <Stat label="Guardian verification" value={gValue} tone={gTone} sub={gSub} src={snap ? src : <Src kind="recorded" />} />
-        <Stat label="Completed upgrades" value={String(upgradesDone)} sub="Software upgrades approved by the guardian and installed." src={upgradesSrc} />
+        <Stat label="Completed upgrades" value={String(upgradesDone)} sub="Software upgrades approved by the guardian (independent security approver) and installed." src={upgradesSrc} />
       </div>
 
       <div className="c-duo">

@@ -53,14 +53,14 @@ export type { View };
  * nothing was stolen, the project's own deployer account used it.
  */
 export const DEMO_TITLE: Record<string, string> = {
-  D0: "Ordinary deposit",
-  "LV-03": "Former administrator key",
-  "LV-04": "Forged approval",
-  "LV-05": "Approval reused for different software",
+  D0: "Test deposit",
+  "LV-03": "Old admin key tries to upgrade",
+  "LV-04": "Forged signature",
+  "LV-05": "Approval used for other software",
   "LV-06": "Approval with altered setup data",
   "LV-02": "Approved upgrade (V1 to V2)",
   "LV-10": "Setup run a second time",
   "LV-07": "Approval used twice",
-  "LV-08": "Transfer outside the allowed list",
+  "LV-08": "Transfer blocked by network window",
 };
 export const demoTitle = (id: string, fallback: string) => DEMO_TITLE[id] ?? fallback;

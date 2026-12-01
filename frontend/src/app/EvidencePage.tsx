@@ -322,7 +322,7 @@ function Limitations() {
         </p>
         <p className="c-note">
           Conditions: the proxy&rsquo;s upgrade admin must be owned by the lock; the guardian key must stay registered and pinned; the implementation must have no
-          alternate upgrade route. If the key is lost or rotated the lock becomes permanently inert.
+          alternate upgrade route. It covers the protected upgrade path only: it does not protect against bugs or other vulnerabilities in the contract itself. If the key is lost or rotated the lock becomes permanently inert.
         </p>
       </Card>
       <Card title="Complete security limitations" aside={<Badge tone="warn">{LIMITS.length} stated</Badge>} pad={false}>

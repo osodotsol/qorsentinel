@@ -19,7 +19,7 @@ export const PLAIN: Record<string, Plain> = {
     why: "An ordinary deposit needs no special approval. It gives the demonstration a balance to protect.",
   },
   "LV-03": {
-    title: "Stolen administrator key",
+    title: "Former administrator key",
     kind: "blocked",
     attempt: "Someone holding the former administrator key tries to install new software directly.",
     why: "Once QorSentinel controls upgrades, the old administrator key has no authority. The upgrade contract only takes orders from the QorSentinel lock.",

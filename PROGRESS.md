@@ -29,6 +29,21 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 | Code | Backend complete: contracts unchanged since SG-2; demonstration sender with review fixes; live scenarios and LV-08 passed on diana 2026-11-30 (evidence file 9/9) |
 | Git repository | Local, branch `main`, 14 commits, no remote |
 
+## Session log — 2026-12-01 (Claude Code, Sonnet 5.5): final frontend usability pass (frontend only)
+
+**Owner authorisation:** usability pass on Secure Updates and listed wording fixes; no redesign, no new backend functionality. **Not done:** contracts, tools, signing, broadcast, key access, dependencies, push, deployment. `prepare.ts` (checks, equality, expiry validation, export) is unchanged.
+
+**Changed:** Secure Updates shows Prepare, Review, Export; the new-software-address field has "Where do I get this address?"; upgrade instructions moved under Advanced settings (opens on error or when filled) and are shown again in the review (decoded plus hexadecimal); expiry presets (1, 6, 24 hours) are primary with "Custom time" secondary, the exact expiry shown in local time and UTC; "Load test example" fills the verified V2 address, empty instructions, a description and the 1-hour preset (does not check or export) with a standing "same-code reinstall, not a new software version" notice; export card explains the next steps and says importing and submitting are not in the console yet. Guardian explained as the independent security approver (Secure Updates, Contracts, Overview). Sidebar "Disposable demonstration stack" became "Testnet demonstration". Security Demo titles simplified (facts unchanged). Contracts paragraph fixed (icon plus one text block). Landing: the recorded LV-03 scenario is now "Former administrator key" (the general stolen-key threat model is kept). Protection wording scoped to the upgrade path ("Upgrade protection active", "Upgrade path protected", Overview subtitle, a sentence on the Evidence guarantee). Touched: `app/{AppShell,Contracts,EvidencePage,Overview,model,protection}`, `secure/SecureUpdate.tsx`, `data/scenarios.ts`, `app.css`.
+
+| Check (actual, 2026-12-01) | Tier | Result |
+|---|---|---|
+| `frontend/test/prepare.test.ts` | T1 mocked | 12/12 |
+| Headless Edge on the production build, live diana reads (51 scripted checks): flow, collapsed Advanced, guardian wording, example button (no auto check or export), expiry local plus UTC, review with instructions hex, invalid input opens Advanced, nothing downloaded automatically, 13 live checks pass, live message equality and code hash independently, export unsigned, editing clears results, offline fails closed, Contracts layout, nav text, titles, landing label, 390 px overflow, all routes | T3 read-only | 51/51. The earlier title mismatch was my wrong expectation ("Security & Evidence" is the page title); fixed in the check and rerun |
+| `tsc --noEmit`; `vite build` | static | clean |
+| Not run | | Lighthouse, screen-reader pass, full WCAG audit, browsers other than Edge, any signature or submission |
+
+**Screenshots:** [docs/media/usability-pass/](docs/media/usability-pass/). **Unresolved:** Evidence page tab wording checked only by the route test; landing "Attack Lab" label unchanged (not requested). **Next proposed action:** owner review. **Stopped at the review gate.**
+
 ## Session log — 2026-12-01 (Claude Code, Sonnet 5.5): Secure Updates request preparation and export (frontend only)
 
 **Owner authorisation:** prepare and export an unsigned upgrade request for the existing Demo Vault only; no wallet, arbitrary inspection, registration, activation, signature import or submission; no new dependencies. Scope reviewed first: fits the four-hour budget, no blocker. **Not done:** signing, broadcast, key access, contract or tool changes, dependency install, push, deployment.

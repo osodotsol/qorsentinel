@@ -106,7 +106,7 @@ function Sidebar({ page, open, onClose }: { page: AppPage; open: boolean; onClos
           <div className="c-env__a">
             <Hash value={evidence.stack.proxy} shown={short(evidence.stack.proxy, 8, 6)} label="vault proxy address" />
           </div>
-          <p className="c-env__n">Disposable demonstration stack</p>
+          <p className="c-env__n">Testnet demonstration</p>
         </section>
         <a className="c-nav__back" href="#top" onClick={onClose}>
           <Icon name="back" size={16} />

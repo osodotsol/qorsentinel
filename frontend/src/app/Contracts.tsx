@@ -18,12 +18,12 @@ export function Contracts() {
   const impl = snap ? snap.implementation : fs.implementation;
   const g = snap?.guardian;
   const guardianOk = !!snap && !error && g!.registered && g!.algorithmId === 1 && g!.possessionProven && snap.lock.keyMatchesPin;
-  const statusWord = prot.id === "active" ? "Protected" : prot.id === "last-verified" ? "Last verified protected" : prot.id === "recorded" ? "Recorded as protected" : prot.id === "checking" ? "Checking…" : "Not verified";
+  const statusWord = prot.id === "active" ? "Upgrade path protected" : prot.id === "last-verified" ? "Last verified protected" : prot.id === "recorded" ? "Recorded as protected" : prot.id === "checking" ? "Checking…" : "Not verified";
   const guardianWord = !snap ? "Not checked now" : guardianOk ? (freshness === "live" ? "Verified" : "Last verified") : "Not verified";
 
   return (
     <>
-      <PageHead title="Contracts" sub="The contracts QorSentinel protects." />
+      <PageHead title="Contracts" sub="The contracts whose upgrade path QorSentinel protects." />
 
       <Card
         title="Demo Vault"
@@ -31,7 +31,7 @@ export function Contracts() {
       >
         <div className="c-vault">
           <div className="c-vault__cell">
-            <p className="c-vault__k">Protection</p>
+            <p className="c-vault__k">Upgrade protection</p>
             <p>
               <Badge tone={prot.tone}>{statusWord}</Badge>
             </p>
@@ -45,7 +45,7 @@ export function Contracts() {
             <p className="c-vault__v">{fmtQor(balance)}</p>
           </div>
           <div className="c-vault__cell">
-            <p className="c-vault__k">Guardian</p>
+            <p className="c-vault__k">Guardian (independent approver)</p>
             <p>
               <Badge tone={guardianOk ? (freshness === "live" ? "ok" : "warn") : snap ? "bad" : "neutral"}>{guardianWord}</Badge>
             </p>
@@ -53,8 +53,11 @@ export function Contracts() {
         </div>
         <p className="c-note">{prot.brief}</p>
         <p className="c-plain c-plain--ico">
-          <Icon name="vault" size={15} /> This MVP supports <strong>one deployed demonstration contract</strong>. It holds test QOR on the Diana testnet. Protecting
-          other contracts is not available yet.
+          <Icon name="vault" size={15} />
+          <span>
+            This MVP supports <strong>one deployed demonstration contract</strong>. It holds test QOR on the Diana testnet. Protecting other contracts is not
+            available yet.
+          </span>
         </p>
         <Disclosure summary="Technical details" icon="terminal">
           <Facts

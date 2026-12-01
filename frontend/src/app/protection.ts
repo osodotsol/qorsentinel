@@ -77,9 +77,9 @@ export function deriveProtection({ freshness, snap, error: rawError, ageSec }: I
     };
   return {
     id: "active",
-    label: "Protection active",
+    label: "Upgrade protection active",
     tone: "ok",
-    brief: `All security checks passed ${fmtAge(ageSec)}.`,
+    brief: `All upgrade-protection checks passed ${fmtAge(ageSec)}. This covers who can change the contract's software, not other kinds of bugs.`,
     detail: `Every live check passed at ${where}: the lock controls upgrades, the guardian key is registered and pinned, and the verifier responds.`,
   };
 }

@@ -46,3 +46,21 @@ export const attempts = tally.contract + tally.network;
 export const DOWNLOAD_NAME = "qorsentinel-demo-evidence-diana-2026-11-30.json";
 
 export type { View };
+
+/**
+ * Console titles. Where the shared wording (also used by the frozen landing page) says more than the evidence
+ * supports, the console uses the evidence's own description. LV-03: the evidence says "former classical admin key";
+ * nothing was stolen, the project's own deployer account used it.
+ */
+export const DEMO_TITLE: Record<string, string> = {
+  D0: "Ordinary deposit",
+  "LV-03": "Former administrator key",
+  "LV-04": "Forged approval",
+  "LV-05": "Approval reused for different software",
+  "LV-06": "Approval with altered setup data",
+  "LV-02": "Approved upgrade (V1 to V2)",
+  "LV-10": "Setup run a second time",
+  "LV-07": "Approval used twice",
+  "LV-08": "Transfer outside the allowed list",
+};
+export const demoTitle = (id: string, fallback: string) => DEMO_TITLE[id] ?? fallback;

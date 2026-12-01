@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, type ReactNode } from "react";
 import evUrl from "@evidence/demo-evidence-diana-2026-11-30.json?url";
 import { Badge, Card, Facts, Hash, PageHead, Tabs } from "./kit";
 import { Icon } from "./icons";
-import { DOWNLOAD_NAME, KIND, fmtInt, tally } from "./model";
+import { DOWNLOAD_NAME, KIND, demoTitle, fmtInt, tally } from "./model";
 import { TechEvidence } from "./TechEvidence";
 import { LIMITS } from "../components/limits";
 import { chronological } from "../data/scenarios";
@@ -127,7 +127,7 @@ function Transactions() {
                 <tr className={isOpen ? "is-open" : ""}>
                   <td className="c-mono c-faint">{n + 1}</td>
                   <th scope="row">
-                    <span className="c-mono c-faint">{v.s.id}</span> {v.p.title}
+                    <span className="c-mono c-faint">{v.s.id}</span> {demoTitle(v.s.id, v.p.title)}
                   </th>
                   <td>
                     <Badge tone={k.tone} icon={k.icon}>

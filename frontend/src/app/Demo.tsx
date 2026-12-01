@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge, Disclosure, PageHead } from "./kit";
 import { TechEvidence } from "./TechEvidence";
 import { Icon, type IconName } from "./icons";
-import { KIND, tally, weiToQor } from "./model";
+import { KIND, demoTitle, weiToQor } from "./model";
 import type { Tone } from "./protection";
-import { chronological, stateNote, whatHappened, type View } from "../data/scenarios";
+import { ERROR_PLAIN, chronological, stateNote, whatHappened, type View } from "../data/scenarios";
 import { evidence, fmtUtc } from "../data/evidence";
 
 const STEP_MS = 800; // time between the three reveal stages of one scenario
@@ -14,19 +14,19 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefe
 /** What each scenario attempts and which checkpoint decided it. Outcomes come from the evidence file. */
 const FLOW: Record<string, { who: string; does: string; icon: IconName; gate: string; gateSub: string }> = {
   D0: { who: "Depositor", does: "Sends 0.01 test QOR to the vault", icon: "user", gate: "Vault deposit function", gateSub: "No approval is needed for an ordinary deposit" },
-  "LV-03": { who: "Former admin key", does: "Calls the ProxyAdmin to install software directly", icon: "skull", gate: "ProxyAdmin owner check", gateSub: "Only the owner may upgrade; the owner is now the lock" },
-  "LV-04": { who: "Attacker", does: "Submits an upgrade with a forged approval", icon: "skull", gate: "Guardian signature check", gateSub: "pqcVerify against the registered ML-DSA-87 key" },
-  "LV-05": { who: "Attacker", does: "Reuses the genuine approval for malicious software", icon: "skull", gate: "Guardian signature check", gateSub: "The signed text names different software" },
-  "LV-06": { who: "Attacker", does: "Submits the genuine approval with altered setup data", icon: "skull", gate: "Guardian signature check", gateSub: "The signed text covers the exact setup data" },
-  "LV-02": { who: "Relayer", does: "Submits the V1 → V2 upgrade with the guardian's approval", icon: "user", gate: "Guardian signature check", gateSub: "pqcVerify accepts the exact approved upgrade" },
-  "LV-10": { who: "Attacker", does: "Calls the new version's one-time setup again", icon: "skull", gate: "Initializer guard", gateSub: "That setup can run only once" },
-  "LV-07": { who: "Attacker", does: "Resubmits the approval that was already used", icon: "skull", gate: "Guardian signature check", gateSub: "The approval counter has moved on" },
+  "LV-03": { who: "Former administrator key", does: "Tries to install software directly", icon: "skull", gate: "Upgrade permission check", gateSub: "Only the QorSentinel lock may upgrade now" },
+  "LV-04": { who: "Test attacker", does: "Submits an upgrade with a forged approval", icon: "skull", gate: "Guardian signature check", gateSub: "Checked against the guardian's registered key" },
+  "LV-05": { who: "Test attacker", does: "Reuses the genuine approval for malicious software", icon: "skull", gate: "Guardian signature check", gateSub: "The signed text names different software" },
+  "LV-06": { who: "Test attacker", does: "Submits the genuine approval with altered setup data", icon: "skull", gate: "Guardian signature check", gateSub: "The signed text covers the exact setup data" },
+  "LV-02": { who: "Relayer", does: "Submits the V1 → V2 upgrade with the guardian's approval", icon: "user", gate: "Guardian signature check", gateSub: "The chain accepts the exact approved upgrade" },
+  "LV-10": { who: "Test attacker", does: "Runs the new version's one-time setup again", icon: "skull", gate: "Initializer guard", gateSub: "That setup can run only once" },
+  "LV-07": { who: "Test attacker", does: "Resubmits the approval that was already used", icon: "skull", gate: "Guardian signature check", gateSub: "The earlier approval no longer matches" },
   "LV-08": { who: "Deployer account", does: "Sends funds to an address the window does not list", icon: "skull", gate: "Scoped network window", gateSub: "A QoreChain feature, not the QorSentinel lock" },
 };
 
 function outcomeText(v: View): { head: string; sub: string } {
   const { s, p } = v;
-  if (p.kind === "blocked") return { head: `Rejected: ${s.actual.errorName ?? "reverted"}`, sub: "Mined with status 0; the vault was not changed" };
+  if (p.kind === "blocked") return { head: "Rejected by the contract", sub: `${ERROR_PLAIN[s.actual.errorName ?? ""] ?? "Rejected"}. Nothing changed.` };
   if (p.kind === "refused") return { head: "Refused before mining", sub: "Never reached a block" };
   if (p.kind === "setup") return { head: "Deposit accepted", sub: `Vault deposits ${weiToQor(s.stateBefore.totalDeposits)} → ${weiToQor(s.stateAfter.totalDeposits)} QOR` };
   return { head: "Upgrade executed", sub: `Version ${s.stateBefore.version} → ${s.stateAfter.version} · counter ${s.stateBefore.lockNonce} → ${s.stateAfter.lockNonce}` };
@@ -112,7 +112,7 @@ function StateTable({ v }: { v: View }) {
   );
 }
 
-export function Lab() {
+export function Demo() {
   const [i, setI] = useState(0);
   const [stage, setStage] = useState(3); // 0 nothing · 1 attempt · 2 checkpoint · 3 outcome
   const [running, setRunning] = useState(false);
@@ -186,39 +186,14 @@ export function Lab() {
 
   return (
     <>
-      <PageHead title="Attack Lab" sub="Replay nine recorded attempts against the demonstration vault, in the order they ran." />
+      <PageHead title="Security Demo" sub="Watch how QorSentinel responds to test scenarios on the demonstration vault." />
 
       <div className="c-qual" role="note">
         <Icon name="replay" size={16} />
         <p>
-          <strong>Recorded replay.</strong> The animations illustrate results saved from {fmtUtc(evidence.utc)}. Nothing here is simulated or sent live.
+          <strong>Recorded replay of test scenarios.</strong> The project team ran these on a demonstration vault; they are not attacks on real users. The animation illustrates saved results from {fmtUtc(evidence.utc).slice(0, 10)}. Nothing is simulated or sent live.
         </p>
       </div>
-
-      <ul className="c-stats" aria-label="Scenario summary">
-        <li>
-          <b>
-            {tally.matched}/{tally.total}
-          </b>
-          <span>scenarios matched</span>
-        </li>
-        <li>
-          <b>{tally.contract}</b>
-          <span>contract rejections</span>
-        </li>
-        <li>
-          <b>{tally.network}</b>
-          <span>network refusal</span>
-        </li>
-        <li>
-          <b>{tally.deposit}</b>
-          <span>accepted deposit</span>
-        </li>
-        <li>
-          <b>{tally.upgrade}</b>
-          <span>authorized upgrade</span>
-        </li>
-      </ul>
 
       <div className="c-lab">
         <nav className="c-lab__list" aria-label="Scenarios">
@@ -230,7 +205,7 @@ export function Lab() {
                   <button type="button" className={`c-sc ${n === i ? "is-on" : ""}`} aria-current={n === i ? "true" : undefined} onClick={() => select(n)}>
                     <span className="c-sc__n">{n + 1}</span>
                     <span className="c-sc__t">
-                      <span className="c-sc__title">{c.p.title}</span>
+                      <span className="c-sc__title">{demoTitle(c.s.id, c.p.title)}</span>
                       <span className={`c-sc__kind is-${kk.tone}`}>
                         <Icon name={kk.icon} size={12} /> {kk.lane}
                       </span>
@@ -242,13 +217,13 @@ export function Lab() {
           </ol>
         </nav>
 
-        <section className="c-lab__main" aria-label={`Scenario ${i + 1} of ${chronological.length}: ${v.p.title}`}>
+        <section className="c-lab__main" aria-label={`Scenario ${i + 1} of ${chronological.length}: ${demoTitle(v.s.id, v.p.title)}`}>
           <div className="c-lab__bar">
             <div>
               <p className="c-eyebrow">
-                Scenario {i + 1} of {chronological.length} · {v.s.id}
+                Scenario {i + 1} of {chronological.length}
               </p>
-              <h2>{v.p.title}</h2>
+              <h2>{demoTitle(v.s.id, v.p.title)}</h2>
             </div>
             <div className="c-ctl" role="group" aria-label="Replay controls">
               <button type="button" className="c-btn" onClick={() => select(Math.max(0, i - 1))} disabled={i === 0}>
@@ -268,13 +243,8 @@ export function Lab() {
           {noMotion ? <p className="c-note">Reduced motion is on: Play is off. Prev, Next and the list show each result immediately.</p> : null}
 
           <Viz key={`${i}-${run}`} v={v} stage={stage} />
-          <p className="c-legend" aria-label="Colour key">
-            <span className="is-bad">Red: threat</span>
-            <span className="is-warn">Amber: checkpoint or warning</span>
-            <span className="is-ok">Green: defence held / approved</span>
-          </p>
 
-          <div className="c-lab__cols" aria-live="polite">
+          <div className="c-lab__cols c-lab__cols--one" aria-live="polite">
             <div className="c-read">
               <div>
                 <h3>What was attempted</h3>
@@ -294,6 +264,10 @@ export function Lab() {
                 <p>{v.p.why}</p>
               </div>
             </div>
+          </div>
+          <Disclosure summary="Technical evidence and state comparison" icon="terminal">
+            <div className="c-lab__tech">
+              <div>
             <div>
               <h3 className="c-h3">Protected state, before and after</h3>
               <StateTable v={v} />
@@ -302,10 +276,9 @@ export function Lab() {
                 {v.p.kind === "refused" ? " The refused transaction was never mined; the values are the vault state read before and after." : ""}
               </p>
             </div>
-          </div>
-
-          <Disclosure summary="Technical evidence" icon="terminal">
-            <TechEvidence v={v} />
+              </div>
+              <TechEvidence v={v} />
+            </div>
           </Disclosure>
         </section>
       </div>

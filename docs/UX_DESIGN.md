@@ -165,6 +165,17 @@ The landing page keeps the cyber-brutalist look above. The **console** is a comp
 - **Authorization:** a four-stage recorded workflow (Request, Independent approval, Verification, Execution) with a before and after state panel; the CLI command and technical notes sit in a "Developer tools" disclosure. No signing, approval, wallet or transaction controls. Wording rule: signing is offline; relaying the signed approval is an ordinary transaction and needs blockchain access.
 - **Evidence:** three summary cards (9 of 9 matched, 8 mined transactions, QCAI not run) and tabs (Transactions, Contracts, Verification, Limitations; WAI-ARIA tabs with arrow keys), compact tables with copy controls, per-row technical details, and a download of the committed public evidence file. No explorer deep links, audit results or verification claims beyond the file.
 
+### Console simplification (owner directive 2026-12-01, second pass)
+
+The console is a product, not a test report. Sidebar groups: **Workspace** (Overview, Contracts, Upgrades) and **Resources** (Security Demo, Evidence). Routes: `#/app/{overview,contracts,upgrades,demo,evidence}`; the earlier `lab` and `authorize` routes are aliases (the frozen landing page still links to `#/app/lab`).
+
+- **Overview:** one protection panel (plain sentence, refresh), three numbers (protected contracts, guardian verification, completed upgrades), the protected-contract summary and recent legitimate upgrade activity. No recorded attack results. Health checks, key sizes, hashes, counter, block number and refresh cadence are behind "Security details". Freshness rules are unchanged (see above).
+- **Contracts:** the Demo Vault (protection, version, balance, guardian) with technical details collapsed, and a plain statement that the MVP supports one deployed demonstration contract. No registration or onboarding controls.
+- **Upgrades:** history first (the completed V1 to V2 upgrade, what changed, previous and new version, approval, result). The four-stage walkthrough opens with "View approval process"; the CLI sits under developer tools. No request, signing or submission controls.
+- **Security Demo** (was Attack Lab): kept apart from normal activity; scenario list, three-stage visual replay, plain outcome and short reason; state comparison and technical evidence collapsed. The banner says these are test scenarios run by the project team, not attacks on real users. Contract rejection (green) and network refusal (amber) stay distinct. Console titles follow the evidence ("Former administrator key", not "Stolen administrator key").
+- **Evidence:** unchanged in content. Root cause of the blank download button: a low-specificity `a { color: inherit }` rule outranked the primary button colour on links; fixed (computed text `rgb(9,9,11)` on `rgb(244,244,245)`).
+- **Language:** plain English first; names such as `pqcVerify` and raw error names appear only in technical details.
+
 ## 9. Accessibility requirements (NFR-08)
 
 WCAG 2.2 AA. Status never by colour alone (icon + text). Full keyboard path through J1 and J2, with visible focus rings. `aria-live="polite"` for tx status updates. Respect `prefers-reduced-motion`. Monospace blocks are selectable and copyable. Minimum target size 24×24 px. Language is plain and avoids jargon ("approval", "upgrade"), with glossary tooltips for "ML-DSA-87", "EVM window" and "code hash".

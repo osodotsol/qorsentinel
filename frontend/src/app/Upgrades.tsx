@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { Badge, Card, Disclosure, Facts, Hash, PageHead } from "./kit";
+import { Badge, Card, Disclosure, Facts, Hash, PageHead, Src } from "./kit";
+import { useSnapshot } from "./useSnapshot";
 import { Icon, type IconName } from "./icons";
 import { fmtInt, weiToQor } from "./model";
-import { evidence, fmtUtc, short, upgrade } from "../data/evidence";
+import { evidence, short, upgrade } from "../data/evidence";
 
 const CMD = `npm run approve -- --rpc <url> --lock <lock address> --proxy <proxy address> \\
   --implementation <new implementation> [--data <init calldata>] \\
@@ -42,8 +43,10 @@ function CopyBlock({ text }: { text: string }) {
   );
 }
 
-export function Authorize() {
+export function Upgrades() {
   const [n, setN] = useState(0);
+  const [showProcess, setShowProcess] = useState(false);
+  const { snap } = useSnapshot();
   const up = upgrade;
   const calls = Object.fromEntries(evidence.calls.map((c) => [c.id, c]));
   const find = (id: string) => evidence.scenarios.find((s) => s.id === id);
@@ -120,7 +123,7 @@ export function Authorize() {
           ]}
         />
         <p className="c-note">
-          Both later attempts were recorded in the <a href="#/app/lab">Attack Lab</a>.
+          Both later attempts were recorded in the <a href="#/app/demo">Security Demo</a>.
         </p>
       </>
     ),
@@ -129,18 +132,58 @@ export function Authorize() {
   const stage = STAGES[n];
   const changed = (a?: string, b?: string) => a !== b;
 
+  const confirmed = !!(snap && snap.upgrades && up?.actual.txHash && snap.upgrades.some((u) => u.txHash.toLowerCase() === up.actual.txHash!.toLowerCase()));
+
   return (
     <>
-      <PageHead title="Upgrade Authorization" sub="Follow the recorded V1 → V2 upgrade from request to execution." />
+      <PageHead title="Upgrades" sub="Software upgrades to your protected contracts." />
 
-      <div className="c-qual" role="note">
-        <Icon name="replay" size={16} />
-        <p>
-          <strong>Recorded demonstration.</strong> This workflow replays the upgrade saved on {fmtUtc(evidence.utc)}. This page does not sign,
-          approve, connect a wallet or send transactions.
+      <Card title="Upgrade history" aside={confirmed ? <Badge tone="ok" icon="check">Confirmed on the chain</Badge> : <Src kind="recorded" />}>
+        <div className="c-up">
+          <span className="c-up__ico" aria-hidden="true">
+            <Icon name="upgrade" size={18} />
+          </span>
+          <div>
+            <p className="c-up__t">Demo Vault upgraded from version {before?.version} to version {after?.version}</p>
+            <p className="c-faint">Recorded demonstration on the Diana testnet</p>
+          </div>
+          <Badge tone="ok" icon="check">Completed</Badge>
+        </div>
+        <p className="c-plain">
+          <strong>What changed:</strong> version 2 adds a limit on the vault&rsquo;s total deposits ({after?.depositCap ? weiToQor(after.depositCap) : "—"} QOR). Before the
+          upgrade there was no limit. The vault&rsquo;s balance was not touched.
         </p>
-      </div>
+        <Facts
+          rows={[
+            ["Previous version", `Version ${before?.version}`],
+            ["New version", `Version ${after?.version}`],
+            ["Approval", "Approved by the guardian with a post-quantum signature"],
+            ["Result", <Badge key="r" tone="ok" icon="check">Executed successfully</Badge>],
+          ]}
+        />
+        <div className="c-actions">
+          <button type="button" className="c-btn c-btn--primary" aria-expanded={showProcess} aria-controls="approval-process" onClick={() => setShowProcess((v) => !v)}>
+            <Icon name={showProcess ? "down" : "authorize"} size={14} /> {showProcess ? "Hide approval process" : "View approval process"}
+          </button>
+        </div>
+        <Disclosure summary="Transaction details" icon="terminal">
+          <Facts
+            rows={[
+              ["Transaction", up?.actual.txHash ? <Hash key="t" value={up.actual.txHash} shown={short(up.actual.txHash, 12, 8)} label="upgrade transaction hash" /> : "—"],
+              ["Block", up?.actual.block ? fmtInt(up.actual.block) : "—"],
+              ["Previous software", <Hash key="a" value={st.implementations.v1} shown={short(st.implementations.v1, 10, 8)} label="V1 implementation" />],
+              ["New software", <Hash key="b" value={st.implementations.v2} shown={short(st.implementations.v2, 10, 8)} label="V2 implementation" />],
+              ["Approvals executed (counter)", `${before?.lockNonce} → ${after?.lockNonce}`],
+            ]}
+          />
+        </Disclosure>
+      </Card>
 
+      {showProcess ? (
+        <section id="approval-process" className="c-process" aria-label="Approval process">
+          <p className="c-note">
+            A replay of the recorded upgrade. This page cannot sign, approve or send anything.
+          </p>
       <ol className="c-stepper" aria-label="Upgrade stages">
         {STAGES.map((s, k) => (
           <li key={s.id}>
@@ -232,6 +275,8 @@ export function Authorize() {
           />
         </Card>
       </div>
+        </section>
+      ) : null}
 
       <Disclosure summary="Developer tools: command line and technical details" icon="terminal">
         <div className="c-dev">

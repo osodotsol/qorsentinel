@@ -2,16 +2,17 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { APP_PAGES, type AppPage } from "../lib/route";
 import { SnapshotProvider, useSnapshot } from "./useSnapshot";
 import { Overview } from "./Overview";
-import { Lab } from "./Lab";
-import { Authorize } from "./Authorize";
+import { Contracts } from "./Contracts";
+import { Demo } from "./Demo";
+import { Upgrades } from "./Upgrades";
 import { EvidencePage } from "./EvidencePage";
 import { evidence, short } from "../data/evidence";
 import { Icon, type IconName } from "./icons";
 import { Hash } from "./kit";
 import { fmtAge } from "./protection";
 
-const NAV_ICON: Record<AppPage, IconName> = { overview: "overview", lab: "lab", authorize: "authorize", evidence: "evidence" };
-const PAGE_TITLE: Record<AppPage, string> = { overview: "Overview", lab: "Attack Lab", authorize: "Authorization", evidence: "Evidence" };
+const NAV_ICON: Record<AppPage, IconName> = { overview: "overview", contracts: "vault", upgrades: "upgrade", demo: "lab", evidence: "evidence" };
+const PAGE_TITLE: Record<AppPage, string> = { overview: "Overview", contracts: "Contracts", upgrades: "Upgrades", demo: "Security Demo", evidence: "Evidence" };
 
 function Logo() {
   return (
@@ -24,15 +25,15 @@ function Logo() {
 }
 
 function NetPill() {
-  const { freshness, snap, ageSec } = useSnapshot();
+  const { freshness, ageSec } = useSnapshot();
   const text =
     freshness === "live"
-      ? `Diana · block ${Number(snap!.block).toLocaleString("en-US")}`
+      ? "Live data"
       : freshness === "stale"
-        ? `Diana · last read ${fmtAge(ageSec)}`
+        ? `Updated ${fmtAge(ageSec)}`
         : freshness === "loading"
           ? "Connecting…"
-          : "Diana · unreachable";
+          : "Offline: showing records";
   return (
     <span className={`c-pill c-pill--${freshness}`} role="status" aria-live="polite">
       <span className="c-pill__dot" aria-hidden="true" />
@@ -79,11 +80,16 @@ function Sidebar({ page, open, onClose }: { page: AppPage; open: boolean; onClos
       </div>
 
       <nav className="c-nav" aria-label="Console">
-        {APP_PAGES.map((p) => (
-          <a key={p.page} href={p.href} aria-current={p.page === page ? "page" : undefined} onClick={onClose}>
-            <Icon name={NAV_ICON[p.page]} size={17} />
-            {p.label}
-          </a>
+        {(["Workspace", "Resources"] as const).map((g) => (
+          <div key={g} className="c-nav__g" role="group" aria-label={g}>
+            <p className="c-nav__gl">{g}</p>
+            {APP_PAGES.filter((p) => p.group === g).map((p) => (
+              <a key={p.page} href={p.href} aria-current={p.page === page ? "page" : undefined} onClick={onClose}>
+                <Icon name={NAV_ICON[p.page]} size={17} />
+                {p.label}
+              </a>
+            ))}
+          </div>
         ))}
       </nav>
 
@@ -143,7 +149,7 @@ function Shell({ page, children }: { page: AppPage; children: ReactNode }) {
             <Icon name="menu" size={19} />
           </button>
           <nav className="c-crumb" aria-label="Breadcrumb">
-            <span>Demo Vault</span>
+            <span>QorSentinel</span>
             <Icon name="chevron" size={13} />
             <span aria-current="page">{PAGE_TITLE[page]}</span>
           </nav>
@@ -171,8 +177,9 @@ export function AppShell({ page }: { page: AppPage }) {
     <SnapshotProvider>
       <Shell page={page}>
         {page === "overview" ? <Overview /> : null}
-        {page === "lab" ? <Lab /> : null}
-        {page === "authorize" ? <Authorize /> : null}
+        {page === "contracts" ? <Contracts /> : null}
+        {page === "upgrades" ? <Upgrades /> : null}
+        {page === "demo" ? <Demo /> : null}
         {page === "evidence" ? <EvidencePage /> : null}
       </Shell>
     </SnapshotProvider>

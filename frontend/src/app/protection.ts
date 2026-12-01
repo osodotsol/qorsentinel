@@ -14,6 +14,8 @@ export interface Protection {
   tone: Tone;
   /** One sentence under the headline. */
   detail: string;
+  /** Plain one-line version for the Overview. */
+  brief: string;
   /** Extra line shown when the current state is not verified. */
   caution?: string;
 }
@@ -27,6 +29,7 @@ interface In {
 
 export const fmtAge = (s: number | null) => {
   if (s === null) return "";
+  if (s < 5) return "just now";
   if (s < 60) return `${s} s ago`;
   if (s < 3600) return `${Math.floor(s / 60)} min ${s % 60 ? `${s % 60} s ` : ""}ago`;
   return `${Math.floor(s / 3600)} h ago`;
@@ -36,12 +39,13 @@ export function deriveProtection({ freshness, snap, error: rawError, ageSec }: I
   const error = rawError ? rawError.replace(/[.\s]+$/, "") : rawError;
   if (!snap) {
     if (freshness === "loading")
-      return { id: "checking", label: "Verifying protection…", tone: "neutral", detail: "Reading the demonstration vault from the Diana testnet." };
+      return { id: "checking", label: "Verifying protection…", tone: "neutral", brief: "Checking the vault now.", detail: "Reading the demonstration vault from the Diana testnet." };
     // Recorded fallback: no live read has ever succeeded in this session.
     return {
       id: "recorded",
       label: "Recorded protection status",
       tone: "warn",
+      brief: `Showing saved records from ${fmtUtc(evidence.utc).slice(0, 10)}. Live data is unavailable.`,
       detail: `${armed ? "Recorded: the lock owned the upgrade admin and every check matched" : "Recorded evidence"} on ${fmtUtc(evidence.utc)}. This is history, not a current guarantee.`,
       caution: `Current protection not verified: live reads are unavailable${error ? ` (${error})` : ""}.`,
     };
@@ -52,6 +56,7 @@ export function deriveProtection({ freshness, snap, error: rawError, ageSec }: I
       id: "unverified",
       label: "Current protection not verified",
       tone: "bad",
+      brief: "The latest update did not complete, so protection cannot be confirmed.",
       detail: `The latest read failed (${error}). The last successful read (${where}) ${snap.protection === "active" ? "passed every check" : "did not pass every check"}.`,
     };
   if (snap.protection !== "active")
@@ -59,6 +64,7 @@ export function deriveProtection({ freshness, snap, error: rawError, ageSec }: I
       id: "unverified",
       label: "Current protection not verified",
       tone: "bad",
+      brief: "At least one security check did not pass.",
       detail: `At least one check failed at ${where}. The console does not claim protection.`,
     };
   if (freshness === "stale")
@@ -66,12 +72,14 @@ export function deriveProtection({ freshness, snap, error: rawError, ageSec }: I
       id: "last-verified",
       label: "Last verified active",
       tone: "warn",
+      brief: `All checks passed ${fmtAge(ageSec)}. That is too old to count as current.`,
       detail: `Every check passed at ${where}. That read is older than the freshness window, so this is not a current confirmation.`,
     };
   return {
     id: "active",
     label: "Protection active",
     tone: "ok",
+    brief: `All security checks passed ${fmtAge(ageSec)}.`,
     detail: `Every live check passed at ${where}: the lock controls upgrades, the guardian key is registered and pinned, and the verifier responds.`,
   };
 }

@@ -29,6 +29,33 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 | Code | Backend complete: contracts unchanged since SG-2; demonstration sender with review fixes; live scenarios and LV-08 passed on diana 2026-11-30 (evidence file 9/9) |
 | Git repository | Local, branch `main`, 14 commits, no remote |
 
+## Session log — 2026-12-01 (Claude Code, Sonnet 5.5): console simplification (frontend only)
+
+**Owner authorisation:** simplify the existing console (navigation, Overview, Contracts, Upgrades, Security Demo, Evidence fixes); landing and backend untouched. **Not done:** landing, contracts, backend, evidence contents or addresses, signing, broadcast, new dependencies, push, deployment.
+
+**Changed:** sidebar groups Workspace/Resources; new Contracts page; Authorization became Upgrades (history first, walkthrough behind "View approval process", CLI under developer tools); Attack Lab became Security Demo (simple view, state comparison collapsed); Overview reduced to status, three numbers, contract summary and recent upgrade activity, details collapsed; routes `lab` and `authorize` kept as aliases; top-bar pill no longer shows block numbers. Files: `frontend/src/app/{Contracts,Upgrades,Demo,Overview,AppShell,EvidencePage,model,protection}`, `lib/route.ts`, `app.css`.
+
+**Scenario verification (all nine, against `demo-evidence-diana-2026-11-30.json` and the execution records in `live-prep-2026-11-28.md`; script run, not hand-read):** summary 9/9 passed, none not-run; every scenario `matches` with expected equal to actual outcome and error; blocks strictly increasing (11033511 to 11033615); every reverted scenario changed nothing; LV-02 changed exactly version 1 to 2, counter 0 to 1, cap none to 1 QOR, implementation to the recorded V2; LV-08 has no block (never mined); the ProxyAdmin owner equals the lock in every recorded state; final state equals LV-02's after-state. **Discrepancies found and handled:** (1) "Stolen administrator key" (shared wording, also on the frozen landing page) is not supported: the evidence says "former classical admin key" and the record shows the project's own deployer account used it; the console now says "Former administrator key", **the landing still says "Stolen"** (owner decision). (2) "Mined with status 0" for rejected scenarios is not a field in the artifact; it rests on the read-only reconciliation records, so the console no longer states it as an evidence fact. (3) LV-07's mechanism ("the counter moved on") is an inference from the error; wording softened to "the earlier approval no longer matches". (4) LV-08's network message is a rebuilt description ("not verbatim"), kept visible in the technical details. The old "cannot be withdrawn" deposit remark was removed from the Overview (not in the artifact). Test scenarios are now labelled as run by the project team, not attacks on real users.
+
+| Check (actual, 2026-12-01, headless Edge on the production build, live diana reads) | Tier | Result |
+|---|---|---|
+| `tsc --noEmit`; `vite build` | static | clean; JS 190 KB gzip, CSS 12.2 KB gzip |
+| Sidebar, five routes, both aliases, Back to website | static | all work; active item and h1 correct |
+| Overview | T3 read-only | "Protection active"; no attack results on the page; details disclosure holds 8/8 checks, block, hash |
+| Freshness | static / T3 | stale: "Last verified active"; failed refresh: "Current protection not verified"; RPC blocked at load: "Recorded protection status" (Overview and Contracts show recorded tags) |
+| Upgrades | static | history default; process hidden until "View approval process", four stages, hides again |
+| Security Demo | static | nine in run order; rejection, refusal, deposit, upgrade views; Play advances, Prev works; details collapsed |
+| Evidence | static | download button text `rgb(9,9,11)` on `rgb(244,244,245)`; downloaded file SHA-256 `447cd349…94ff` (recorded value); tabs 15/9/12/10 rows |
+| Overflow at 390, 820, 1440; four pages fit 1440×900 without scrolling | static | none; Evidence scrolls inside the frame |
+| Mobile drawer | static | opens, focus moves in |
+| Unit tests, Lighthouse, screen-reader pass, full WCAG audit | — | **not run** |
+
+**Screenshots:** [docs/media/console-simplified/](docs/media/console-simplified/) (`2026-12-01-*`; five pages at fold and mobile, details open, stale, recorded fallback, scenario kinds, process open, drawer). Earlier console shots remain.
+
+**Decisions (Proposed):** page names and aliases as above; "Completed upgrades" = live `UpgradeExecuted` count, else the recorded one (tagged); console titles follow the evidence. **Unresolved:** landing wording "Stolen administrator key" and its "Attack Lab" label (frozen); QCAI audit, `signArbitrary`, hosting, submission items; no independent review of the site. Nothing pushed or deployed.
+
+**Next proposed action:** owner reviews the screenshots and the landing-wording discrepancy. **Stopped at the review gate.**
+
 ## Session log — 2026-12-01 (Claude Code, Sonnet 5.5): console redesigned as a compact security application (frontend only)
 
 **Owner authorisation:** redesign the console interface only (shell, Overview, Attack Lab, Authorization, Security & Evidence); landing frozen; free or existing dependencies. **Not done:** landing, contracts, backend, evidence contents or addresses, signing, broadcast, wallet, new dependencies, push, deployment.

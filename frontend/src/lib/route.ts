@@ -2,20 +2,24 @@ import { useEffect, useState } from "react";
 
 // Tiny hash router (no dependency, works on GitHub Pages). Landing in-page anchors such as "#how" never
 // start with "#/app", so they stay on the landing page.
-export type AppPage = "overview" | "lab" | "authorize" | "evidence";
+export type AppPage = "overview" | "contracts" | "upgrades" | "demo" | "evidence";
 export type Route = { kind: "landing" } | { kind: "app"; page: AppPage };
 
-export const APP_PAGES: { page: AppPage; label: string; href: string }[] = [
-  { page: "overview", label: "Overview", href: "#/app/overview" },
-  { page: "lab", label: "Attack Lab", href: "#/app/lab" },
-  { page: "authorize", label: "Authorization", href: "#/app/authorize" },
-  { page: "evidence", label: "Evidence", href: "#/app/evidence" },
+export const APP_PAGES: { page: AppPage; label: string; href: string; group: "Workspace" | "Resources" }[] = [
+  { page: "overview", label: "Overview", href: "#/app/overview", group: "Workspace" },
+  { page: "contracts", label: "Contracts", href: "#/app/contracts", group: "Workspace" },
+  { page: "upgrades", label: "Upgrades", href: "#/app/upgrades", group: "Workspace" },
+  { page: "demo", label: "Security Demo", href: "#/app/demo", group: "Resources" },
+  { page: "evidence", label: "Evidence", href: "#/app/evidence", group: "Resources" },
 ];
+
+/** Earlier route names keep working (the landing page and old links use them). */
+const ALIASES: Record<string, AppPage> = { lab: "demo", authorize: "upgrades" };
 
 export function parse(hash: string): Route {
   const m = /^#\/app(?:\/([a-z]+))?/.exec(hash);
   if (!m) return { kind: "landing" };
-  const page = APP_PAGES.find((p) => p.page === m[1])?.page ?? "overview";
+  const page = ALIASES[m[1] ?? ""] ?? APP_PAGES.find((p) => p.page === m[1])?.page ?? "overview";
   return { kind: "app", page };
 }
 

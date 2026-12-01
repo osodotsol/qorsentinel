@@ -29,6 +29,34 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 | Code | Backend complete: contracts unchanged since SG-2; demonstration sender with review fixes; live scenarios and LV-08 passed on diana 2026-11-30 (evidence file 9/9) |
 | Git repository | Local, branch `main`, 14 commits, no remote |
 
+## Session log — 2026-12-01 (Claude Code, Sonnet 5.5): console redesigned as a compact security application (frontend only)
+
+**Owner authorisation:** redesign the console interface only (shell, Overview, Attack Lab, Authorization, Security & Evidence); landing frozen; free or existing dependencies. **Not done:** landing, contracts, backend, evidence contents or addresses, signing, broadcast, wallet, new dependencies, push, deployment.
+
+**Built:** sidebar-and-toolbar shell with a mobile drawer; Security Overview (protection headline, vault balance, version, guardian verification, historical attempts, health checks, live upgrade events kept apart from recorded results); Attack Lab (two panes, nine scenarios in run order, CSS replay with Prev/Next/Play/Pause/Replay, exact before and after state, evidence drawer, permanent replay qualification); Authorization (four-stage recorded workflow, developer-tools disclosure, offline-signing wording corrected); Evidence (summary cards, four ARIA tabs, compact tables with copy, working download). New files: `frontend/src/app/{icons,kit,model,protection,TechEvidence}`; `app.css` rewritten under a `c-` prefix. `data/evidence.ts` gained types only (no data change). No landing file changed.
+
+| Check (actual, 2026-12-01, headless Edge on the production build, live diana reads) | Tier | Result |
+|---|---|---|
+| `tsc --noEmit`; `vite build` | static | clean; JS 189 KB gzip (was 179), CSS 11.9 KB gzip (was 8.6); NFR-09 limit 500 KB |
+| Four routes and sidebar navigation (incl. Back to website → landing) | static | all work; active item and h1 match |
+| Overview live reads | T3 read-only | "Protection active", 8/8 checks, version 2, counter 1, vault 0.01 QOR, one live `UpgradeExecuted` (block 11,033,593); the first read can take over 6 s (log scan, unchanged) |
+| Freshness states | static / T3 | stale (page clock +120 s): "Last verified active"; RPC blocked then Refresh: "Current protection not verified"; RPC blocked at load: "Recorded protection status" + "Current protection not verified" |
+| Attack Lab | static | list order D0, LV-03…06, LV-02, LV-10, LV-07, LV-08; selecting replays 3 stages; Prev, Next, Play (auto-advanced to scenario 2), Pause (held 4 s) |
+| Authorization walkthrough | static | 4 stages; the "after" state appears at Execution |
+| Evidence | static | tabs incl. keyboard wrap; row details; downloaded file SHA-256 = `447cd349…94ff` (the recorded value) |
+| Overflow at 390, 820, 1440 px; Overview, Lab, Authorization fit 1440×900 without scrolling | static | none; Evidence scrolls inside the frame by design |
+| Mobile drawer | static | opens, focus moves in, Escape closes |
+| Contrast (token pairs, calculated) | static | 5.7–17:1 text; 6.0–11.3:1 status colours. Not a page audit |
+| Unit tests, Lighthouse, screen-reader pass, full WCAG audit, browsers other than Edge | — | **not run** |
+
+**Screenshots:** [docs/media/console/](docs/media/console/) `2026-12-01-*` (four pages at fold, full and mobile; states: stale, failed refresh, recorded fallback, scenario kinds, authorization stages, evidence tabs, drawer). The 2026-11-30 console shots remain as the previous design.
+
+**Decisions (Proposed):** (1) the freshness window is 90 s (was 30 s), because the 60 s auto-refresh made the old window flip to stale every minute; the auto-refresh cadence is unchanged, plus one re-read when a sleeping tab returns stale. (2) "Historical unauthorized attempts" = 7 (6 contract rejections + 1 network refusal; the deposit and the upgrade are not attempts). (3) Console CSS is self-contained (`c-` prefix) so the frozen landing cannot be affected. (4) UX_DESIGN §8 gained "Console application design". (5) Correction: the earlier walkthrough called the approval the "second signing"; the project log shows two earlier approvals expired unused, so the page now says earlier approvals lapsed unused, without a count.
+
+**Unresolved:** Play stays disabled under reduced motion (kept from before); the live read depends on one operator's endpoint; explorer deep links are still unverified (none offered); QCAI audit, `signArbitrary`, hosting and the submission items remain with the owner; the website has had no independent review. Nothing pushed or deployed.
+
+**Next proposed action:** owner reviews the screenshots; then decides on G0C-15 and G0C-17, hosting and the submission items. **Stopped at the review gate.**
+
 ## Session log — 2026-11-30 (Claude Code, Sonnet 5.5): plain-language landing; read-only console
 
 **Owner authorisation:** landing copy refinement (committed separately, `4953617`), then the application console (Overview, Attack Lab, Authorization, Security & Evidence) on hash routes; free dependencies. **Not done:** wallet signing, key handling, transactions, funded operations, contract/backend change, push, deployment.

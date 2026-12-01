@@ -4,6 +4,16 @@ import raw from "@evidence/demo-evidence-diana-2026-11-30.json";
 
 type Outcome = "success" | "reverted" | "refused-by-window";
 
+/** Protected state the sender read before and after each scenario (all fields are in the evidence file). */
+export interface ScenarioState {
+  implementation: string;
+  version: string;
+  lockNonce: string;
+  totalDeposits: string;
+  vaultBalanceWei: string;
+  depositCap: string | null;
+}
+
 export interface Scenario {
   id: string;
   title: string;
@@ -15,10 +25,11 @@ export interface Scenario {
     txHash?: string;
     block?: string;
     gasUsed?: string;
+    revertData?: string;
     endpointMessage?: string;
   };
-  stateBefore: { implementation: string; version: string; lockNonce: string };
-  stateAfter: { implementation: string; version: string; lockNonce: string };
+  stateBefore: ScenarioState;
+  stateAfter: ScenarioState;
   changed: string[];
   matches: boolean;
 }
@@ -43,7 +54,7 @@ interface EvidenceFile {
     creationTxs: Record<string, string>;
   };
   scenarios: Scenario[];
-  calls: { id: string; matches: boolean; actual: string }[];
+  calls: { id: string; matches: boolean; actual: string; block?: string }[];
   finalState: {
     proxyAdminOwner: string;
     implementation: string;

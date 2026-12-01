@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { CopyHash } from "../components/ui";
+import { useState, type ReactNode } from "react";
+import { Badge, Card, Disclosure, Facts, Hash, PageHead } from "./kit";
+import { Icon, type IconName } from "./icons";
+import { fmtInt, weiToQor } from "./model";
 import { evidence, fmtUtc, short, upgrade } from "../data/evidence";
 
 const CMD = `npm run approve -- --rpc <url> --lock <lock address> --proxy <proxy address> \\
@@ -7,163 +9,282 @@ const CMD = `npm run approve -- --rpc <url> --lock <lock address> --proxy <proxy
   --ttl <seconds> --expect-codehash <code hash from your own build> \\
   --expect-nonce <upgrades executed so far> --key-file <outside the repository>`;
 
-const flow = [
-  {
-    n: "1",
-    t: "Request",
-    who: "Development team",
-    plain: "Decide exactly which software to install and with which setup instructions. Compute the new software's code hash from your own build.",
-    tech: "Inputs: implementation address, its code hash, init calldata, the lock's next nonce, and a short deadline.",
-  },
-  {
-    n: "2",
-    t: "Independent approval",
-    who: "Guardian, offline",
-    plain: "The guardian reads the exact text of the proposed upgrade and signs it with their post-quantum key on their own machine. The key never leaves it.",
-    tech: "ML-DSA-87 over “qorechain-msg-v1|qorechain-diana|” plus the canonical v1 text (ARCHITECTURE §6). Output: a 4,627-byte signature.",
-  },
-  {
-    n: "3",
-    t: "Execution",
-    who: "Anyone, then the blockchain",
-    plain: "Any account may submit the approval. The blockchain checks it against the guardian's registered key. If anything differs from what was signed, nothing happens.",
-    tech: "lock.executeUpgrade(implementation, data, deadline, signature) → pqcVerify; the nonce increments on success.",
-  },
+const STAGES: { id: string; title: string; who: string; icon: IconName }[] = [
+  { id: "request", title: "Request", who: "Development team", icon: "terminal" },
+  { id: "approval", title: "Independent approval", who: "Guardian, offline", icon: "authorize" },
+  { id: "verification", title: "Verification", who: "The blockchain's verifier", icon: "shieldcheck" },
+  { id: "execution", title: "Execution", who: "Any relayer", icon: "upgrade" },
 ];
 
-/** Steps of the real V1 → V2 demonstration, from the evidence file. */
-function walkthrough() {
-  const up = upgrade;
-  const calls = Object.fromEntries(evidence.calls.map((c) => [c.id, c]));
-  const find = (id: string) => evidence.scenarios.find((s) => s.id === id);
-  return [
-    {
-      t: "Before: version 1",
-      body: "The demonstration vault runs version 1 and holds a 0.01 test QOR deposit. Its upgrade authority belongs to the QorSentinel lock, not to the administrator's key.",
-      tech: up
-        ? `implementation ${short(up.stateBefore.implementation, 10, 6)} · lock nonce ${up.stateBefore.lockNonce}`
-        : "—",
-    },
-    {
-      t: "The guardian approves, offline",
-      body: "The guardian signed the exact V1 → V2 upgrade with their post-quantum key using the project's command-line tool. The approval file is kept outside the repository, together with all keys, and has since expired.",
-      tech: "Signed 2026-11-30 (second signing; the first expired unused). The signing run is recorded in docs/evidence/DEMO/live-prep-2026-11-28.md.",
-    },
-    {
-      t: "The blockchain accepts the signature",
-      body: "Before sending anything, the check ran against the chain's own verifier: the genuine signature passed, and the same signature with one bit changed was refused.",
-      tech: `LV-01 → ${calls["LV-01"]?.actual}; one bit changed → ${calls["LV-01-negative"]?.actual}; offline SDK check → ${calls["LV-01-offline"]?.actual}`,
-    },
-    {
-      t: "A relayer submits it",
-      body: "An account that is not the guardian submitted the approval. That is allowed: the signature, not the sender, is the authority.",
-      tech: up?.actual.txHash ? `tx ${short(up.actual.txHash, 12, 8)} · block ${up.actual.block}` : "—",
-      hash: up?.actual.txHash,
-    },
-    {
-      t: "After: version 2",
-      body: "The vault now runs version 2 and the lock's counter moved to 1, so this approval can never be used again.",
-      tech: up ? `implementation ${short(up.stateAfter.implementation, 10, 6)} · lock nonce ${up.stateAfter.lockNonce} · deposit cap set` : "—",
-    },
-    {
-      t: "Afterwards: the approval is useless to attackers",
-      body: "Replaying the same approval and re-running the setup were both refused, and the vault's state did not change.",
-      tech: `LV-07 replay → ${find("LV-07")?.actual.errorName}; LV-10 → ${find("LV-10")?.actual.errorName}`,
-    },
-  ];
+function CopyBlock({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <div className="c-code">
+      <button
+        type="button"
+        className="c-btn c-btn--sm"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setDone(true);
+            window.setTimeout(() => setDone(false), 1400);
+          } catch {
+            /* clipboard unavailable */
+          }
+        }}
+      >
+        <Icon name={done ? "check" : "copy"} size={13} /> {done ? "Copied" : "Copy"}
+      </button>
+      <pre tabIndex={0} aria-label="Approval command">
+        {text}
+      </pre>
+    </div>
+  );
 }
 
 export function Authorize() {
-  const steps = walkthrough();
   const [n, setN] = useState(0);
-  const s = steps[n];
+  const up = upgrade;
+  const calls = Object.fromEntries(evidence.calls.map((c) => [c.id, c]));
+  const find = (id: string) => evidence.scenarios.find((s) => s.id === id);
+  const st = evidence.stack;
+  const before = up?.stateBefore;
+  const after = up?.stateAfter;
+  const done = n === 3; // the walkthrough reached execution
+
+  const stageBody: Record<string, ReactNode> = {
+    request: (
+      <>
+        <p>
+          The team decides exactly which software to install and which setup call to run with it. Nothing changes yet, and the team alone cannot
+          approve it.
+        </p>
+        <Facts
+          rows={[
+            ["Protected vault (proxy)", <Hash key="p" value={st.proxy} shown={short(st.proxy, 10, 8)} label="proxy address" />],
+            ["Current software (V1)", <Hash key="a" value={st.implementations.v1} shown={short(st.implementations.v1, 10, 8)} label="V1 implementation" />],
+            ["Requested software (V2)", <Hash key="b" value={st.implementations.v2} shown={short(st.implementations.v2, 10, 8)} label="V2 implementation" />],
+            ["Setup call", "initializeV2: sets the deposit cap (recorded: none → 1 QOR)"],
+            ["Approval counter required", before?.lockNonce ?? "0"],
+          ]}
+        />
+      </>
+    ),
+    approval: (
+      <>
+        <p>
+          The guardian reads the exact text of the proposed upgrade and signs it with their post-quantum key on their own machine. The key never
+          leaves it. The signed text names the exact software, its code hash, the setup call, the approval counter and a deadline.
+        </p>
+        <Facts
+          rows={[
+            ["Algorithm", <Badge key="alg" tone="neutral">ML-DSA-87 · post-quantum</Badge>],
+            ["Signature size", "4,627 bytes"],
+            ["Guardian account", <Hash key="g" value={st.guardian} shown={short(st.guardian, 10, 8)} label="guardian account" />],
+            ["Pinned key hash", <Hash key="k" value={st.guardianKeyHash} shown={short(st.guardianKeyHash, 10, 8)} label="guardian key hash" />],
+            ["Where it was signed", "Offline, with the project's command-line tool. The approval file is outside the repository and has since expired."],
+          ]}
+        />
+      </>
+    ),
+    verification: (
+      <>
+        <p>
+          Before anything was sent, the check ran against the chain&rsquo;s own verifier. The genuine signature passed, and the same signature
+          with one bit changed was refused. On execution the lock repeats the check on chain with the key from the registry, never one supplied
+          by the sender.
+        </p>
+        <Facts
+          rows={[
+            ["Genuine signature, chain verifier", <Badge key="1" tone="ok" icon="check">{calls["LV-01"]?.actual}</Badge>],
+            ["One bit changed, chain verifier", <Badge key="2" tone="ok" icon="x">{calls["LV-01-negative"]?.actual} · refused</Badge>],
+            ["Offline SDK check", <Badge key="3" tone="ok" icon="check">{calls["LV-01-offline"]?.actual}</Badge>],
+            ["Read at block", fmtInt(calls["LV-01"]?.block ?? "0")],
+          ]}
+        />
+      </>
+    ),
+    execution: (
+      <>
+        <p>
+          An account that is not the guardian submitted the approval. That is allowed: the signature, not the sender, is the authority. The chain
+          accepted it and installed version 2. Signing was offline; relaying needed blockchain access.
+        </p>
+        <Facts
+          rows={[
+            ["Transaction", up?.actual.txHash ? <Hash key="t" value={up.actual.txHash} shown={short(up.actual.txHash, 12, 8)} label="upgrade transaction hash" /> : "—"],
+            ["Block", up?.actual.block ? fmtInt(up.actual.block) : "—"],
+            ["Result", <Badge key="r" tone="ok" icon="check">Upgrade executed</Badge>],
+            ["Afterwards: replay of the same approval", `Refused (${find("LV-07")?.actual.errorName})`],
+            ["Afterwards: setup run again", `Refused (${find("LV-10")?.actual.errorName})`],
+          ]}
+        />
+        <p className="c-note">
+          Both later attempts were recorded in the <a href="#/app/lab">Attack Lab</a>.
+        </p>
+      </>
+    ),
+  };
+
+  const stage = STAGES[n];
+  const changed = (a?: string, b?: string) => a !== b;
+
   return (
     <>
-      <div className="page-h">
-        <p className="label">Upgrade Authorization</p>
-        <h1>How an upgrade gets approved.</h1>
-        <p className="lede">
-          Three roles, three steps. The person who can request a change is not the one who can approve it, and the blockchain checks the
-          approval before anything happens.
+      <PageHead title="Upgrade Authorization" sub="Follow the recorded V1 → V2 upgrade from request to execution." />
+
+      <div className="c-qual" role="note">
+        <Icon name="replay" size={16} />
+        <p>
+          <strong>Recorded demonstration.</strong> This workflow replays the upgrade saved on {fmtUtc(evidence.utc)}. This page does not sign,
+          approve, connect a wallet or send transactions.
         </p>
       </div>
 
-      <div className="honest" role="note">
-        <strong>This page explains and replays. It does not sign or send anything.</strong> It handles no keys. Approving and submitting are
-        done offline with the command-line tool; browser-wallet signing (QoreX <code>signArbitrary</code>) has not been verified, so it is not
-        offered.
-      </div>
-
-      <ol className="flow3">
-        {flow.map((f) => (
-          <li key={f.n} className="flow3__card">
-            <span className="flow3__n h-display">{f.n}</span>
-            <h2>{f.t}</h2>
-            <p className="label">{f.who}</p>
-            <p>{f.plain}</p>
-            <details className="tech">
-              <summary>Technical details</summary>
-              <p className="tech__note">{f.tech}</p>
-            </details>
+      <ol className="c-stepper" aria-label="Upgrade stages">
+        {STAGES.map((s, k) => (
+          <li key={s.id}>
+            <button
+              type="button"
+              className={`c-step ${k === n ? "is-on" : ""} ${k < n ? "is-done" : ""}`}
+              aria-current={k === n ? "step" : undefined}
+              onClick={() => setN(k)}
+            >
+              <span className="c-step__n">{k < n ? <Icon name="check" size={13} /> : k + 1}</span>
+              <span className="c-step__t">
+                <span className="c-step__title">{s.title}</span>
+                <span className="c-step__who">{s.who}</span>
+              </span>
+            </button>
           </li>
         ))}
       </ol>
 
-      <section className="panel2">
-        <h2>The command-line flow (offline)</h2>
-        <p className="lede">
-          The guardian runs the approval tool on a machine that holds their key file. It reads the chain with read-only calls, prints the exact
-          text, asks for the word APPROVE, signs offline, and prints a public approval record. It never sends a transaction and never prints
-          secret material.
-        </p>
-        <pre className="msg__body" tabIndex={0} aria-label="Approval command">{CMD}</pre>
-        <ul className="bullets">
-          <li>
-            <code>--expect-codehash</code> and <code>--expect-nonce</code> are mandatory so the guardian checks the new software and the
-            lock&rsquo;s counter against their own records, not against the RPC.
-          </li>
-          <li>Relaying is a plain contract call by any account. In the demonstration, the project&rsquo;s sender tool submitted it (scenario LV-02).</li>
-          <li>The key file and the approval file stay outside the repository.</li>
-        </ul>
-      </section>
-
-      <section className="panel2" aria-labelledby="walk-t">
-        <h2 id="walk-t">Guided walkthrough: the real V1 → V2 upgrade</h2>
-        <p className="faint">
-          Recorded on Diana, {fmtUtc(evidence.utc)}. Step {n + 1} of {steps.length}. This is a replay of saved evidence.
-        </p>
-        <div className="walk" aria-live="polite">
-          <div className="walk__dots" aria-hidden="true">
-            {steps.map((_, k) => (
-              <span key={k} className={k <= n ? "is-on" : ""} />
-            ))}
+      <div className="c-auth">
+        <Card className="c-auth__main" pad={false}>
+          <div className="c-card__b" aria-live="polite">
+            <p className="c-eyebrow">
+              Stage {n + 1} of {STAGES.length} · {stage.who}
+            </p>
+            <h2 className="c-h2">
+              <Icon name={stage.icon} size={18} /> {stage.title}
+            </h2>
+            {stageBody[stage.id]}
           </div>
-          <h3>{s.t}</h3>
-          <p>{s.body}</p>
-          <p className="mono faint walk__tech">
-            {s.tech}
-            {s.hash ? (
+          <div className="c-card__f">
+            <button type="button" className="c-btn" disabled={n === 0} onClick={() => setN(n - 1)}>
+              <Icon name="prev" size={14} /> Back
+            </button>
+            {n < STAGES.length - 1 ? (
+              <button type="button" className="c-btn c-btn--primary" onClick={() => setN(n + 1)}>
+                Next stage <Icon name="next" size={14} />
+              </button>
+            ) : (
               <>
-                {" "}
-                <CopyHash value={s.hash} shown="copy hash" />
+                <button type="button" className="c-btn" onClick={() => setN(0)}>
+                  <Icon name="replay" size={14} /> Restart
+                </button>
+                <a className="c-btn" href="#/app/evidence">
+                  <Icon name="evidence" size={14} /> See the evidence
+                </a>
               </>
-            ) : null}
+            )}
+          </div>
+        </Card>
+
+        <Card title="Requested change" aside={<Badge tone={done ? "ok" : "neutral"}>{done ? "executed" : "not yet executed"}</Badge>} className="c-auth__side">
+          <table className="c-table c-table--state">
+            <caption className="c-sr">Contract state before and after the recorded upgrade</caption>
+            <thead>
+              <tr>
+                <th scope="col">Contract state</th>
+                <th scope="col">Before</th>
+                <th scope="col">After</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(
+                [
+                  ["Software version", `v${before?.version}`, `v${after?.version}`],
+                  ["Implementation", short(before?.implementation ?? "", 8, 6), short(after?.implementation ?? "", 8, 6)],
+                  ["Approvals executed", before?.lockNonce ?? "", after?.lockNonce ?? ""],
+                  ["Deposit cap", before?.depositCap ? `${weiToQor(before.depositCap)} QOR` : "none", after?.depositCap ? `${weiToQor(after.depositCap)} QOR` : "none"],
+                ] as [string, string, string][]
+              ).map(([k, a, b]) => (
+                <tr key={k} className={done && changed(a, b) ? "is-changed" : ""}>
+                  <th scope="row">{k}</th>
+                  <td className={k === "Implementation" ? "c-mono" : ""}>{a}</td>
+                  <td className={k === "Implementation" ? "c-mono" : ""}>{done ? b : <span className="c-faint">pending</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="c-note">
+            {done
+              ? "Recorded result: the vault runs version 2 and the approval counter moved to 1, so this approval can never be used again."
+              : "The “after” column fills in when you reach the Execution stage."}
           </p>
+          <Facts
+            rows={[
+              ["Approver", "Guardian (ML-DSA-87)"],
+              ["Submitter", "A relayer, not the guardian"],
+            ]}
+          />
+        </Card>
+      </div>
+
+      <Disclosure summary="Developer tools: command line and technical details" icon="terminal">
+        <div className="c-dev">
+          <div>
+            <h3 className="c-h3">The command-line flow</h3>
+            <p>
+              The guardian runs the approval tool on a machine that holds their key file. It reads the chain with read-only calls, prints the exact
+              text, asks for the word APPROVE, signs <strong>offline</strong>, and prints a public approval record. It never sends a transaction and
+              never prints secret material. <strong>Signing is offline; relaying the signed approval is an ordinary transaction and needs blockchain
+              access.</strong>
+            </p>
+            <CopyBlock text={CMD} />
+            <ul className="c-list">
+              <li>
+                <code>--expect-codehash</code> and <code>--expect-nonce</code> are mandatory so the guardian checks the new software and the
+                lock&rsquo;s counter against their own records, not against the RPC.
+              </li>
+              <li>Relaying is a plain contract call by any account. In the demonstration, the project&rsquo;s sender tool submitted it (scenario LV-02).</li>
+              <li>The key file and the approval file stay outside the repository.</li>
+              <li>Browser-wallet signing (QoreX <code>signArbitrary</code>) has not been verified, so it is not offered here.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="c-h3">Technical notes by stage</h3>
+            <dl className="c-notes">
+              <div>
+                <dt>Request</dt>
+                <dd>Inputs: implementation address, its code hash, init calldata, the lock&rsquo;s next nonce and a short deadline.</dd>
+              </div>
+              <div>
+                <dt>Independent approval</dt>
+                <dd>
+                  ML-DSA-87 over “qorechain-msg-v1|qorechain-diana|” plus the canonical v1 text (ARCHITECTURE §6): a 4,627-byte signature against a
+                  2,592-byte key.
+                </dd>
+              </div>
+              <div>
+                <dt>Verification</dt>
+                <dd>
+                  The lock calls <code>pqcVerify</code> (0x…0a01) with the key from <code>pqcKeyStatus(guardian)</code> (0x…0a02) and fails closed on
+                  any anomaly.
+                </dd>
+              </div>
+              <div>
+                <dt>Execution</dt>
+                <dd>
+                  <code>lock.executeUpgrade(implementation, data, deadline, signature)</code>; the nonce increments on success. Any account may call it.
+                </dd>
+              </div>
+            </dl>
+          </div>
         </div>
-        <div className="controls">
-          <button type="button" className="btn" disabled={n === 0} onClick={() => setN(n - 1)}>
-            ← Back
-          </button>
-          <button type="button" className="btn btn--primary" disabled={n === steps.length - 1} onClick={() => setN(n + 1)}>
-            Next →
-          </button>
-          {n === steps.length - 1 ? (
-            <a className="btn" href="#/app/evidence">
-              See the full evidence
-            </a>
-          ) : null}
-        </div>
-      </section>
+      </Disclosure>
     </>
   );
 }

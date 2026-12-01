@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { Badge, Card, Disclosure, Facts, Hash, PageHead, Src } from "./kit";
+import { Badge, Card, CopyBlock, Disclosure, Facts, Hash, PageHead, Src } from "./kit";
+import { SecureUpdate } from "./secure/SecureUpdate";
 import { useSnapshot } from "./useSnapshot";
 import { Icon, type IconName } from "./icons";
 import { fmtInt, weiToQor } from "./model";
@@ -16,32 +17,6 @@ const STAGES: { id: string; title: string; who: string; icon: IconName }[] = [
   { id: "verification", title: "Verification", who: "The blockchain's verifier", icon: "shieldcheck" },
   { id: "execution", title: "Execution", who: "Any relayer", icon: "upgrade" },
 ];
-
-function CopyBlock({ text }: { text: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <div className="c-code">
-      <button
-        type="button"
-        className="c-btn c-btn--sm"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setDone(true);
-            window.setTimeout(() => setDone(false), 1400);
-          } catch {
-            /* clipboard unavailable */
-          }
-        }}
-      >
-        <Icon name={done ? "check" : "copy"} size={13} /> {done ? "Copied" : "Copy"}
-      </button>
-      <pre tabIndex={0} aria-label="Approval command">
-        {text}
-      </pre>
-    </div>
-  );
-}
 
 export function Upgrades() {
   const [n, setN] = useState(0);
@@ -136,9 +111,11 @@ export function Upgrades() {
 
   return (
     <>
-      <PageHead title="Upgrades" sub="Software upgrades to your protected contracts." />
+      <PageHead title="Secure Updates" sub="Prepare an update for the guardian to approve, and review completed upgrades." />
 
-      <Card title="Upgrade history" aside={confirmed ? <Badge tone="ok" icon="check">Confirmed on the chain</Badge> : <Src kind="recorded" />}>
+      <SecureUpdate />
+
+      <Card title="Completed upgrades" aside={confirmed ? <Badge tone="ok" icon="check">Confirmed on the chain</Badge> : <Src kind="recorded" />}>
         <div className="c-up">
           <span className="c-up__ico" aria-hidden="true">
             <Icon name="upgrade" size={18} />
@@ -288,7 +265,7 @@ export function Upgrades() {
               never prints secret material. <strong>Signing is offline; relaying the signed approval is an ordinary transaction and needs blockchain
               access.</strong>
             </p>
-            <CopyBlock text={CMD} />
+            <CopyBlock text={CMD} label="Approval command" />
             <ul className="c-list">
               <li>
                 <code>--expect-codehash</code> and <code>--expect-nonce</code> are mandatory so the guardian checks the new software and the

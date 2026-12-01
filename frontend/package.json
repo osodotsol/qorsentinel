@@ -12,7 +12,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "cd ../tools && node --import tsx --test ../frontend/test/prepare.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",

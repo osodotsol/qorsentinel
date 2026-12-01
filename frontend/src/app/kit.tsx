@@ -32,6 +32,33 @@ export function Hash({ value, shown, label }: { value: string; shown?: string; l
   );
 }
 
+/** A block of text or a command with a Copy button. */
+export function CopyBlock({ text, label }: { text: string; label: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <div className="c-code">
+      <button
+        type="button"
+        className="c-btn c-btn--sm"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setDone(true);
+            window.setTimeout(() => setDone(false), 1400);
+          } catch {
+            /* clipboard unavailable: the text stays selectable */
+          }
+        }}
+      >
+        <Icon name={done ? "check" : "copy"} size={13} /> {done ? "Copied" : "Copy"}
+      </button>
+      <pre tabIndex={0} aria-label={label}>
+        {text}
+      </pre>
+    </div>
+  );
+}
+
 export function Card({
   title,
   aside,

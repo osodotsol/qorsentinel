@@ -29,6 +29,29 @@ Target submission **30 Nov 23:59** · hard deadline **2 Dec 23:59**. The 29 Nov 
 | Code | Backend complete: contracts unchanged since SG-2; demonstration sender with review fixes; live scenarios and LV-08 passed on diana 2026-11-30 (evidence file 9/9) |
 | Git repository | Local, branch `main`, 14 commits, no remote |
 
+## Session log — 2026-12-01 (Claude Code, Sonnet 5.5): Secure Updates request preparation and export (frontend only)
+
+**Owner authorisation:** prepare and export an unsigned upgrade request for the existing Demo Vault only; no wallet, arbitrary inspection, registration, activation, signature import or submission; no new dependencies. Scope reviewed first: fits the four-hour budget, no blocker. **Not done:** signing, broadcast, key access, contract or tool changes, dependency install, push, deployment.
+
+**Built:** `frontend/src/app/secure/{prepare.ts,reader.ts,SecureUpdate.tsx}`; page renamed Secure Updates (route `upgrades`, alias `secure`, second in the sidebar); completed-upgrade history, walkthrough and developer tools retained below the form; `CopyBlock` moved into `kit.tsx`; form CSS appended. The browser imports the same dependency-free builder as the CLI (`tools/src/approval-message.ts`); the read-only checks of `prepareApproval` are ported (it cannot be imported: it pulls in the SDK and key loading). Export: `qorsentinel.upgrade-request/v1` with `status: "unsigned"`, `approved: false`, no signature field, the description kept as informational (outside the signed text), the exact `approve` command (`--deadline`, `--expect-codehash`, `--expect-nonce`) and a guardian checklist.
+
+| Check (actual, 2026-12-01) | Tier | Result |
+|---|---|---|
+| `frontend/test/prepare.test.ts` (`npm test` in `frontend/`, run in WSL via tools' tsx): golden vectors (7), independent spec rendering equals prepared message, one changed byte / empty return / RPC failure / wrong chain / foreign proxy / unowned admin / unhealthy verifier / no code / clash with lock-vault-admin / clock skew / bad deadline all fail closed, input validation, export has no signature and description is unsigned | T1 mocked | 12/12 pass |
+| Headless Edge on the production build, live diana reads: 13 network checks pass; message 461 bytes equals `lock.approvalMessage()` fetched independently; code hash equals `keccak256(getCode)` fetched independently (V2 `0x046056eb…04f8`, nonce 1); six invalid-input cases rejected; edit clears results; offline network gives "Stopped: nothing produced" with no export; routes and aliases; no overflow at 390 px | T3 read-only | 30 of 31 scripted checks passed; the one failure was my wrong expected title ("Security & Evidence", unchanged) |
+| Exported request fed to the real approve CLI (read-only; no key file, non-terminal) | T3 read-only | CLI printed the same text and nonce, then stopped at "not a terminal"; nothing signed |
+| `tsc --noEmit`; `vite build` | static | clean; JS 197 KB gzip (was 190) |
+| Not run | | unit tests for UI components, Lighthouse, screen-reader pass, full WCAG audit, browsers other than Edge, a genuine signature or submission |
+
+**Limitations:** unsigned requests only; no end-to-end upgrade is claimed. Checks come from one public endpoint and can be stale by signing time. The generated command carries this page's code hash and nonce: the guardian must verify them independently (stated on the page). The Demo Vault is already on V2 at nonce 1, so the only deployed implementation to request is a same-code reinstall (the page warns). The datetime control is a UTC-labelled input (browser shows it without a zone). Description is single-line text up to 280 characters.
+
+**Decisions (Proposed):** page title Secure Updates; request schema name; 16 KiB instruction limit; warn (not block) when the new software is already installed or expiry is under 15 minutes. **Next proposed action:** owner reviews screenshots in [docs/media/secure-updates/](docs/media/secure-updates/); decides on signature import, then submission. **Stopped at the review gate.**
+
+## Session log — 2026-12-01 (Claude Code, Sonnet 5.5): user-driven workflow feasibility (read-only investigation)
+
+**Owner authorisation:** feasibility report only. **Not done:** any code, contract, signing, broadcast, key access, install. **Method:** read of `UpgradeLock.sol`, `tools/src/{approve,approval-message,window/*}`, `cli/*`, `frontend/src/data/chain.ts`, installed `@qorechain/sdk` 0.14.0 types, docs/evidence 0C; one web search (store listing only). **Tier:** none run (no tests executed).
+**Findings (Proposed):** (1) the lock is one-per-proxy with immutable constructor args, so "protect a contract" = deploy a new lock + `transferOwnership` (funded, creation needs an unscoped window, irreversible, no exit path, K2 unreviewed): not a browser feature; (2) there is no standalone `submit` CLI (only `approve`, `window`, `demo`, `k2`, `fingerprint`); (3) QoreX signing, QoreX-sent EVM transactions and QoreX window opening are all unobserved (G0C-17 not run; every EVM tx on diana needs an open window); (4) read-only inspect, request export and import-and-verify (eth_call `pqcVerify` and `executeUpgrade` simulation) need no contract change, no funds, no new dependency. **Next proposed action:** owner picks the scope from the report. **Stopped at the scope gate.**
+
 ## Session log — 2026-12-01 (Claude Code, Sonnet 5.5): console simplification (frontend only)
 
 **Owner authorisation:** simplify the existing console (navigation, Overview, Contracts, Upgrades, Security Demo, Evidence fixes); landing and backend untouched. **Not done:** landing, contracts, backend, evidence contents or addresses, signing, broadcast, new dependencies, push, deployment.

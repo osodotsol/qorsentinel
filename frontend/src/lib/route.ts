@@ -7,14 +7,14 @@ export type Route = { kind: "landing" } | { kind: "app"; page: AppPage };
 
 export const APP_PAGES: { page: AppPage; label: string; href: string; group: "Workspace" | "Resources" }[] = [
   { page: "overview", label: "Overview", href: "#/app/overview", group: "Workspace" },
+  { page: "upgrades", label: "Secure Updates", href: "#/app/upgrades", group: "Workspace" },
   { page: "contracts", label: "Contracts", href: "#/app/contracts", group: "Workspace" },
-  { page: "upgrades", label: "Upgrades", href: "#/app/upgrades", group: "Workspace" },
   { page: "demo", label: "Security Demo", href: "#/app/demo", group: "Resources" },
   { page: "evidence", label: "Evidence", href: "#/app/evidence", group: "Resources" },
 ];
 
 /** Earlier route names keep working (the landing page and old links use them). */
-const ALIASES: Record<string, AppPage> = { lab: "demo", authorize: "upgrades" };
+const ALIASES: Record<string, AppPage> = { lab: "demo", authorize: "upgrades", secure: "upgrades" };
 
 export function parse(hash: string): Route {
   const m = /^#\/app(?:\/([a-z]+))?/.exec(hash);

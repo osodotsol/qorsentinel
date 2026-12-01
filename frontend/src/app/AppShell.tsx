@@ -12,7 +12,7 @@ import { Hash } from "./kit";
 import { fmtAge } from "./protection";
 
 const NAV_ICON: Record<AppPage, IconName> = { overview: "overview", contracts: "vault", upgrades: "upgrade", demo: "lab", evidence: "evidence" };
-const PAGE_TITLE: Record<AppPage, string> = { overview: "Overview", contracts: "Contracts", upgrades: "Upgrades", demo: "Security Demo", evidence: "Evidence" };
+const PAGE_TITLE: Record<AppPage, string> = { overview: "Overview", contracts: "Contracts", upgrades: "Secure Updates", demo: "Security Demo", evidence: "Evidence" };
 
 function Logo() {
   return (

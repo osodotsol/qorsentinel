@@ -4,9 +4,9 @@
 
 QorSentinel puts independent post-quantum authorisation in front of smart contract upgrades. An upgradeable contract is only as safe as the key that can replace its code, and today that key is an ordinary ECDSA key that can be stolen. QorSentinel moves upgrade authority into a contract, `UpgradeLock`, that installs new software only when a separate Security Approver has signed that exact change with an ML-DSA-87 key, verified on chain by QoreChain's native `pqcVerify` and `pqcKeyStatus` precompiles. It is deployed and tested on the QoreChain diana testnet, and every claim below links to the code, the test or the transaction that backs it.
 
-[Test results](#testing-and-evaluation) · [How it works](#how-it-works) · [Check it yourself](#check-it-yourself) · [Run it yourself](#run-it-yourself)
+[Live application](https://qorsentinel-release.vercel.app) · [Test results](#testing-and-evaluation) · [How it works](#how-it-works) · [Check it yourself](#check-it-yourself) · [Run it yourself](#run-it-yourself)
 
-<!-- Live application and demo video links are added here once they are published. -->
+<!-- The demo video link is added here once it is published. -->
 
 | Verified result | Evidence |
 |---|---|
@@ -306,7 +306,7 @@ Eight regression tests were added ([`QCAIStage1Regression.t.sol`](contracts/test
 
 ## Check it yourself
 
-No wallet, QOR or private key is needed for any of this. Start the site ([Run it yourself](#run-it-yourself)), then:
+No wallet, QOR or private key is needed for any of this. Open the [live application](https://qorsentinel-release.vercel.app) (or run it locally, see [Run it yourself](#run-it-yourself)). The live read in Overview can take 30 to 60 seconds to complete when the public testnet RPC is slow. Then:
 
 1. **Live protection.** Open Overview and check the status, the block it was read at, and the eight checks under Security Details.
 2. **Deployed software version.** Open Contracts, or run `cast call 0xe7876D48e8cE79Ab4063fc0A1F57a8C2EC279C29 'version()(string)' --rpc-url https://evm-testnet.qore.host`; expect `"2"`.

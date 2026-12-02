@@ -6,10 +6,19 @@ Status: **recommendation, nothing has been done** (2026-12-02). No remote exists
 
 | Item | Why it matters | Action |
 |---|---|---|
-| **Two new Gitleaks findings are likely** | The CI job `secrets (gitleaks)` scans the whole history with the default rules. Two example files committed during the frontend work carry the *public* guardian key hash on a `"guardianKeyHash"` line, the same pattern as the four existing exceptions: `docs/media/secure-updates/example-request-unsigned.json` line 25 (commit `a64b096f96c3a6a37406e4e45c2cedd4b4c0ae89`) and `docs/media/usability-pass/example-request-unsigned.json` line 25 (commit `aabf327d8eaaa2361ed580a65f26fbb70799b6df`). Both lines hold exactly `0x221d7e8f443e2d83c0efdd25773c0d578ad3cb6c9675e67bc801f887b11b8ce5`, the public pin in the lock and the evidence file | Gitleaks itself could not be run in the session that prepared this (not installed). Either run it locally first, or push to a **private** repository first and read the CI result (section 2). If it reports these two lines, the owner may add two commit-pinned entries to `.gitleaksignore` with a written reason, as was done for the earlier four; entries must not be added without the owner's approval (`.gitleaksignore` header) |
+| **Gitleaks (run 2026-12-02)** | Gitleaks 8.30.1 (official release, SHA-256 `551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb`, checked against the release `checksums.txt` and GitHub's asset digest) was run on the full history with `.gitleaks.toml`. Without the ignore file it reports **11** findings, all `generic-api-key` on public values: the 9 original exceptions plus two lines added by the frontend work, `docs/media/secure-updates/example-request-unsigned.json:25` (commit `a64b096f96c3a6a37406e4e45c2cedd4b4c0ae89`) and `docs/media/usability-pass/example-request-unsigned.json:25` (commit `aabf327d8eaaa2361ed580a65f26fbb70799b6df`). Both new lines hold exactly the public pin `0x221d7e8f…8ce5`, which equals `lock.guardianKeyHash()` on diana and the keccak256 of the public key in the on-chain registry. The owner approved those two commit-pinned exceptions on 2026-12-02 and they are in `.gitleaksignore`; with all 11 entries the scan reports **no leaks** (30 commits scanned) | Re-run on the final commits before the first push (below). Do not add any other entry without a written reason |
 | **GitHub token scope** | `gh auth status` shows scopes `gist, read:org, repo` and no `workflow`. GitHub rejects a push that adds or changes `.github/workflows/*` (the repository already has `ci.yml`) without it | `gh auth refresh -s workflow` (browser confirmation) |
 | **History is not rewritten** | The `.gitleaksignore` entries are pinned to commit hashes, which would change | Keep all 29+ commits as they are |
 | **Identity strings in history** | Only the local Windows account name `USER` appears (evidence run scripts under `docs/evidence/`, one test string); nothing sensitive | Accept, or leave as is; the evidence manifest hashes some of these files |
+
+To repeat the local check before pushing (Linux/WSL; download the release asset and verify its checksum first):
+
+```bash
+gitleaks git . --config .gitleaks.toml --redact --no-banner   # full history; reads .gitleaksignore from the repository root
+gitleaks dir . --config .gitleaks.toml --redact --no-banner   # working tree (see the note below)
+```
+
+`gitleaks dir` also reports the 11 excepted lines (the ignore file applies to history scans only), the vendored test vectors under `contracts/lib/` (public OpenZeppelin and forge-std tests, not part of this repository's own history) and the git-ignored `frontend/dist/` build output; none of these is a secret.
 
 ## 2. Recommended procedure (private first, then public)
 
@@ -26,8 +35,7 @@ gh repo create OWNER/qorsentinel --private --source . --remote origin \
 git push -u origin main
 gh run watch                  # all jobs must be green; read the gitleaks job carefully
 
-# 3. If gitleaks reports only the two lines in section 1: add the two pinned entries (owner approval), commit, push.
-#    If it reports anything else: stop and investigate before going public.
+# 3. If the gitleaks job reports anything (the local run found none after the two approved exceptions): stop and investigate before going public.
 
 # 4. Make it public.
 gh repo edit OWNER/qorsentinel --visibility public --accept-visibility-change-consequences

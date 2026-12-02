@@ -22,3 +22,13 @@ bbce2613f448e91f5b375855914b7604c23025dc:docs/DEPLOYMENT.md:generic-api-key:12
 898bbc483741d48e14beffce89c046ff5e63848e:docs/evidence/DEMO/results/evidence-validation-2026-11-30.txt:generic-api-key:36
 898bbc483741d48e14beffce89c046ff5e63848e:docs/evidence/DEMO/results/step-g-repeat-verification-2026-11-30.txt:generic-api-key:3
 898bbc483741d48e14beffce89c046ff5e63848e:docs/evidence/DEMO/results/step-g-renewal-verification-2026-11-30.txt:generic-api-key:3
+#
+# Owner-approved 2026-12-02 for TWO further verified false positives ONLY (publication gate; found by gitleaks 8.30.1 run on the
+# full history).
+# 10-11) guardianKeyHash in two example unsigned upgrade requests (docs/media/secure-updates and docs/media/usability-pass,
+#      line 25 of each, committed in a64b096 and aabf327). The value is the PUBLIC pin 0x221d7e8f...8ce5. Verified
+#      2026-12-02: it equals lock.guardianKeyHash() read from diana (0xAd95975E...5D3f) and keccak256 of the public key that
+#      pqcKeyStatus(guardian) returns from the chain (registered, ML-DSA-87, 2,592 bytes); no other line of either file is
+#      reported and no value in them is secret. Each entry is pinned to its commit, file, rule and line.
+a64b096f96c3a6a37406e4e45c2cedd4b4c0ae89:docs/media/secure-updates/example-request-unsigned.json:generic-api-key:25
+aabf327d8eaaa2361ed580a65f26fbb70799b6df:docs/media/usability-pass/example-request-unsigned.json:generic-api-key:25

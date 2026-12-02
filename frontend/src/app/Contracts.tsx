@@ -26,7 +26,7 @@ export function Contracts() {
       <PageHead title="Contracts" sub="The contracts whose upgrade path QorSentinel protects." />
 
       <Card
-        title="Demo Vault"
+        title="Vault Contract"
         aside={<Src kind={kind} age={kind === "stale" ? fmtAge(ageSec) : undefined} />}
       >
         <div className="c-vault">
@@ -45,7 +45,7 @@ export function Contracts() {
             <p className="c-vault__v">{fmtQor(balance)}</p>
           </div>
           <div className="c-vault__cell">
-            <p className="c-vault__k">Guardian (independent approver)</p>
+            <p className="c-vault__k">Security Approver (guardian)</p>
             <p>
               <Badge tone={guardianOk ? (freshness === "live" ? "ok" : "warn") : snap ? "bad" : "neutral"}>{guardianWord}</Badge>
             </p>
@@ -55,8 +55,8 @@ export function Contracts() {
         <p className="c-plain c-plain--ico">
           <Icon name="vault" size={15} />
           <span>
-            This MVP supports <strong>one deployed demonstration contract</strong>. It holds test QOR on the Diana testnet. Protecting other contracts is not
-            available yet.
+            This workspace is <strong>preconfigured</strong> with one deployed demonstration contract. It holds test QOR on the Diana testnet and is not owned by
+            visitors. Protecting other contracts is not available yet.
           </span>
         </p>
         <Disclosure summary="Technical details" icon="terminal">

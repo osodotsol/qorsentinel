@@ -98,7 +98,7 @@ export function Upgrades() {
           ]}
         />
         <p className="c-note">
-          Both later attempts were recorded in the <a href="#/app/demo">Security Demo</a>.
+          Both later attempts were recorded in the <a href="#/app/demo">Security Lab</a>.
         </p>
       </>
     ),
@@ -121,7 +121,7 @@ export function Upgrades() {
             <Icon name="upgrade" size={18} />
           </span>
           <div>
-            <p className="c-up__t">Demo Vault upgraded from version {before?.version} to version {after?.version}</p>
+            <p className="c-up__t">Vault Contract upgraded from version {before?.version} to version {after?.version}</p>
             <p className="c-faint">Recorded demonstration on the Diana testnet</p>
           </div>
           <Badge tone="ok" icon="check">Completed</Badge>

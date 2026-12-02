@@ -192,7 +192,7 @@ export async function prepareRequest(
       await lockView<Hex>(reader, lock, "guardianKeyHash"),
     ];
     const bound = eq(lProxy, proxy) && eq(lAdmin, proxyAdmin) && eq(lGuardian, target.guardian) && eq(lKeyHash, target.guardianKeyHash);
-    add("lock-config", "Lock is bound to the Demo Vault", bound, bound ? "Vault, upgrade admin, guardian and guardian key hash all match the recorded stack." : "The lock's vault, admin, guardian or key hash differs from the recorded demonstration stack.");
+    add("lock-config", "Lock is bound to the Vault Contract", bound, bound ? "Vault, upgrade admin, guardian and guardian key hash all match the recorded stack." : "The lock's vault, admin, guardian or key hash differs from the recorded demonstration stack.");
 
     const ownerRaw = await reader.call(proxyAdmin, encodeFunctionData({ abi: OWNER_ABI, functionName: "owner" }));
     const owner = ownerRaw === "0x" ? "" : getAddress(decodeFunctionResult({ abi: OWNER_ABI, functionName: "owner", data: ownerRaw }));

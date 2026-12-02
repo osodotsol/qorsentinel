@@ -12,7 +12,7 @@ import { Hash } from "./kit";
 import { fmtAge } from "./protection";
 
 const NAV_ICON: Record<AppPage, IconName> = { overview: "overview", contracts: "vault", upgrades: "upgrade", demo: "lab", evidence: "evidence" };
-const PAGE_TITLE: Record<AppPage, string> = { overview: "Overview", contracts: "Contracts", upgrades: "Secure Updates", demo: "Security Demo", evidence: "Evidence" };
+const PAGE_TITLE: Record<AppPage, string> = { overview: "Overview", contracts: "Contracts", upgrades: "Secure Updates", demo: "Security Lab", evidence: "Verification" };
 
 function Logo() {
   return (
@@ -94,10 +94,10 @@ function Sidebar({ page, open, onClose }: { page: AppPage; open: boolean; onClos
       </nav>
 
       <div className="c-side__bottom">
-        <section className="c-env" aria-label="Demo Vault environment">
-          <p className="c-env__k">Environment</p>
+        <section className="c-env" aria-label="Preconfigured workspace">
+          <p className="c-env__k">Preconfigured workspace</p>
           <p className="c-env__t">
-            <Icon name="vault" size={15} /> Demo Vault
+            <Icon name="vault" size={15} /> Vault Contract
           </p>
           <p className="c-env__s">
             <span className={`c-dot c-dot--${freshness}`} aria-hidden="true" />
@@ -106,7 +106,7 @@ function Sidebar({ page, open, onClose }: { page: AppPage; open: boolean; onClos
           <div className="c-env__a">
             <Hash value={evidence.stack.proxy} shown={short(evidence.stack.proxy, 8, 6)} label="vault proxy address" />
           </div>
-          <p className="c-env__n">Testnet demonstration</p>
+          <p className="c-env__n">Testnet demonstration · not your contract</p>
         </section>
         <a className="c-nav__back" href="#top" onClick={onClose}>
           <Icon name="back" size={16} />
@@ -161,9 +161,9 @@ function Shell({ page, children }: { page: AppPage; children: ReactNode }) {
         <main id="c-main" ref={main} className="c-main" tabIndex={-1}>
           <div className="c-main__in">{children}</div>
           <footer className="c-foot">
-            <span>Read-only console · no keys, no signing, no transactions</span>
+            <span>Monitoring and secure update preparation · Testnet only.</span>
             <span>
-              Evidence {evidence.utc.slice(0, 10)} · commit {evidence.commit.slice(0, 7)}
+              Records {evidence.utc.slice(0, 10)} · commit {evidence.commit.slice(0, 7)}
             </span>
           </footer>
         </main>

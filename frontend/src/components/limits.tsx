@@ -1,4 +1,4 @@
-/** Material qualifications. Shown in the footer, on the Evidence page and wherever a claim needs context. */
+/** Material qualifications. Shown in the footer, on the Verification page and wherever a claim needs context. */
 export const LIMITS: { title: string; text: string }[] = [
   { title: "Testnet only", text: "This is a demonstration on QoreChain's Diana testnet (chain 9800). There is no mainnet deployment." },
   {
@@ -8,7 +8,7 @@ export const LIMITS: { title: string; text: string }[] = [
   { title: "Not K2-gated", text: "The demonstration stack did not go through the project's pre-transfer deployment gate (K2)." },
   {
     title: "No independent professional audit",
-    text: "None is claimed. Independent reviews exist for parts of the work and are listed on the Evidence page; none is an audit or a release clearance.",
+    text: "None is claimed. Independent reviews exist for parts of the work and are listed on the Verification page; none is an audit or a release clearance.",
   },
   { title: "QCAI audit not run", text: "The two-stage QoreChain Contract Auditor (QCAI) audit has not been run, so no audit report exists." },
   {

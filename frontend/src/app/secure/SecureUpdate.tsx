@@ -160,7 +160,7 @@ export function SecureUpdate() {
     <>
       <Flow step={prepared ? 1 : 0} exported={exported} />
 
-      <Card title="Step 1 · Prepare the request" aside={<Badge tone="neutral">Demo Vault only · testnet</Badge>}>
+      <Card title="Step 1 · Prepare the request" aside={<Badge tone="neutral">Vault Contract only · testnet</Badge>}>
         <p className="c-plain">
           Describe the update you want. This page checks it against the network and prepares the exact text the guardian must approve. It{" "}
           <strong>cannot sign, approve, submit or send anything</strong>.

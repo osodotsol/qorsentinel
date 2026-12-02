@@ -71,7 +71,7 @@ const REVIEWS: { who: string; scope: string; result: string; indep: string }[] =
 const TABS = [
   { id: "transactions", label: "Transactions", count: tally.total },
   { id: "contracts", label: "Contracts" },
-  { id: "verification", label: "Verification" },
+  { id: "verification", label: "Test tiers" },
   { id: "limitations", label: "Limitations", count: LIMITS.length },
 ];
 
@@ -344,7 +344,7 @@ export function EvidencePage() {
   return (
     <>
       <PageHead
-        title="Security & Evidence"
+        title="Verification"
         sub="What was tested, what was proven, and what was not. Every claim comes from one committed evidence file."
         actions={
           <a className="c-btn c-btn--primary" href={evUrl} download={DOWNLOAD_NAME}>
@@ -362,10 +362,10 @@ export function EvidencePage() {
           label="Mined scenario transactions"
           sub={`${tally.contract} rejected by contracts, ${tally.deposit} deposit, ${tally.upgrade} upgrade. The ninth was refused before mining.`}
         />
-        <Summary icon="alert" tone="warn" value="Not run" label="Current QCAI audit status" sub="No audit report exists. Reviews are listed under Verification and are not audits." />
+        <Summary icon="alert" tone="warn" value="Not run" label="Current QCAI audit status" sub="No audit report exists. Reviews are listed on this page and are not audits." />
       </div>
 
-      <Tabs tabs={TABS} active={tab} onChange={setTab} label="Evidence sections" idBase="ev" />
+      <Tabs tabs={TABS} active={tab} onChange={setTab} label="Verification sections" idBase="ev" />
       <div role="tabpanel" id={`ev-panel-${tab}`} aria-labelledby={`ev-tab-${tab}`} className="c-panel" tabIndex={-1}>
         {tab === "transactions" ? <Transactions /> : null}
         {tab === "contracts" ? <Contracts /> : null}

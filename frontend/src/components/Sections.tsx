@@ -317,7 +317,7 @@ export function Proof() {
           </details>
           <div className="cta-row cta-row--after">
             <a className="btn btn--primary" href="#/app/evidence">
-              Explore the Evidence <Arrow />
+              Explore the Verification <Arrow />
             </a>
             <p className="cta-note">{evidence.trust}</p>
           </div>
@@ -412,7 +412,7 @@ export function FinalCta() {
               Launch QorSentinel <Arrow />
             </a>
             <a className="btn" href="#/app/lab">
-              Explore Security Demo
+              Explore Security Lab
             </a>
           </div>
           <p className="cta-note">
@@ -439,7 +439,7 @@ export function Footer() {
               <a href="#/app/overview">Security Overview</a>
             </li>
             <li>
-              <a href="#/app/evidence">Security &amp; Evidence</a>
+              <a href="#/app/evidence">Verification</a>
             </li>
             <li>
               <PendingLink className="foot__pending" tag="soon" why="Documentation lives in the repository (docs/) and is not hosted yet.">

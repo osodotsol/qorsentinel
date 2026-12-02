@@ -186,7 +186,7 @@ export function Demo() {
 
   return (
     <>
-      <PageHead title="Security Demo" sub="Watch how QorSentinel responds to test scenarios on the demonstration vault." />
+      <PageHead title="Security Lab" sub="Recorded test scenarios showing how QorSentinel responds on the Vault Contract." />
 
       <div className="c-qual" role="note">
         <Icon name="replay" size={16} />

@@ -35,7 +35,7 @@ export function Overview() {
   const guardianOk = !!snap && g!.registered && g!.algorithmId === 1 && g!.possessionProven && snap.lock.keyMatchesPin;
   let gValue = "Not checked now";
   let gTone: Tone = "neutral";
-  let gSub = "Live check unavailable. The key was verified on the chain when the demonstration ran.";
+  let gSub = "Live check unavailable. The key was verified on the chain during the recorded test run.";
   if (snap) {
     if (error || !guardianOk) [gValue, gTone] = [error ? "Not verified now" : "Not verified", "bad"];
     else [gValue, gTone] = freshness === "live" ? ["Verified", "ok"] : ["Last verified", "warn"];
@@ -55,7 +55,7 @@ export function Overview() {
 
   return (
     <>
-      <PageHead title="Overview" sub="Is the upgrade path of your protected contract locked right now?" />
+      <PageHead title="Security Overview" sub="Monitor and manage your smart contract upgrade security." />
 
       <section className={`c-status c-status--${prot.tone}`} aria-label="Protection status">
         <span className="c-status__ico" aria-hidden="true">
@@ -77,10 +77,36 @@ export function Overview() {
       </section>
 
       <div className="c-stats3">
-        <Stat label="Protected contracts" value="1" sub="The Demo Vault. This MVP protects one demonstration contract." src={src} />
-        <Stat label="Guardian verification" value={gValue} tone={gTone} sub={gSub} src={snap ? src : <Src kind="recorded" />} />
-        <Stat label="Completed upgrades" value={String(upgradesDone)} sub="Software upgrades approved by the guardian (independent security approver) and installed." src={upgradesSrc} />
+        <Stat label="Protected Contracts" value="1" sub="Vault Contract in this preconfigured testnet workspace." src={src} />
+        <Stat label="Security Approver" value={gValue} tone={gTone} sub={gSub} src={snap ? src : <Src kind="recorded" />} />
+        <Stat label="Completed Updates" value={String(upgradesDone)} sub="Upgrades approved by the Security Approver (guardian) and installed." src={upgradesSrc} />
       </div>
+
+      <section className="c-qa" aria-label="Quick actions">
+        <h2 className="c-qa__h">Quick Actions</h2>
+        <div className="c-qa__g">
+          <a className="c-qa__c" href="#/app/upgrades">
+            <span className="c-qa__i" aria-hidden="true">
+              <Icon name="upgrade" size={20} />
+            </span>
+            <span className="c-qa__t">
+              <strong>Prepare an Update</strong>
+              <span>Build an unsigned upgrade request for offline approval.</span>
+            </span>
+            <Icon name="arrow" size={16} />
+          </a>
+          <a className="c-qa__c" href="#/app/contracts">
+            <span className="c-qa__i" aria-hidden="true">
+              <Icon name="vault" size={20} />
+            </span>
+            <span className="c-qa__t">
+              <strong>View Contracts</strong>
+              <span>See protection status, software version and addresses.</span>
+            </span>
+            <Icon name="arrow" size={16} />
+          </a>
+        </div>
+      </section>
 
       <div className="c-duo">
         <Card title="Protected contract" aside={<a className="c-link" href="#/app/contracts">View contract <Icon name="arrow" size={13} /></a>}>
@@ -89,8 +115,8 @@ export function Overview() {
               <Icon name="vault" size={20} />
             </span>
             <div>
-              <p className="c-contract__n">Demo Vault</p>
-              <p className="c-faint">Holds test QOR on the Diana testnet</p>
+              <p className="c-contract__n">Vault Contract</p>
+              <p className="c-faint">Preconfigured · holds test QOR on the Diana testnet</p>
             </div>
             <Badge tone={prot.tone}>{statusWord}</Badge>
           </div>
@@ -102,21 +128,21 @@ export function Overview() {
           />
         </Card>
 
-        <Card title="Recent upgrade activity" aside={<a className="c-link" href="#/app/upgrades">All upgrades <Icon name="arrow" size={13} /></a>}>
+        <Card title="Recent update activity" aside={<a className="c-link" href="#/app/upgrades">All upgrades <Icon name="arrow" size={13} /></a>}>
           <ul className="c-events">
             <li>
               <p>
                 <Icon name="upgrade" size={14} /> Upgraded from version {upgrade?.stateBefore.version ?? "1"} to version {upgrade?.stateAfter.version ?? "2"}
               </p>
               <p className="c-faint">
-                Approved by the guardian and installed. {confirmed ? <Badge tone="ok" icon="check">Confirmed on the chain</Badge> : <Src kind="recorded" />}
+                Recorded in the project’s test run: approved by the Security Approver and installed. {confirmed ? <Badge tone="ok" icon="check">Confirmed on the chain</Badge> : <Src kind="recorded" />}
               </p>
             </li>
           </ul>
         </Card>
       </div>
 
-      <Disclosure summary="Security details" icon="terminal">
+      <Disclosure summary="Security Details" icon="terminal">
         <div className="c-dev">
           <div>
             <h3 className="c-h3">

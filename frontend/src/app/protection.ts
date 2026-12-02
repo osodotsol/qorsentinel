@@ -39,14 +39,14 @@ export function deriveProtection({ freshness, snap, error: rawError, ageSec }: I
   const error = rawError ? rawError.replace(/[.\s]+$/, "") : rawError;
   if (!snap) {
     if (freshness === "loading")
-      return { id: "checking", label: "Verifying protection…", tone: "neutral", brief: "Checking the vault now.", detail: "Reading the demonstration vault from the Diana testnet." };
+      return { id: "checking", label: "Verifying protection…", tone: "neutral", brief: "Checking the Vault Contract now.", detail: "Reading the Vault Contract from the Diana testnet." };
     // Recorded fallback: no live read has ever succeeded in this session.
     return {
       id: "recorded",
       label: "Recorded protection status",
       tone: "warn",
       brief: `Showing saved records from ${fmtUtc(evidence.utc).slice(0, 10)}. Live data is unavailable.`,
-      detail: `${armed ? "Recorded: the lock owned the upgrade admin and every check matched" : "Recorded evidence"} on ${fmtUtc(evidence.utc)}. This is history, not a current guarantee.`,
+      detail: `${armed ? "Recorded: the Security Lock owned the upgrade administrator and every check matched" : "Recorded evidence"} on ${fmtUtc(evidence.utc)}. This is history, not a current guarantee.`,
       caution: `Current protection not verified: live reads are unavailable${error ? ` (${error})` : ""}.`,
     };
   }
@@ -79,13 +79,15 @@ export function deriveProtection({ freshness, snap, error: rawError, ageSec }: I
     id: "active",
     label: "Upgrade protection active",
     tone: "ok",
-    brief: `Upgrade checks passed ${fmtAge(ageSec)}. This covers who can change the contract's software, not other kinds of bugs.`,
-    detail: `Every live check passed at ${where}: the lock controls upgrades, the guardian key is registered and pinned, and the verifier responds.`,
+    brief: `Software updates need Security Approver sign-off (checked ${fmtAge(ageSec)}). This covers unauthorized updates through the protected path, not other contract vulnerabilities.`,
+    detail: `Every live check passed at ${where}: the Security Lock controls updates, the Security Approver key is registered and trusted, and the signature verifier responds.`,
   };
 }
 
 export interface Check {
   label: string;
+  /** What is checked, in technical terms. */
+  tech: string;
   /** null = not verified (no live data) */
   ok: boolean | null;
 }
@@ -94,13 +96,13 @@ export function healthChecks(snap: Snapshot | null): Check[] {
   const s = snap;
   const v = <T,>(f: (x: Snapshot) => T): T | null => (s ? f(s) : null);
   return [
-    { label: "Upgrade admin owned by the lock", ok: v((x) => x.lock.adminOwnedByLock) },
-    { label: "Verifier (pqcVerify) responding", ok: v((x) => x.lock.precompileLive) },
-    { label: "Guardian key registered", ok: v((x) => x.guardian.registered) },
-    { label: "Algorithm is ML-DSA-87", ok: v((x) => x.guardian.algorithmId === 1) },
-    { label: "Key ownership proven", ok: v((x) => x.guardian.possessionProven) },
-    { label: "Key size is 2,592 bytes", ok: v((x) => x.guardian.keyLength === 2592) },
-    { label: "Key matches the lock's pinned hash", ok: v((x) => x.lock.keyMatchesPin) },
-    { label: "Matches the recorded demonstration stack", ok: v((x) => x.addressesMatchEvidence) },
+    { label: "Upgrade authority secured", tech: "ProxyAdmin.owner() == UpgradeLock (lock.status adminOwnedByLock)", ok: v((x) => x.lock.adminOwnedByLock) },
+    { label: "Signature verifier responding", tech: "pqcVerify precompile 0x…0a01 live (lock.status precompileLive)", ok: v((x) => x.lock.precompileLive) },
+    { label: "Approver key registered", tech: "pqcKeyStatus(guardian).registered", ok: v((x) => x.guardian.registered) },
+    { label: "Post-quantum algorithm verified", tech: "pqcKeyStatus algorithmId == 1 (ML-DSA-87)", ok: v((x) => x.guardian.algorithmId === 1) },
+    { label: "Key ownership verified", tech: "pqcKeyStatus possessionProven", ok: v((x) => x.guardian.possessionProven) },
+    { label: "Key size verified", tech: "Public key length == 2,592 bytes", ok: v((x) => x.guardian.keyLength === 2592) },
+    { label: "Trusted key matches", tech: "keccak256(key) == lock.guardianKeyHash (keyMatchesPin)", ok: v((x) => x.lock.keyMatchesPin) },
+    { label: "Testnet deployment matches recorded configuration", tech: "Addresses equal the committed evidence stack", ok: v((x) => x.addressesMatchEvidence) },
   ];
 }

@@ -18,7 +18,7 @@ export function Wordmark({ href = "#top" }: { href?: string }) {
 
 const links = [
   { href: "#how", label: "How it works" },
-  { href: "#/app/lab", label: "Attack Lab" },
+  { href: "#/app/lab", label: "Security Lab" },
   { href: "#/app/evidence", label: "Verification" },
 ];
 

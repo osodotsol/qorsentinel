@@ -7,7 +7,7 @@ export const KIND: Record<Kind, { label: string; short: string; tone: Tone; icon
   blocked: { label: "Rejected by contract", short: "Rejected", tone: "ok", icon: "shieldx", lane: "Contract rejection" },
   refused: { label: "Refused by network", short: "Refused", tone: "warn", icon: "gate", lane: "Network refusal" },
   setup: { label: "Deposit accepted", short: "Accepted", tone: "neutral", icon: "coin", lane: "Accepted deposit" },
-  success: { label: "Upgrade executed", short: "Upgraded", tone: "ok", icon: "upgrade", lane: "Authorized upgrade" },
+  success: { label: "Update installed", short: "Installed", tone: "ok", icon: "upgrade", lane: "Authorized update" },
 };
 
 export const weiToQor = (w: string | null | undefined): string => {
@@ -47,20 +47,15 @@ export const DOWNLOAD_NAME = "qorsentinel-demo-evidence-diana-2026-11-30.json";
 
 export type { View };
 
-/**
- * Console titles. Where the shared wording (also used by the frozen landing page) says more than the evidence
- * supports, the console uses the evidence's own description. LV-03: the evidence says "former classical admin key";
- * nothing was stolen, the project's own deployer account used it.
- */
-export const DEMO_TITLE: Record<string, string> = {
-  D0: "Test deposit",
-  "LV-03": "Old admin key tries to upgrade",
-  "LV-04": "Forged signature",
-  "LV-05": "Approval used for other software",
-  "LV-06": "Approval with altered setup data",
-  "LV-02": "Approved upgrade (V1 to V2)",
-  "LV-10": "Setup run a second time",
-  "LV-07": "Approval used twice",
-  "LV-08": "Transfer blocked by network window",
-};
-export const demoTitle = (id: string, fallback: string) => DEMO_TITLE[id] ?? fallback;
+import { LAB, CORE_IDS, EXTRA_IDS } from "./labWording";
+export { LAB, LAYER, CORE_IDS, EXTRA_IDS, type Layer } from "./labWording";
+
+export const demoTitle = (id: string, fallback: string) => LAB[id]?.title ?? fallback;
+
+/** Display order: six core scenarios, then three additional tests. Recorded (chronological) order stays in the evidence. */
+const byId = (id: string) => chronological.find((v) => v.s.id === id);
+export const labOrder: View[] = [...CORE_IDS, ...EXTRA_IDS, ...chronological.map((v) => v.s.id).filter((id) => !CORE_IDS.includes(id) && !EXTRA_IDS.includes(id))]
+  .map(byId)
+  .filter((v): v is View => !!v);
+/** 1-based position in the order the scenarios actually ran on the testnet. */
+export const recordedOrder = (id: string) => chronological.findIndex((v) => v.s.id === id) + 1;

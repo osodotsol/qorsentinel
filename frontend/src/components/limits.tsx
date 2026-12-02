@@ -1,33 +1,41 @@
 /** Material qualifications. Shown in the footer, on the Verification page and wherever a claim needs context. */
 export const LIMITS: { title: string; text: string }[] = [
-  { title: "Testnet only", text: "This is a demonstration on QoreChain's Diana testnet (chain 9800). There is no mainnet deployment." },
+  { title: "Testnet only", text: "QorSentinel runs on QoreChain's Diana testnet (chain 9800). There is no mainnet deployment." },
   {
-    title: "Single-operator trust",
-    text: "Every blockchain fact on this site comes from one operator's endpoint. The demonstration stack is disposable.",
+    title: "Single network data provider",
+    text: "Every blockchain fact on this site comes from one operator's endpoint and is not independently confirmed. The testnet contracts are disposable.",
   },
-  { title: "Not K2-gated", text: "The demonstration stack did not go through the project's pre-transfer deployment gate (K2)." },
+  { title: "Deployment validation gate incomplete (K2)", text: "The testnet contracts did not go through the project's pre-transfer deployment gate (K2)." },
   {
     title: "No independent professional audit",
-    text: "None is claimed. Independent reviews exist for parts of the work and are listed on the Verification page; none is an audit or a release clearance.",
-  },
-  { title: "QCAI audit not run", text: "The two-stage QoreChain Contract Auditor (QCAI) audit has not been run, so no audit report exists." },
-  {
-    title: "Guardian key loss and rotation",
-    text: "If the guardian's key is lost or rotated, the lock stops working for good and upgrades become impossible. No exit path is built.",
+    text: "None is claimed. AI-assisted reviews exist for parts of the work and are listed on the Verification page; none is an audit or a release clearance.",
   },
   {
-    title: "Compatible implementations only",
-    text: "The guarantee covers upgrades through the protected path. It applies to implementations that have no alternate upgrade route.",
+    title: "QCAI assessment incomplete",
+    text: "Stage 1 of the automated QoreChain Contract Auditor (QCAI) assessment was reported as completed by the project owner; its report is not yet in the repository. Findings review and Stage 2 are pending.",
   },
   {
-    title: "One approval, one upgrade",
-    text: "An approval authorizes exactly one upgrade and expires. It confirms who agreed, not that the new code is safe.",
+    title: "Approver key loss or rotation",
+    text: "If the Security Approver's pinned key is lost or rotated, the lock stops working for good and software updates become impossible. No exit path is built.",
   },
   {
-    title: "Browser-wallet signing unverified",
-    text: "Approvals in the demonstration were signed offline with the project's command-line tool. Wallet signing from the browser has not been tested.",
+    title: "Compatible contracts only",
+    text: "Protection covers updates through the protected path, for contracts that have no alternate upgrade route.",
   },
-  { title: "Not production-ready", text: "This is a hackathon demonstration. It is not a production service and makes no claim of complete quantum immunity." },
+  {
+    title: "Single-use, expiring approvals",
+    text: "An approval authorizes exactly one update and expires at a fixed time.",
+  },
+  {
+    title: "Approval is not a safety review",
+    text: "An approval confirms that the Security Approver agreed to the update. It does not establish that the new software is safe.",
+  },
+  { title: "No customer contract onboarding", text: "The workspace has one preconfigured contract. Adding your own contracts is not available." },
+  {
+    title: "No browser signing or execution",
+    text: "The browser prepares unsigned requests only. Approvals were signed offline with the project's command-line tool; wallet signing from the browser has not been tested, and the site submits no transactions.",
+  },
+  { title: "Not production-ready", text: "This is a hackathon project. It is not a production service and makes no claim of complete quantum immunity." },
 ];
 
 export function Limits() {

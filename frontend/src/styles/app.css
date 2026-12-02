@@ -1155,7 +1155,7 @@ a.c-link:hover {
 }
 @container (max-width: 700px) {
   .c-viz {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 34px auto 34px auto;
   }
   .c-link__line {
@@ -1212,7 +1212,7 @@ a.c-link:hover {
 }
 @container (max-width: 700px) {
   .c-lab__cols {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .c-read {
@@ -1623,7 +1623,7 @@ a.c-link:hover {
     grid-column: 1 / -1;
   }
   .c-lab {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .c-lab__list {
     position: static;
@@ -1639,7 +1639,7 @@ a.c-link:hover {
   }
   .c-auth,
   .c-dev {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 899px) {
@@ -1720,7 +1720,7 @@ a.c-link:hover {
   }
   .c-sums,
   .c-trio {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .c-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1737,7 +1737,7 @@ a.c-link:hover {
     display: none;
   }
   .c-metrics {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .c-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1748,11 +1748,11 @@ a.c-link:hover {
     text-overflow: ellipsis;
   }
   .c-facts > div {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
   .c-status__r {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   .c-btn {
@@ -1876,7 +1876,7 @@ a.c-link:hover {
   gap: 16px;
 }
 .c-lab__cols--one {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 .c-lab__cols--one .c-read {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1884,7 +1884,7 @@ a.c-link:hover {
 }
 @container (max-width: 700px) {
   .c-lab__cols--one .c-read {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .c-lab__tech {
@@ -1894,13 +1894,13 @@ a.c-link:hover {
 }
 @container (max-width: 700px) {
   .c-lab__tech {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 899px) {
   .c-stats3,
   .c-duo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .c-vault {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2181,10 +2181,10 @@ a.c-link:hover {
 }
 @media (max-width: 640px) {
   .c-flow {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .c-exp {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2246,6 +2246,230 @@ a.c-link:hover {
 }
 @media (max-width: 899px) {
   .c-qa__g {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ===== 2026-12-02 product refinement ===== */
+
+/* Layout containment: long hex, commands and tables scroll inside their own box, never the page. A grid track without
+   minmax(0, …) grows to the widest unbreakable child (a <pre>), which widened the whole page. */
+.c-main__in {
+  grid-template-columns: minmax(0, 1fr);
+}
+.c-main__in > *,
+.c-panel,
+.c-card__b,
+.c-disc,
+.c-disc__b,
+.c-form,
+.c-field,
+.c-code,
+.c-facts dd,
+.c-groups > *,
+.c-lab__tech > *,
+.c-dev > *,
+.c-why,
+.c-failbox {
+  min-width: 0;
+}
+.c-code pre {
+  max-width: 100%;
+}
+.c-hash {
+  max-width: 100%;
+  min-width: 0;
+}
+.c-hash code {
+  overflow-wrap: anywhere;
+}
+.c-table__detail td {
+  max-width: 0; /* let the details row wrap inside the table instead of widening it */
+}
+.c-block {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* shared compact notices */
+.c-scope,
+.c-disclose {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--c-muted);
+  font-size: 13px;
+}
+.c-scope > svg,
+.c-disclose > svg {
+  flex: none;
+  margin-top: 3px;
+}
+.c-disclose {
+  padding: 8px 12px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--c-r);
+  background: var(--c-panel);
+}
+
+/* contracts */
+.c-ct {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.c-ct__id {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.c-ct__meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.c-vault.c-vault--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.c-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.c-groups .c-facts > div {
+  grid-template-columns: minmax(110px, 46%) minmax(0, 1fr);
+}
+
+/* secure updates */
+.c-target {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--c-r);
+  background: var(--c-panel-2);
+}
+.c-target__t {
+  min-width: 0;
+}
+.c-expshow {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+}
+.c-expshow__l {
+  font-size: 15px;
+  font-weight: 600;
+}
+.c-failbox {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.c-reviewsum {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--c-ok-line);
+  border-radius: var(--c-r);
+  background: var(--c-ok-bg);
+}
+.c-reviewsum > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--c-ok);
+}
+.c-stack {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.c-card__h h2 > span[tabindex="-1"] {
+  outline: none;
+}
+
+/* security lab */
+.c-lab__gl {
+  padding: 8px 10px 4px;
+  color: var(--c-faint);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.c-lab__list ol + .c-lab__gl {
+  margin-top: 6px;
+  border-top: 1px solid var(--c-line);
+}
+.c-why {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.c-statesum {
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.c-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 4px;
+  font-size: 13px;
+}
+.c-confirm > svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--c-ok);
+}
+
+@media (max-width: 1180px) {
+  .c-lab__list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .c-lab__gl {
+    flex: none;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+  .c-lab__list ol + .c-lab__gl {
+    margin: 0;
+    border: 0;
+    border-left: 1px solid var(--c-line);
+    padding-left: 10px;
+  }
+  .c-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .c-ct__id,
+  .c-target {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .c-ct__id > .c-badge,
+  .c-target > .c-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .c-vault.c-vault--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Scroll containers are positioned so absolutely positioned screen-reader text inside them (.c-sr) is clipped with
+   their content instead of widening the page. */
+.c-tablewrap,
+.c-tabs,
+.c-lab__list,
+.c-code {
+  position: relative;
 }

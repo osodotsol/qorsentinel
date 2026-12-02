@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { Badge, Card, Check, Disclosure, Facts, Hash, PageHead, Src } from "./kit";
 import { Icon, type IconName } from "./icons";
-import { fmtInt, fmtQor, weiToQor } from "./model";
+import { fmtInt } from "./model";
 import { deriveProtection, fmtAge, healthChecks, type Tone } from "./protection";
+import { approverState, completedUpdates, protectionWord, srcKind } from "./derived";
 import { AUTO_REFRESH_S, useSnapshot } from "./useSnapshot";
-import { counts, evidence, fmtUtc, short, upgrade } from "../data/evidence";
+import { evidence, fmtUtc, short, upgrade } from "../data/evidence";
+import { HREF } from "../lib/route";
 
 const TONE_ICON: Record<Tone, IconName> = { ok: "shieldcheck", warn: "shieldq", bad: "shieldx", neutral: "shield" };
 
@@ -19,37 +21,39 @@ function Stat({ label, value, tone, sub, src }: { label: string; value: ReactNod
   );
 }
 
+function QuickAction({ href, icon, title, text }: { href: string; icon: IconName; title: string; text: string }) {
+  return (
+    <a className="c-qa__c" href={href}>
+      <span className="c-qa__i" aria-hidden="true">
+        <Icon name={icon} size={20} />
+      </span>
+      <span className="c-qa__t">
+        <strong>{title}</strong>
+        <span>{text}</span>
+      </span>
+      <Icon name="arrow" size={16} />
+    </a>
+  );
+}
+
 export function Overview() {
   const ctx = useSnapshot();
   const { freshness, snap, ageSec, refresh, busy, error } = ctx;
   const prot = deriveProtection(ctx);
-  const kind: "live" | "stale" | "recorded" = !snap ? "recorded" : freshness === "live" ? "live" : "stale";
+  const kind = srcKind(snap, freshness);
   const age = snap ? fmtAge(ageSec) : undefined;
   const src = <Src kind={kind} age={kind === "stale" ? age : undefined} />;
   const fs = evidence.finalState;
-
   const version = snap ? snap.version : fs.version;
-  const balance = snap ? snap.vault.balanceQor : weiToQor(fs.vaultBalanceWei);
 
-  const g = snap?.guardian;
-  const guardianOk = !!snap && g!.registered && g!.algorithmId === 1 && g!.possessionProven && snap.lock.keyMatchesPin;
-  let gValue = "Not checked now";
-  let gTone: Tone = "neutral";
-  let gSub = "Live check unavailable. The key was verified on the chain during the recorded test run.";
-  if (snap) {
-    if (error || !guardianOk) [gValue, gTone] = [error ? "Not verified now" : "Not verified", "bad"];
-    else [gValue, gTone] = freshness === "live" ? ["Verified", "ok"] : ["Last verified", "warn"];
-    gSub = guardianOk && !error ? "The approving key is registered and matches the one the contract trusts." : "The approving key could not be confirmed.";
-  }
+  const approver = approverState(snap, freshness, error);
+  const approverSub = !snap
+    ? "Live check unavailable. The key was verified during the recorded test run."
+    : approver.ok
+      ? "Post-quantum key registered and trusted by the Security Lock."
+      : "The approver's key could not be confirmed.";
 
-  // Completed upgrades: the live count when the chain was read, otherwise the recorded one (tagged).
-  const liveUpgrades = snap && snap.upgrades ? snap.upgrades.length : null;
-  const upgradesDone = liveUpgrades ?? counts.upgrades;
-  const upgradesSrc = liveUpgrades !== null ? src : <Src kind="recorded" />;
-  const upTx = upgrade?.actual.txHash?.toLowerCase();
-  const confirmed = !!(snap && snap.upgrades && upTx && snap.upgrades.some((u) => u.txHash.toLowerCase() === upTx));
-
-  const statusWord = prot.id === "active" ? "Upgrade path protected" : prot.id === "last-verified" ? "Last verified protected" : prot.id === "recorded" ? "Recorded as protected" : prot.id === "checking" ? "Checking…" : "Not verified";
+  const updates = completedUpdates(snap);
   const checks = healthChecks(snap);
   const passed = checks.filter((c) => c.ok === true).length;
 
@@ -70,72 +74,74 @@ export function Overview() {
         </div>
         <div className="c-status__r">
           {src}
-          <button type="button" className="c-btn" onClick={refresh} disabled={busy} aria-label={busy ? "Reading the chain" : "Refresh live data"}>
+          <button type="button" className="c-btn" onClick={refresh} disabled={busy} aria-label={busy ? "Reading the network" : "Refresh live data"}>
             <Icon name="refresh" size={14} className={busy ? "c-spin" : ""} /> {busy ? "Checking…" : "Refresh"}
           </button>
         </div>
       </section>
 
       <div className="c-stats3">
-        <Stat label="Protected Contracts" value="1" sub="Vault Contract in this preconfigured testnet workspace." src={src} />
-        <Stat label="Security Approver" value={gValue} tone={gTone} sub={gSub} src={snap ? src : <Src kind="recorded" />} />
-        <Stat label="Completed Updates" value={String(upgradesDone)} sub="Upgrades approved by the Security Approver (guardian) and installed." src={upgradesSrc} />
+        <Stat label="Protected Contracts" value="1" sub="Vault Contract on the Diana testnet." src={src} />
+        <Stat label="Security Approver" value={approver.word} tone={approver.tone} sub={approverSub} src={snap ? src : <Src kind="recorded" />} />
+        <Stat
+          label="Completed Updates"
+          value={String(updates.n)}
+          sub="Approved by the Security Approver and installed."
+          src={updates.live ? src : <Src kind="recorded" />}
+        />
       </div>
 
       <section className="c-qa" aria-label="Quick actions">
         <h2 className="c-qa__h">Quick Actions</h2>
         <div className="c-qa__g">
-          <a className="c-qa__c" href="#/app/upgrades">
-            <span className="c-qa__i" aria-hidden="true">
-              <Icon name="upgrade" size={20} />
-            </span>
-            <span className="c-qa__t">
-              <strong>Prepare an Update</strong>
-              <span>Build an unsigned upgrade request for offline approval.</span>
-            </span>
-            <Icon name="arrow" size={16} />
-          </a>
-          <a className="c-qa__c" href="#/app/contracts">
-            <span className="c-qa__i" aria-hidden="true">
-              <Icon name="vault" size={20} />
-            </span>
-            <span className="c-qa__t">
-              <strong>View Contracts</strong>
-              <span>See protection status, software version and addresses.</span>
-            </span>
-            <Icon name="arrow" size={16} />
-          </a>
+          <QuickAction href={HREF.newUpdate} icon="upgrade" title="Prepare an Update" text="Create an unsigned update request for offline approval." />
+          <QuickAction href={HREF.contracts} icon="vault" title="View Contracts" text="Inspect the protected contract and its security settings." />
         </div>
       </section>
 
       <div className="c-duo">
-        <Card title="Protected contract" aside={<a className="c-link" href="#/app/contracts">View contract <Icon name="arrow" size={13} /></a>}>
+        <Card
+          title="Protected contract"
+          aside={
+            <a className="c-link" href={HREF.contracts}>
+              View contract <Icon name="arrow" size={13} />
+            </a>
+          }
+        >
           <div className="c-contract">
             <span className="c-contract__ico" aria-hidden="true">
               <Icon name="vault" size={20} />
             </span>
             <div>
               <p className="c-contract__n">Vault Contract</p>
-              <p className="c-faint">Preconfigured · holds test QOR on the Diana testnet</p>
+              <p className="c-faint">Diana testnet · Version {version}</p>
             </div>
-            <Badge tone={prot.tone}>{statusWord}</Badge>
+            <Badge tone={prot.tone}>{protectionWord(prot)}</Badge>
           </div>
-          <Facts
-            rows={[
-              ["Version", `Version ${version}`],
-              ["Balance", fmtQor(balance)],
-            ]}
-          />
         </Card>
 
-        <Card title="Recent update activity" aside={<a className="c-link" href="#/app/upgrades">All upgrades <Icon name="arrow" size={13} /></a>}>
+        <Card
+          title="Recent update activity"
+          aside={
+            <a className="c-link" href={HREF.history}>
+              All Updates <Icon name="arrow" size={13} />
+            </a>
+          }
+        >
           <ul className="c-events">
             <li>
               <p>
-                <Icon name="upgrade" size={14} /> Upgraded from version {upgrade?.stateBefore.version ?? "1"} to version {upgrade?.stateAfter.version ?? "2"}
+                <Icon name="upgrade" size={14} /> Version {upgrade?.stateBefore.version ?? "1"} to version {upgrade?.stateAfter.version ?? "2"}
               </p>
               <p className="c-faint">
-                Recorded in the project’s test run: approved by the Security Approver and installed. {confirmed ? <Badge tone="ok" icon="check">Confirmed on the chain</Badge> : <Src kind="recorded" />}
+                Approved and installed during the project&rsquo;s testnet run, {fmtUtc(evidence.utc).slice(0, 10)}.{" "}
+                {updates.confirmed ? (
+                  <Badge tone="ok" icon="check">
+                    Confirmed on the network
+                  </Badge>
+                ) : (
+                  <Src kind="recorded" />
+                )}
               </p>
             </li>
           </ul>
@@ -145,14 +151,15 @@ export function Overview() {
       <Disclosure summary="Security Details" icon="terminal">
         <div className="c-dev">
           <div>
-            <h3 className="c-h3">
-              Health checks · {snap ? `${passed} of ${checks.length} passed` : "not verified"}
-            </h3>
+            <h3 className="c-h3">Security checks · {snap ? `${passed} of ${checks.length} passed` : "not verified"}</h3>
             <ul className="c-checks">
               {checks.map((c) => (
                 <li key={c.label}>
                   <Check ok={c.ok} />
-                  <span>{c.label}</span>
+                  <span className="c-checks__t">
+                    <span>{c.label}</span>
+                    <span className="c-faint c-wrap">{c.tech}</span>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -173,12 +180,12 @@ export function Overview() {
                 ["Source", snap ? `Live read of the Diana testnet, ${age}` : `Saved records, ${fmtUtc(evidence.utc)}`],
                 ["Block", snap ? fmtInt(snap.block) : "—"],
                 ["Auto-refresh", `Every ${AUTO_REFRESH_S} seconds while this tab is open`],
-                ["Approvals executed (counter)", snap ? snap.lock.nonce : fs.lockNonce],
-                ["Guardian key", snap ? `ML-DSA-87, ${fmtInt(snap.guardian.keyLength)} bytes` : "ML-DSA-87, 2,592 bytes (recorded)"],
-                ["Pinned key hash", <Hash key="h" value={evidence.stack.guardianKeyHash} shown={short(evidence.stack.guardianKeyHash, 10, 8)} label="pinned key hash" />],
+                ["Approvals executed", snap ? snap.lock.nonce : fs.lockNonce],
+                ["Approver key", snap ? `ML-DSA-87, ${fmtInt(snap.guardian.keyLength)} bytes` : "ML-DSA-87, 2,592 bytes (recorded)"],
+                ["Trusted key fingerprint", <Hash key="h" value={evidence.stack.guardianKeyHash} shown={short(evidence.stack.guardianKeyHash, 10, 8)} label="trusted key fingerprint" />],
                 [
-                  "Installed software",
-                  <Hash key="i" value={snap ? snap.implementation : fs.implementation} shown={short(snap ? snap.implementation : fs.implementation, 10, 8)} label="implementation address" />,
+                  "Current software",
+                  <Hash key="i" value={snap ? snap.implementation : fs.implementation} shown={short(snap ? snap.implementation : fs.implementation, 10, 8)} label="current software address" />,
                 ],
               ]}
             />

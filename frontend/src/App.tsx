@@ -28,5 +28,5 @@ function Landing() {
 
 export default function App() {
   const route = useRoute();
-  return route.kind === "app" ? <AppShell page={route.page} /> : <Landing />;
+  return route.kind === "app" ? <AppShell page={route.page} view={route.view} item={route.item} /> : <Landing />;
 }

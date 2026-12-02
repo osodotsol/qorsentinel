@@ -13,37 +13,37 @@ export interface Plain {
 
 export const PLAIN: Record<string, Plain> = {
   D0: {
-    title: "Test deposit",
+    title: "Normal deposit",
     kind: "setup",
     attempt: "A user deposits 0.01 test QOR into the demonstration vault.",
     why: "An ordinary deposit needs no special approval. It gives the demonstration a balance to protect.",
   },
   "LV-03": {
-    title: "Former administrator key",
+    title: "Unauthorized administrator update",
     kind: "blocked",
     attempt: "Someone holding the former administrator key tries to install new software directly.",
     why: "Once QorSentinel controls upgrades, the old administrator key has no authority. The upgrade contract only takes orders from the QorSentinel lock.",
   },
   "LV-04": {
-    title: "Forged approval",
+    title: "Fake security approval",
     kind: "blocked",
     attempt: "An attacker submits an upgrade with a made-up approval signature.",
     why: "The blockchain checks the signature against the guardian's registered post-quantum key. A forgery does not match.",
   },
   "LV-05": {
-    title: "Malicious software substitution",
+    title: "Unauthorized software substitution",
     kind: "blocked",
     attempt: "An attacker takes the guardian's genuine approval and tries to use it to install different, malicious software.",
     why: "An approval covers one exact piece of software. Swapping it changes what was signed, so verification fails.",
   },
   "LV-06": {
-    title: "Modified upgrade instructions",
+    title: "Tampered update instructions",
     kind: "blocked",
     attempt: "The genuine approval is submitted with the setup instructions altered.",
     why: "The approval also covers the exact setup instructions. Any change, even one byte, invalidates it.",
   },
   "LV-07": {
-    title: "Reused approval",
+    title: "Reused security approval",
     kind: "blocked",
     attempt: "The same approval is submitted again after it has already been used.",
     why: "Each approval works once. After the first upgrade the lock's counter moved on, so the old approval no longer matches.",
@@ -55,13 +55,13 @@ export const PLAIN: Record<string, Plain> = {
     why: "That setup can run only once, and it already ran as part of the approved upgrade.",
   },
   "LV-08": {
-    title: "Unauthorized transaction destination",
+    title: "Network-restricted transfer",
     kind: "refused",
     attempt: "The deployer account, under a restricted network window, tries to send funds to an address the window does not allow.",
     why: "This is QoreChain's scoped-window feature, not QorSentinel's lock. The network refused the transaction before it was mined.",
   },
   "LV-02": {
-    title: "Legitimate software upgrade",
+    title: "Authorized software update",
     kind: "success",
     attempt: "A relayer submits the upgrade from version 1 to version 2 together with the guardian's post-quantum approval.",
     why: "The approval matches this exact upgrade, so the blockchain's check accepts it. The relayer need not be trusted: the signature is the authority.",

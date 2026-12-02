@@ -337,14 +337,14 @@ export function AttackLab() {
   return (
     <section className="section" id="attack-lab" aria-labelledby="lab-t">
       <div className="wrap">
-        <SectionHead no="06" label="Attack Lab" title={<span id="lab-t">See what happens when someone tries to break in.</span>}>
+        <SectionHead no="06" label="Security Lab" title={<span id="lab-t">See what happens when someone tries to break in.</span>}>
           Experience QorSentinel&rsquo;s protection through actual recorded security scenarios. Choose an attack, see what happened and
           discover why the unauthorized operation was rejected.
         </SectionHead>
         <Reveal>
           <div className="cta-row">
             <a className="btn btn--primary" href="#/app/lab">
-              Enter the Attack Lab <Arrow />
+              Enter the Security Lab <Arrow />
             </a>
             <p className="cta-note">The full lab has step-by-step replay and all nine scenarios.</p>
           </div>
@@ -416,7 +416,8 @@ export function FinalCta() {
             </a>
           </div>
           <p className="cta-note">
-            The app is read-only: it shows live blockchain reads and recorded evidence. It does not sign or send transactions.
+            The app monitors upgrade protection live, prepares unsigned update requests for offline approval, replays recorded security tests and
+            provides verifiable evidence. It does not sign approvals or submit transactions.
           </p>
         </Reveal>
       </div>
@@ -437,6 +438,9 @@ export function Footer() {
           <ul className="foot__list">
             <li>
               <a href="#/app/overview">Security Overview</a>
+            </li>
+            <li>
+              <a href="#/app/lab">Security Lab</a>
             </li>
             <li>
               <a href="#/app/evidence">Verification</a>
@@ -471,7 +475,6 @@ export function Footer() {
       <div className="wrap foot__base label">
         <span>© QorSentinel · Apache-2.0</span>
         <span>Fonts: Space Grotesk, Geist, IBM Plex Mono (OFL-1.1) · React, Vite, viem (MIT)</span>
-        <span>Evidence commit {evidence.commit.slice(0, 7)}</span>
       </div>
     </footer>
   );

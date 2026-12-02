@@ -15,6 +15,9 @@ import {
   type Reader,
   type Target,
 } from "../src/app/secure/prepare.js";
+import { exportAllowed, preparedOf } from "../src/app/secure/gate.js";
+import { parse } from "../src/lib/route.js";
+import { CORE_IDS, EXTRA_IDS, LAB } from "../src/app/labWording.js";
 import { upgradeMessage } from "../../tools/src/approval-message.js";
 
 const LOCK = "0xAd95975E775A5a14Fc068762DE27Cb7e93235D3f" as Address;
@@ -227,4 +230,64 @@ test("instruction description recognises initializeV2 and flags unknown calls", 
   assert.match(describeInstructions(data), /initializeV2.*1000000000000000000 wei/);
   assert.match(describeInstructions("0x"), /None/);
   assert.match(describeInstructions("0xdeadbeef"), /custom setup call/);
+});
+
+// ---------- 2026-12-02 product refinement: UI gates and wording (regression) ----------
+
+test("export gate: no result, a failed result and an expired request never allow export", async () => {
+  assert.equal(exportAllowed(preparedOf(null), NOW), false);
+  const bad = await prepareRequest(mock({ failWith: "approvalMessage" }), target, clean(), () => NOW);
+  assert.equal(preparedOf(bad), null);
+  assert.equal(exportAllowed(preparedOf(bad), NOW), false);
+  const good = await prepareRequest(mock(), target, clean(), () => NOW);
+  const p = preparedOf(good);
+  assert.ok(p);
+  assert.equal(exportAllowed(p, NOW), true);
+  assert.equal(exportAllowed(p, DEADLINE - 1n), true);
+  assert.equal(exportAllowed(p, DEADLINE), false, "expiry reached");
+  assert.equal(exportAllowed(p, DEADLINE + 60n), false, "expired");
+});
+
+test("exported request keeps the exact v1 schema (field set and order)", async () => {
+  const out = await prepareRequest(mock(), target, clean(), () => NOW);
+  assert.ok(out.ok);
+  if (!out.ok) return;
+  const file = buildRequestFile(out.prepared, new Date("2026-12-02T10:00:00Z"));
+  assert.deepEqual(Object.keys(file), [
+    "schema", "status", "approved", "notice", "createdAt", "network", "checkedAtBlock", "description", "descriptionNote", "lock", "proxy",
+    "currentImplementation", "implementation", "implementationCodehash", "calldata", "calldataHash", "nonce", "deadline", "deadlineUtc", "guardian",
+    "guardianKeyHash", "signedText", "messageHex", "messageBytes", "messagePrefix", "matchesLockApprovalMessage", "guardianMustVerify", "approveCommand",
+  ]);
+  assert.equal(file.schema, "qorsentinel.upgrade-request/v1");
+  assert.equal(file.messageHex, toHex(new TextEncoder().encode(file.messagePrefix + file.signedText)));
+});
+
+test("console routes: views, record links, aliases and landing anchors", () => {
+  assert.deepEqual(parse("#/app/upgrades/history"), { kind: "app", page: "upgrades", view: "history", item: undefined });
+  assert.deepEqual(parse("#/app/upgrades/history/approval"), { kind: "app", page: "upgrades", view: "history", item: "approval" });
+  assert.deepEqual(parse("#/app/upgrades/new"), { kind: "app", page: "upgrades", view: "new", item: undefined });
+  assert.deepEqual(parse("#/app/evidence/transactions/LV-03"), { kind: "app", page: "evidence", view: "transactions", item: "LV-03" });
+  for (const [h, page] of [["#/app/lab", "demo"], ["#/app/authorize", "upgrades"], ["#/app/secure", "upgrades"], ["#/app", "overview"], ["#/app/nope", "overview"]] as const) {
+    assert.equal((parse(h) as { page: string }).page, page, h);
+  }
+  for (const h of ["", "#top", "#how", "#attack-lab"]) assert.deepEqual(parse(h), { kind: "landing" }, h);
+});
+
+test("Security Lab covers all nine recorded scenarios once and never credits every rejection to the lock", () => {
+  const ev = JSON.parse(readFileSync(new URL("../../docs/evidence/DEMO/demo-evidence-diana-2026-11-30.json", import.meta.url), "utf8")) as {
+    scenarios: { id: string; expected: { outcome: string } }[];
+  };
+  const ids = ev.scenarios.map((x) => x.id);
+  const shown = [...CORE_IDS, ...EXTRA_IDS];
+  assert.equal(ids.length, 9);
+  assert.equal(new Set(shown).size, shown.length, "no duplicates");
+  assert.deepEqual([...shown].sort(), [...ids].sort());
+  for (const id of ids) assert.ok(LAB[id]?.title && LAB[id]?.why, id);
+  const rejected = ev.scenarios.filter((x) => x.expected.outcome !== "success").map((x) => x.id);
+  assert.equal(rejected.length, 7);
+  const byLock = rejected.filter((id) => LAB[id].layer === "lock").sort();
+  assert.deepEqual(byLock, ["LV-03", "LV-04", "LV-05", "LV-06", "LV-07"]);
+  assert.equal(LAB["LV-10"].layer, "vault");
+  assert.equal(LAB["LV-08"].layer, "network");
+  assert.ok(/not the Security Lock/.test(LAB["LV-08"].why) && /not the Security Lock/.test(LAB["LV-10"].why));
 });

@@ -95,7 +95,7 @@ function Sidebar({ page, open, onClose }: { page: AppPage; open: boolean; onClos
 
       <div className="c-side__bottom">
         <section className="c-env" aria-label="Preconfigured workspace">
-          <p className="c-env__k">Preconfigured workspace</p>
+          <p className="c-env__k">Preconfigured testnet workspace</p>
           <p className="c-env__t">
             <Icon name="vault" size={15} /> Vault Contract
           </p>
@@ -106,11 +106,11 @@ function Sidebar({ page, open, onClose }: { page: AppPage; open: boolean; onClos
           <div className="c-env__a">
             <Hash value={evidence.stack.proxy} shown={short(evidence.stack.proxy, 8, 6)} label="vault proxy address" />
           </div>
-          <p className="c-env__n">Testnet demonstration · not your contract</p>
+          <p className="c-env__n">Operated by the QorSentinel project. Adding your own contracts is not available yet.</p>
         </section>
         <a className="c-nav__back" href="#top" onClick={onClose}>
           <Icon name="back" size={16} />
-          Back to website
+          Back to Website
         </a>
       </div>
     </aside>
@@ -161,10 +161,8 @@ function Shell({ page, children }: { page: AppPage; children: ReactNode }) {
         <main id="c-main" ref={main} className="c-main" tabIndex={-1}>
           <div className="c-main__in">{children}</div>
           <footer className="c-foot">
-            <span>Monitoring and secure update preparation · Testnet only.</span>
-            <span>
-              Records {evidence.utc.slice(0, 10)} · commit {evidence.commit.slice(0, 7)}
-            </span>
+            <span>QorSentinel · Diana testnet only</span>
+            <span>Live values are marked live; saved test results are marked recorded.</span>
           </footer>
         </main>
       </div>
@@ -172,15 +170,15 @@ function Shell({ page, children }: { page: AppPage; children: ReactNode }) {
   );
 }
 
-export function AppShell({ page }: { page: AppPage }) {
+export function AppShell({ page, view, item }: { page: AppPage; view?: string; item?: string }) {
   return (
     <SnapshotProvider>
       <Shell page={page}>
         {page === "overview" ? <Overview /> : null}
         {page === "contracts" ? <Contracts /> : null}
-        {page === "upgrades" ? <Upgrades /> : null}
+        {page === "upgrades" ? <Upgrades view={view} item={item} /> : null}
         {page === "demo" ? <Demo /> : null}
-        {page === "evidence" ? <EvidencePage /> : null}
+        {page === "evidence" ? <EvidencePage view={view} item={item} /> : null}
       </Shell>
     </SnapshotProvider>
   );

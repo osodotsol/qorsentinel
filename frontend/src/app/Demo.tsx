@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Badge, Disclosure, PageHead } from "./kit";
-import { TechEvidence } from "./TechEvidence";
+import { Disclosure, PageHead } from "./kit";
+import { TechEvidence, expectation, inclusion } from "./TechEvidence";
 import { Icon, type IconName } from "./icons";
-import { KIND, demoTitle, weiToQor } from "./model";
+import { CORE_IDS, KIND, LAB, LAYER, demoTitle, labOrder, weiToQor } from "./model";
 import type { Tone } from "./protection";
-import { ERROR_PLAIN, chronological, stateNote, whatHappened, type View } from "../data/scenarios";
+import { ERROR_PLAIN, type View } from "../data/scenarios";
 import { evidence, fmtUtc } from "../data/evidence";
+import { HREF } from "../lib/route";
 
 const STEP_MS = 800; // time between the three reveal stages of one scenario
 const HOLD_MS = 2000; // pause on a finished scenario while Play moves on
@@ -13,23 +14,23 @@ const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefe
 
 /** What each scenario attempts and which checkpoint decided it. Outcomes come from the evidence file. */
 const FLOW: Record<string, { who: string; does: string; icon: IconName; gate: string; gateSub: string }> = {
-  D0: { who: "Depositor", does: "Sends 0.01 test QOR to the vault", icon: "user", gate: "Vault deposit function", gateSub: "No approval is needed for an ordinary deposit" },
-  "LV-03": { who: "Former administrator key", does: "Tries to install software directly", icon: "skull", gate: "Upgrade permission check", gateSub: "Only the QorSentinel lock may upgrade now" },
-  "LV-04": { who: "Test attacker", does: "Submits an upgrade with a forged approval", icon: "skull", gate: "Guardian signature check", gateSub: "Checked against the guardian's registered key" },
-  "LV-05": { who: "Test attacker", does: "Reuses the genuine approval for malicious software", icon: "skull", gate: "Guardian signature check", gateSub: "The signed text names different software" },
-  "LV-06": { who: "Test attacker", does: "Submits the genuine approval with altered setup data", icon: "skull", gate: "Guardian signature check", gateSub: "The signed text covers the exact setup data" },
-  "LV-02": { who: "Relayer", does: "Submits the V1 → V2 upgrade with the guardian's approval", icon: "user", gate: "Guardian signature check", gateSub: "The chain accepts the exact approved upgrade" },
-  "LV-10": { who: "Test attacker", does: "Runs the new version's one-time setup again", icon: "skull", gate: "Initializer guard", gateSub: "That setup can run only once" },
-  "LV-07": { who: "Test attacker", does: "Resubmits the approval that was already used", icon: "skull", gate: "Guardian signature check", gateSub: "The earlier approval no longer matches" },
-  "LV-08": { who: "Deployer account", does: "Sends funds to an address the window does not list", icon: "skull", gate: "Scoped network window", gateSub: "A QoreChain feature, not the QorSentinel lock" },
+  D0: { who: "Depositor", does: "Sends 0.01 test QOR to the vault", icon: "user", gate: "Vault deposit", gateSub: "An ordinary deposit needs no approval" },
+  "LV-03": { who: "Former administrator key", does: "Tries to install software directly", icon: "skull", gate: "Upgrade administrator (ProxyAdmin)", gateSub: "Only the Security Lock may install software" },
+  "LV-04": { who: "Unauthorized sender", does: "Submits an update with a fake approval", icon: "skull", gate: "Security approval verification", gateSub: "Checked against the Security Approver's registered key" },
+  "LV-05": { who: "Unauthorized sender", does: "Uses a genuine approval for different software", icon: "skull", gate: "Security approval verification", gateSub: "The signed text names other software" },
+  "LV-06": { who: "Unauthorized sender", does: "Submits a genuine approval with altered instructions", icon: "skull", gate: "Security approval verification", gateSub: "The signed text covers the exact instructions" },
+  "LV-02": { who: "Transaction sender", does: "Submits the version 1 → 2 update with the approver's approval", icon: "user", gate: "Security approval verification", gateSub: "The network accepts the exact approved update" },
+  "LV-10": { who: "Unauthorized sender", does: "Runs the new version's one-time setup again", icon: "skull", gate: "One-time setup protection", gateSub: "Vault Contract: setup can run only once" },
+  "LV-07": { who: "Unauthorized sender", does: "Resubmits an approval that was already used", icon: "skull", gate: "Security approval verification", gateSub: "The used approval no longer matches" },
+  "LV-08": { who: "Deployer account", does: "Sends funds to an address the restrictions do not allow", icon: "skull", gate: "Network transaction restrictions", gateSub: "A QoreChain feature, not the Security Lock" },
 };
 
 function outcomeText(v: View): { head: string; sub: string } {
   const { s, p } = v;
-  if (p.kind === "blocked") return { head: "Rejected by the contract", sub: `${ERROR_PLAIN[s.actual.errorName ?? ""] ?? "Rejected"}. Nothing changed.` };
+  if (p.kind === "blocked") return { head: "Rejected", sub: `${ERROR_PLAIN[s.actual.errorName ?? ""] ?? "Rejected by the contract"}. Nothing changed.` };
   if (p.kind === "refused") return { head: "Refused before mining", sub: "Never reached a block" };
   if (p.kind === "setup") return { head: "Deposit accepted", sub: `Vault deposits ${weiToQor(s.stateBefore.totalDeposits)} → ${weiToQor(s.stateAfter.totalDeposits)} QOR` };
-  return { head: "Upgrade executed", sub: `Version ${s.stateBefore.version} → ${s.stateAfter.version} · counter ${s.stateBefore.lockNonce} → ${s.stateAfter.lockNonce}` };
+  return { head: "Update installed", sub: `Version ${s.stateBefore.version} → ${s.stateAfter.version}` };
 }
 
 function Node({ role, icon, head, sub, tone, on }: { role: string; icon: IconName; head: string; sub: string; tone: Tone; on: boolean }) {
@@ -45,7 +46,7 @@ function Node({ role, icon, head, sub, tone, on }: { role: string; icon: IconNam
   );
 }
 
-/** Three stages: attempt → checkpoint → recorded outcome. A visual explanation of saved evidence, not a simulation. */
+/** Three stages: attempt → security check → recorded result. A visual explanation of saved evidence, not a simulation. */
 function Viz({ v, stage }: { v: View; stage: number }) {
   const f = FLOW[v.s.id] ?? { who: "Caller", does: v.p.attempt, icon: "user" as IconName, gate: "Contract check", gateSub: "See the technical evidence" };
   const k = KIND[v.p.kind];
@@ -55,73 +56,114 @@ function Viz({ v, stage }: { v: View; stage: number }) {
   const gateTone: Tone = stage >= 3 ? (pass ? "ok" : v.p.kind === "refused" ? "warn" : "ok") : "warn";
   return (
     <div className="c-viz" data-stage={stage} data-pass={pass ? "1" : "0"} data-kind={v.p.kind} role="group" aria-label="Recorded replay of the scenario">
-      <Node role="1 · Attempt" icon={f.icon} head={f.who} sub={f.does} tone={attackTone} on={stage >= 1} />
+      <Node role="1 · Attempted action" icon={f.icon} head={f.who} sub={f.does} tone={attackTone} on={stage >= 1} />
       <div className="c-link c-link--1" aria-hidden="true">
         <span className="c-link__line" />
         <span className="c-link__pk" />
       </div>
-      <Node role="2 · Checkpoint" icon="gate" head={f.gate} sub={f.gateSub} tone={gateTone} on={stage >= 2} />
+      <Node role="2 · Security check" icon="gate" head={f.gate} sub={f.gateSub} tone={gateTone} on={stage >= 2} />
       <div className="c-link c-link--2" aria-hidden="true">
         <span className="c-link__line" />
         <span className="c-link__pk" />
         {!pass ? (
           <span className="c-link__stop">
             <Icon name="x" size={12} />
-            <span className="c-sr">{v.p.kind === "refused" ? "Stopped by the network" : "Stopped at the checkpoint"}</span>
+            <span className="c-sr">{v.p.kind === "refused" ? "Stopped by the network" : "Stopped at the security check"}</span>
           </span>
         ) : null}
       </div>
-      <Node role="3 · Recorded outcome" icon={k.icon} head={o.head} sub={o.sub} tone={k.tone} on={stage >= 3} />
+      <Node role="3 · Result" icon={k.icon} head={o.head} sub={o.sub} tone={k.tone} on={stage >= 3} />
     </div>
   );
 }
 
+const FIELD_LABEL: Record<string, string> = {
+  version: "Software version",
+  lockNonce: "Approvals executed",
+  totalDeposits: "Vault deposits",
+  vaultBalanceWei: "Vault balance",
+  depositCap: "Deposit cap",
+};
+
 function StateTable({ v }: { v: View }) {
   const { s } = v;
+  const q = (w: string | null) => (w ? `${weiToQor(w)} QOR` : "none");
   const rows: [string, string, string][] = [
-    ["Software version", `v${s.stateBefore.version}`, `v${s.stateAfter.version}`],
-    ["Approvals executed", s.stateBefore.lockNonce, s.stateAfter.lockNonce],
-    ["Vault deposits", `${weiToQor(s.stateBefore.totalDeposits)} QOR`, `${weiToQor(s.stateAfter.totalDeposits)} QOR`],
-    ["Vault balance", `${weiToQor(s.stateBefore.vaultBalanceWei)} QOR`, `${weiToQor(s.stateAfter.vaultBalanceWei)} QOR`],
-    ["Deposit cap", s.stateBefore.depositCap ? `${weiToQor(s.stateBefore.depositCap)} QOR` : "none", s.stateAfter.depositCap ? `${weiToQor(s.stateAfter.depositCap)} QOR` : "none"],
+    ["version", `v${s.stateBefore.version}`, `v${s.stateAfter.version}`],
+    ["lockNonce", s.stateBefore.lockNonce, s.stateAfter.lockNonce],
+    ["totalDeposits", q(s.stateBefore.totalDeposits), q(s.stateAfter.totalDeposits)],
+    ["vaultBalanceWei", q(s.stateBefore.vaultBalanceWei), q(s.stateAfter.vaultBalanceWei)],
+    ["depositCap", q(s.stateBefore.depositCap), q(s.stateAfter.depositCap)],
   ];
+  const changed = rows.filter(([, a, b]) => a !== b).map(([k]) => FIELD_LABEL[k]);
   return (
-    <table className="c-table c-table--state">
-      <caption className="c-sr">Protected state before and after the scenario</caption>
-      <thead>
-        <tr>
-          <th scope="col">Protected state</th>
-          <th scope="col">Before</th>
-          <th scope="col">After</th>
-          <th scope="col">
-            <span className="c-sr">Change</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([k, a, b]) => (
-          <tr key={k} className={a !== b ? "is-changed" : ""}>
-            <th scope="row">{k}</th>
-            <td>{a}</td>
-            <td>{b}</td>
-            <td>{a !== b ? <Badge tone="ok">changed</Badge> : <span className="c-faint">same</span>}</td>
+    <>
+      <p className="c-statesum">
+        {changed.length ? (
+          <>
+            <strong>Changed:</strong> {changed.join(", ")}.
+          </>
+        ) : (
+          "No changes to the recorded protected fields."
+        )}
+        {v.p.kind === "refused" ? " The values are the vault state read before and after the refused submission." : ""}
+      </p>
+      <table className="c-table c-table--state">
+        <caption className="c-sr">Protected fields before and after the scenario</caption>
+        <thead>
+          <tr>
+            <th scope="col">Protected field</th>
+            <th scope="col">Before</th>
+            <th scope="col">After</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map(([k, a, b]) => (
+            <tr key={k} className={a !== b ? "is-changed" : ""}>
+              <th scope="row">
+                {FIELD_LABEL[k]}
+                {a !== b ? <span className="c-sr"> (changed)</span> : null}
+              </th>
+              <td>{a}</td>
+              <td>{b}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
+function ScenarioButton({ c, n, on, onSelect }: { c: View; n: number; on: boolean; onSelect: (n: number) => void }) {
+  const kk = KIND[c.p.kind];
+  return (
+    <li>
+      <button type="button" className={`c-sc ${on ? "is-on" : ""}`} aria-current={on ? "true" : undefined} onClick={() => onSelect(n)}>
+        <span className="c-sc__n">{n + 1}</span>
+        <span className="c-sc__t">
+          <span className="c-sc__title">{demoTitle(c.s.id, c.p.title)}</span>
+          <span className={`c-sc__kind is-${kk.tone}`}>
+            <Icon name={kk.icon} size={12} /> {kk.lane}
+          </span>
+        </span>
+      </button>
+    </li>
   );
 }
 
 export function Demo() {
   const [i, setI] = useState(0);
-  const [stage, setStage] = useState(3); // 0 nothing · 1 attempt · 2 checkpoint · 3 outcome
+  const [stage, setStage] = useState(3); // 0 nothing · 1 attempt · 2 security check · 3 result
   const [running, setRunning] = useState(false);
   const [chain, setChain] = useState(false); // Play: continue to the next scenario when one finishes
   const [run, setRun] = useState(0); // bumps to restart the visual replay
   const timer = useRef<number | undefined>(undefined);
-  const listRef = useRef<HTMLOListElement>(null);
-  const last = chronological.length - 1;
-  const v = chronological[i];
+  const listRef = useRef<HTMLDivElement>(null);
+  const list = labOrder;
+  const last = list.length - 1;
+  const v = list[i];
+  const core = list.filter((c) => CORE_IDS.includes(c.s.id));
+  const extra = list.filter((c) => !CORE_IDS.includes(c.s.id));
 
   useEffect(() => {
     if (!running) return;
@@ -142,11 +184,10 @@ export function Demo() {
     return () => window.clearTimeout(timer.current);
   }, [running, chain, stage, i, last]);
 
-  // keep the selected scenario visible in the list
+  // Only the horizontal chip strip (narrow screens) needs to follow the selection; never move the page.
   useEffect(() => {
-    // Only the horizontal chip strip (narrow screens) needs to follow the selection; never move the page.
     const el = listRef.current?.querySelector<HTMLElement>('[aria-current="true"]');
-    const strip = listRef.current?.parentElement;
+    const strip = listRef.current;
     if (el && strip && strip.scrollWidth > strip.clientWidth) {
       strip.scrollLeft += el.getBoundingClientRect().left - strip.getBoundingClientRect().left - 8;
     }
@@ -181,58 +222,59 @@ export function Demo() {
   };
 
   const playing = running && chain;
-  const k = KIND[v.p.kind];
   const noMotion = reduced();
+  const lab = LAB[v.s.id];
+  const title = demoTitle(v.s.id, v.p.title);
 
   return (
     <>
-      <PageHead title="Security Lab" sub="Recorded test scenarios showing how QorSentinel responds on the Vault Contract." />
+      <PageHead title="Security Lab" sub="Recorded test scenarios showing how the Vault Contract's protections respond." />
 
-      <div className="c-qual" role="note">
-        <Icon name="replay" size={16} />
-        <p>
-          <strong>Recorded replay of test scenarios.</strong> The project team ran these on a demonstration vault; they are not attacks on real users. The animation illustrates saved results from {fmtUtc(evidence.utc).slice(0, 10)}. Nothing is simulated or sent live.
-        </p>
-      </div>
+      <p className="c-disclose" role="note">
+        <Icon name="replay" size={14} />
+        <span>
+          Replay of recorded testnet results ({fmtUtc(evidence.utc).slice(0, 10)}). No new transactions are submitted.
+        </span>
+      </p>
 
       <div className="c-lab">
-        <nav className="c-lab__list" aria-label="Scenarios">
-          <ol ref={listRef}>
-            {chronological.map((c, n) => {
-              const kk = KIND[c.p.kind];
-              return (
-                <li key={c.s.id}>
-                  <button type="button" className={`c-sc ${n === i ? "is-on" : ""}`} aria-current={n === i ? "true" : undefined} onClick={() => select(n)}>
-                    <span className="c-sc__n">{n + 1}</span>
-                    <span className="c-sc__t">
-                      <span className="c-sc__title">{demoTitle(c.s.id, c.p.title)}</span>
-                      <span className={`c-sc__kind is-${kk.tone}`}>
-                        <Icon name={kk.icon} size={12} /> {kk.lane}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
+        <nav className="c-lab__list" aria-label="Scenarios" ref={listRef}>
+          <p className="c-lab__gl" id="lab-core">
+            Core scenarios
+          </p>
+          <ol aria-labelledby="lab-core">
+            {core.map((c) => {
+              const n = list.indexOf(c);
+              return <ScenarioButton key={c.s.id} c={c} n={n} on={n === i} onSelect={select} />;
+            })}
+          </ol>
+          <p className="c-lab__gl" id="lab-extra">
+            Additional Tests
+          </p>
+          <ol aria-labelledby="lab-extra">
+            {extra.map((c) => {
+              const n = list.indexOf(c);
+              return <ScenarioButton key={c.s.id} c={c} n={n} on={n === i} onSelect={select} />;
             })}
           </ol>
         </nav>
 
-        <section className="c-lab__main" aria-label={`Scenario ${i + 1} of ${chronological.length}: ${demoTitle(v.s.id, v.p.title)}`}>
+        <section className="c-lab__main" aria-label={`Scenario ${i + 1} of ${list.length}: ${title}`}>
           <div className="c-lab__bar">
             <div>
               <p className="c-eyebrow">
-                Scenario {i + 1} of {chronological.length}
+                Scenario {i + 1} of {list.length}
               </p>
-              <h2>{demoTitle(v.s.id, v.p.title)}</h2>
+              <h2>{title}</h2>
             </div>
             <div className="c-ctl" role="group" aria-label="Replay controls">
-              <button type="button" className="c-btn" onClick={() => select(Math.max(0, i - 1))} disabled={i === 0}>
+              <button type="button" className="c-btn" onClick={() => select(Math.max(0, i - 1))} disabled={i === 0} aria-label="Previous scenario">
                 <Icon name="prev" size={14} /> Prev
               </button>
               <button type="button" className="c-btn c-btn--primary" onClick={play} disabled={noMotion} aria-pressed={playing}>
                 <Icon name={playing ? "pause" : "play"} size={14} /> {playing ? "Pause" : "Play"}
               </button>
-              <button type="button" className="c-btn" onClick={() => select(Math.min(last, i + 1))} disabled={i === last}>
+              <button type="button" className="c-btn" onClick={() => select(Math.min(last, i + 1))} disabled={i === last} aria-label="Next scenario">
                 Next <Icon name="next" size={14} />
               </button>
               <button type="button" className="c-btn c-btn--ghost" onClick={() => select(i)} aria-label="Replay this scenario">
@@ -244,40 +286,31 @@ export function Demo() {
 
           <Viz key={`${i}-${run}`} v={v} stage={stage} />
 
-          <div className="c-lab__cols c-lab__cols--one" aria-live="polite">
-            <div className="c-read">
-              <div>
-                <h3>What was attempted</h3>
-                <p>{v.p.attempt}</p>
-              </div>
-              <div>
-                <h3>Recorded outcome</h3>
-                <p>
-                  <Badge tone={k.tone} icon={k.icon}>
-                    {k.label}
-                  </Badge>{" "}
-                  {whatHappened(v)}
-                </p>
-              </div>
-              <div>
-                <h3>Why it happened</h3>
-                <p>{v.p.why}</p>
-              </div>
-            </div>
+          <div className="c-why" aria-live="polite">
+            <p>{lab?.why ?? v.p.why}</p>
+            <p className="c-faint">
+              Enforced by: {LAYER[lab?.layer ?? "lock"]}
+            </p>
           </div>
-          <Disclosure summary="Technical evidence and state comparison" icon="terminal">
+
+          <Disclosure summary="Technical Evidence" icon="terminal">
             <div className="c-lab__tech">
               <div>
-            <div>
-              <h3 className="c-h3">Protected state, before and after</h3>
-              <StateTable v={v} />
-              <p className="c-note">
-                {stateNote(v.s)}
-                {v.p.kind === "refused" ? " The refused transaction was never mined; the values are the vault state read before and after." : ""}
-              </p>
-            </div>
+                <h3 className="c-h3">Before and after</h3>
+                <StateTable v={v} />
+                <p className="c-confirm">
+                  <Icon name={v.s.matches ? "check" : "x"} size={13} /> {expectation(v)}
+                </p>
+                <p className="c-note">{inclusion(v)}</p>
+                <p>
+                  <a className="c-link" href={HREF.evidenceTx(v.s.id)}>
+                    Open in Verification <Icon name="arrow" size={13} />
+                  </a>
+                </p>
               </div>
-              <TechEvidence v={v} />
+              <Disclosure summary="Advanced transaction details">
+                <TechEvidence v={v} />
+              </Disclosure>
             </div>
           </Disclosure>
         </section>

@@ -118,7 +118,7 @@ export function Hero() {
           </p>
           <div className="hero__cta hero__in" style={{ animationDelay: "280ms" }}>
             <a className="btn btn--primary" href="#/app/lab">
-              Explore Demo <Arrow />
+              Explore Security Lab <Arrow />
             </a>
             <a className="btn" href="#how">
               See How It Works

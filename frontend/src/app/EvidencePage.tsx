@@ -1,13 +1,15 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import evUrl from "@evidence/demo-evidence-diana-2026-11-30.json?url";
-import { Badge, Card, Facts, Hash, PageHead, Tabs } from "./kit";
+import { Badge, Card, Disclosure, Facts, Hash, PageHead, Tabs } from "./kit";
 import { Icon } from "./icons";
-import { DOWNLOAD_NAME, KIND, demoTitle, fmtInt, tally } from "./model";
-import { TechEvidence } from "./TechEvidence";
+import { DOWNLOAD_NAME, KIND, demoTitle, fmtInt, labOrder, tally } from "./model";
+import { TechEvidence, expectation } from "./TechEvidence";
 import { LIMITS } from "../components/limits";
-import { chronological } from "../data/scenarios";
 import { evidence, fmtUtc, short } from "../data/evidence";
 import { EXPLORER, RPC } from "../data/chain";
+
+/** SHA-256 recorded for the evidence file in the project log when it was committed. */
+const RECORDED_SHA256 = "447cd349b4b5a0b770fe3057c96308732a065e8e7356d8b2922d5be5b9af94ff";
 
 function useFileHash() {
   const [h, setH] = useState<string | null>(null);
@@ -30,14 +32,15 @@ function useFileHash() {
   return h;
 }
 
-const TIERS: { tier: string; what: string; result: string; when: string }[] = [
-  { tier: "T3", what: "Live Diana testnet: the nine recorded scenarios", result: `${tally.matched} of ${tally.total} matched`, when: "2026-11-30" },
-  { tier: "T1 / T2", what: "Contract tests (Foundry, mocked and genuine-signature fixtures)", result: "193 of 193 passed", when: "2026-11-27, contracts unchanged since" },
-  { tier: "T1", what: "Demonstration sender, local end-to-end", result: "57 of 57 passed", when: "2026-11-29" },
-  { tier: "T1", what: "Sender mutation checks (targeted)", result: "48 of 48 killed", when: "2026-11-29" },
-  { tier: "—", what: "QoreChain Contract Auditor (QCAI), two stages", result: "not run", when: "—" },
-  { tier: "—", what: "QoreX browser-wallet signing (signArbitrary)", result: "not run", when: "—" },
-  { tier: "—", what: "Automated tests of this website", result: "not run (type-checked and built only)", when: "—" },
+/** Test results by category. Figures are quoted from the project log with their own scope and date; they are not summed. */
+const TESTS: { what: string; scope: string; result: string; when: string; tier: string; ok: boolean }[] = [
+  { what: "Live testnet scenarios", scope: "The nine recorded scenarios on the Diana testnet", result: `${tally.matched} of ${tally.total} matched`, when: "2026-11-30", tier: "T3", ok: true },
+  { what: "Smart contract tests", scope: "Foundry suite, mocked verifier and genuine-signature fixtures", result: "193 of 193 passed", when: "2026-11-27 (contracts unchanged since)", tier: "T1 / T2", ok: true },
+  { what: "Transaction tooling, end to end (local)", scope: "The demonstration sender against a local chain", result: "57 of 57 passed", when: "2026-11-29", tier: "T1", ok: true },
+  { what: "Targeted mutation checks", scope: "The demonstration sender", result: "48 of 48 killed", when: "2026-11-29", tier: "T1", ok: true },
+  { what: "Website unit tests", scope: "Update request preparation and export (mocked network)", result: "16 of 16 passed", when: "2026-12-02", tier: "T1", ok: true },
+  { what: "Scripted browser checks", scope: "All five console sections, navigation and layout (production build, read-only live reads)", result: "86 of 86 passed", when: "2026-12-02", tier: "T3 read-only", ok: true },
+  { what: "Browser-wallet signing (QoreX signArbitrary)", scope: "Signing an approval from the browser", result: "Not tested", when: "—", tier: "—", ok: false },
 ];
 
 const REVIEWS: { who: string; scope: string; result: string; indep: string }[] = [
@@ -55,7 +58,7 @@ const REVIEWS: { who: string; scope: string; result: string; indep: string }[] =
   },
   {
     who: "Demonstration sender, round 4 · Codex, 2026-11-29",
-    scope: "The tool that deployed and exercised the demonstration stack",
+    scope: "The tool that deployed and exercised the demonstration contracts",
     result: "Passed for the disposable demonstration only. The verdict was relayed by the owner; the written report is not in the repository.",
     indep: "Independent",
   },
@@ -69,26 +72,19 @@ const REVIEWS: { who: string; scope: string; result: string; indep: string }[] =
 ];
 
 const TABS = [
-  { id: "transactions", label: "Transactions", count: tally.total },
+  { id: "transactions", label: "Transactions" },
   { id: "contracts", label: "Contracts" },
-  { id: "verification", label: "Test tiers" },
-  { id: "limitations", label: "Limitations", count: LIMITS.length },
+  { id: "assurance", label: "Security Assurance" },
+  { id: "limitations", label: "Limitations" },
 ];
 
-function Summary({ icon, value, label, sub, tone }: { icon: "check" | "evidence" | "alert"; value: string; label: string; sub: string; tone: "ok" | "neutral" | "warn" }) {
-  return (
-    <section className={`c-card c-sum c-sum--${tone}`} aria-label={label}>
-      <span className="c-sum__ico" aria-hidden="true">
-        <Icon name={icon} size={18} />
-      </span>
-      <div>
-        <p className="c-sum__v">{value}</p>
-        <h2 className="c-sum__l">{label}</h2>
-        <p className="c-sum__s">{sub}</p>
-      </div>
-    </section>
-  );
-}
+const CREATION_LABEL: Record<string, string> = {
+  lock: "Security Lock (UpgradeLock)",
+  proxy: "Vault Contract (proxy and its ProxyAdmin)",
+  v1: "Original software (V1)",
+  v2: "Updated software (V2)",
+  malicious: "Malicious test software",
+};
 
 function Table({ head, children, caption, className = "" }: { head: string[]; children: ReactNode; caption: string; className?: string }) {
   return (
@@ -97,9 +93,9 @@ function Table({ head, children, caption, className = "" }: { head: string[]; ch
         <caption className="c-sr">{caption}</caption>
         <thead>
           <tr>
-            {head.map((h) => (
-              <th key={h} scope="col">
-                {h}
+            {head.map((h, k) => (
+              <th key={k} scope="col">
+                {h || <span className="c-sr">Actions</span>}
               </th>
             ))}
           </tr>
@@ -110,25 +106,38 @@ function Table({ head, children, caption, className = "" }: { head: string[]; ch
   );
 }
 
-function Transactions() {
-  const [open, setOpen] = useState<string | null>(null);
+function Transactions({ focus }: { focus?: string }) {
+  const [open, setOpen] = useState<string | null>(focus ?? null);
   const c = evidence.stack.creationTxs;
   const arming = evidence.arming;
+
+  useEffect(() => {
+    if (!focus) return;
+    setOpen(focus);
+    window.setTimeout(() => document.getElementById(`row-${focus}`)?.scrollIntoView({ block: "center" }), 0);
+  }, [focus]);
+
   return (
     <>
-      <Card title="Recorded scenarios" aside={<Badge tone="neutral">{evidence.tier}</Badge>} pad={false}>
-        <Table head={["#", "Scenario", "Result", "Transaction", "Block", ""]} caption="Recorded scenarios and their transactions">
-          {chronological.map((v, n) => {
+      <Card
+        title="Recorded scenarios"
+        aside={
+          <span className="c-faint">
+            {tally.matched} of {tally.total} matched · {fmtUtc(evidence.utc).slice(0, 10)}
+          </span>
+        }
+        pad={false}
+      >
+        <Table head={["Scenario", "Result", "Transaction", "Block", ""]} caption="Recorded scenarios and their transactions" className="c-table--tx">
+          {labOrder.map((v) => {
             const k = KIND[v.p.kind];
             const never = v.p.kind === "refused";
             const isOpen = open === v.s.id;
+            const title = demoTitle(v.s.id, v.p.title);
             return (
               <Fragment key={v.s.id}>
-                <tr className={isOpen ? "is-open" : ""}>
-                  <td className="c-mono c-faint">{n + 1}</td>
-                  <th scope="row">
-                    <span className="c-mono c-faint">{v.s.id}</span> {demoTitle(v.s.id, v.p.title)}
-                  </th>
+                <tr className={isOpen ? "is-open" : ""} id={`row-${v.s.id}`}>
+                  <th scope="row">{title}</th>
                   <td>
                     <Badge tone={k.tone} icon={k.icon}>
                       {k.label}
@@ -138,21 +147,31 @@ function Transactions() {
                     {never ? (
                       <span className="c-faint">never mined</span>
                     ) : v.s.actual.txHash ? (
-                      <Hash value={v.s.actual.txHash} shown={short(v.s.actual.txHash, 10, 8)} label={`${v.s.id} transaction hash`} />
+                      <Hash value={v.s.actual.txHash} shown={short(v.s.actual.txHash, 10, 8)} label={`${title} transaction hash`} />
                     ) : (
                       "—"
                     )}
                   </td>
                   <td className="c-mono">{never ? "—" : fmtInt(v.s.actual.block ?? 0)}</td>
                   <td>
-                    <button type="button" className="c-btn c-btn--sm" aria-expanded={isOpen} aria-controls={`tx-${v.s.id}`} onClick={() => setOpen(isOpen ? null : v.s.id)}>
+                    <button
+                      type="button"
+                      className="c-btn c-btn--sm"
+                      aria-expanded={isOpen}
+                      aria-controls={`tx-${v.s.id}`}
+                      aria-label={`${isOpen ? "Hide" : "Show"} details: ${title}`}
+                      onClick={() => setOpen(isOpen ? null : v.s.id)}
+                    >
                       {isOpen ? "Hide" : "Details"}
                     </button>
                   </td>
                 </tr>
                 {isOpen ? (
                   <tr className="c-table__detail" id={`tx-${v.s.id}`}>
-                    <td colSpan={6}>
+                    <td colSpan={5}>
+                      <p className="c-confirm">
+                        <Icon name={v.s.matches ? "check" : "x"} size={13} /> {expectation(v)}
+                      </p>
                       <TechEvidence v={v} />
                     </td>
                   </tr>
@@ -162,24 +181,27 @@ function Transactions() {
           })}
         </Table>
         <p className="c-note c-pad">
-          {tally.contract} rejected by contracts · {tally.network} refused by the network&rsquo;s scoped window (not by the lock) · {tally.upgrade} authorized
-          upgrade · {tally.deposit} setup deposit. The refused transfer never reached a block, so it has no explorer page. Look up the others in the{" "}
+          {tally.contract} rejected by contracts · {tally.network} refused by QoreChain&rsquo;s network transaction restrictions (not by the Security Lock) ·{" "}
+          {tally.upgrade} authorized update · {tally.deposit} deposit. The network-refused transfer was never mined, so it has no block or explorer page. Look up the
+          others in the{" "}
           <a href={EXPLORER} target="_blank" rel="noreferrer noopener">
             QoreChain explorer
           </a>{" "}
-          (switch to Testnet); it has no source verification, and no deep links are offered because their format is unverified.
+          (switch to Testnet). It has no source verification, and no direct transaction links are offered because their format is unverified.
         </p>
       </Card>
 
-      <Card title="Deployment and arming transactions" pad={false}>
-        <p className="c-note c-pad">
-          Disposable demonstration stack, not K2-gated. The lock&rsquo;s constructor pinned the guardian key; the proxy&rsquo;s upgrade admin was then handed to the
-          lock (the arming transaction), with checks before and after.
+      <Disclosure summary="Deployment Records" icon="terminal">
+        <p className="c-note">
+          Disposable testnet contracts; they did not go through the project&rsquo;s K2 deployment gate. The Security Lock&rsquo;s constructor pinned the approver
+          key; the vault&rsquo;s upgrade administrator was then handed to the lock (Protection Activation), with checks before and after.
         </p>
-        <Table head={["Transaction", "Hash"]} caption="Deployment and arming transactions">
+        <Table head={["Record", "Transaction hash"]} caption="Deployment records">
           {Object.entries(c).map(([k, v]) => (
             <tr key={k}>
-              <th scope="row">Creation: {k}</th>
+              <th scope="row">
+                Created: {CREATION_LABEL[k] ?? k} <span className="c-faint c-mono">({k})</span>
+              </th>
               <td>
                 <Hash value={v} shown={short(v, 12, 8)} label={`${k} creation transaction hash`} />
               </td>
@@ -187,9 +209,9 @@ function Transactions() {
           ))}
           {arming ? (
             <tr>
-              <th scope="row">Arming (ProxyAdmin handed to the lock)</th>
+              <th scope="row">Protection Activation (ProxyAdmin handed to the Security Lock)</th>
               <td>
-                <Hash value={arming.txHash} shown={short(arming.txHash, 12, 8)} label="arming transaction hash" />
+                <Hash value={arming.txHash} shown={short(arming.txHash, 12, 8)} label="protection activation transaction hash" />
                 <span className="c-faint">
                   {" "}
                   · {arming.checksBefore.length} checks before, {arming.checksAfter.length} after, all passed
@@ -198,30 +220,59 @@ function Transactions() {
             </tr>
           ) : null}
         </Table>
-      </Card>
+        {arming ? (
+          <Disclosure summary="Protection Activation check records">
+            <div className="c-dev">
+              <div>
+                <h3 className="c-h3">Before</h3>
+                <ul className="c-list">
+                  {arming.checksBefore.map((x) => (
+                    <li key={x} className="c-wrap">
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="c-h3">After</h3>
+                <ul className="c-list">
+                  {arming.checksAfter.map((x) => (
+                    <li key={x} className="c-wrap">
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </Disclosure>
+        ) : null}
+      </Disclosure>
     </>
   );
 }
 
 function Contracts() {
   const st = evidence.stack;
-  const rows: [string, string, string][] = [
-    ["UpgradeLock", st.lock, "Checks the guardian's approval, then upgrades"],
-    ["Protected proxy (demo vault)", st.proxy, "The vault that holds the test QOR"],
-    ["ProxyAdmin", st.proxyAdmin, "Owned by the lock after arming"],
-    ["Original software, V1", st.implementations.v1, "Implementation behind the proxy at the start"],
-    ["Upgraded software, V2", st.implementations.v2, "Installed by the approved upgrade"],
-    ["Malicious test software", st.implementations.malicious, "Never installed; used in scenario LV-05"],
-    ["Guardian account", st.guardian, "Holds the registered ML-DSA-87 key"],
-    ["Guardian key hash", st.guardianKeyHash, "Public hash of the guardian's key, pinned in the lock"],
-    ["Demo deployer / depositor", st.deployer, "Disposable account used to deploy and deposit"],
+  const rows: [string, string, string, string][] = [
+    ["Security Lock", "UpgradeLock", st.lock, "Verifies the Security Approver's approval, then installs the update"],
+    ["Vault Contract", "proxy", st.proxy, "The protected contract that holds the test QOR"],
+    ["Upgrade administrator", "ProxyAdmin", st.proxyAdmin, "Owned by the Security Lock after Protection Activation"],
+    ["Original software", "V1 implementation", st.implementations.v1, "Installed behind the vault at the start"],
+    ["Updated software", "V2 implementation", st.implementations.v2, "Installed by the authorized update"],
+    ["Malicious test software", "malicious implementation", st.implementations.malicious, "Never installed; used in the software substitution test (LV-05)"],
+    ["Security Approver account", "guardian", st.guardian, "Holds the registered ML-DSA-87 key"],
+    ["Trusted key fingerprint", "guardianKeyHash", st.guardianKeyHash, "Public hash of the approver's key, pinned in the Security Lock"],
+    ["Deployer and depositor", "deployer", st.deployer, "Disposable account used to deploy and deposit"],
   ];
   return (
-    <Card title="Deployed contracts and accounts" aside={<Badge tone="neutral">chain {evidence.chainId}</Badge>} pad={false}>
+    <Card title="Deployed contracts and accounts" aside={<span className="c-faint">Diana testnet · chain {evidence.chainId}</span>} pad={false}>
       <Table head={["Name", "Address", "Role"]} caption="Deployed contracts and accounts">
-        {rows.map(([k, a, r]) => (
+        {rows.map(([k, tech, a, r]) => (
           <tr key={k}>
-            <th scope="row">{k}</th>
+            <th scope="row">
+              {k}
+              <span className="c-faint c-mono c-block">{tech}</span>
+            </th>
             <td>
               <Hash value={a} shown={short(a, 12, 8)} label={k} />
             </td>
@@ -233,63 +284,84 @@ function Contracts() {
   );
 }
 
-function Verification() {
+function Assurance() {
   const hash = useFileHash();
+  const matches = hash !== null && hash !== "unavailable" && hash === RECORDED_SHA256;
   return (
     <>
-      <Card title="Verification by tier" pad={false}>
-        <Table head={["Tier", "What", "Result", "When"]} caption="Verification by tier">
-          {TIERS.map((t) => (
+      <Card title="Test results" pad={false}>
+        <Table head={["Category", "Scope", "Result", "Date"]} caption="Test results by category">
+          {TESTS.map((t) => (
             <tr key={t.what}>
-              <th scope="row" className="c-mono">
-                {t.tier}
-              </th>
-              <td>{t.what}</td>
-              <td>{t.result.startsWith("not run") ? <Badge tone="warn">{t.result}</Badge> : t.result}</td>
+              <th scope="row">{t.what}</th>
+              <td className="c-faint">{t.scope}</td>
+              <td>{t.ok ? t.result : <Badge tone="warn">{t.result}</Badge>}</td>
               <td className="c-faint">{t.when}</td>
             </tr>
           ))}
         </Table>
-        <p className="c-note c-pad">T1 mocked · T2 genuine offline · T3 live Diana, as defined in the project&rsquo;s test strategy. Figures are quoted from the project log.</p>
+        <div className="c-pad">
+          <p className="c-note">Each figure has its own scope and date and is quoted from the project log. They are not added together.</p>
+          <Disclosure summary="Test categories (technical)">
+            <Facts
+              rows={[
+                ...TESTS.map((t) => [t.what, t.tier] as [string, ReactNode]),
+                ["T1", "Mocked: local tests with a simulated verifier or chain"],
+                ["T2", "Genuine offline: real ML-DSA-87 signatures, no network"],
+                ["T3", "Live: the Diana testnet"],
+              ]}
+            />
+          </Disclosure>
+        </div>
       </Card>
 
-      <Card title="Security reviews and audit status" aside={<Badge tone="warn">No professional audit</Badge>} pad={false}>
-        <p className="c-callout c-pad">
-          <strong>No independent professional audit is claimed.</strong> The QCAI two-stage audit has not been run, so there is no audit report. The reviews below are
-          not audits and not release clearances.
-        </p>
-        <Table head={["Review", "Scope", "Result", "Independence"]} caption="Security reviews">
-          {REVIEWS.map((r) => (
-            <tr key={r.who}>
-              <th scope="row">{r.who}</th>
-              <td>{r.scope}</td>
-              <td>{r.result}</td>
-              <td className="c-faint">{r.indep}</td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
-
-      <Card title="Evidence artifact and metadata" aside={<Badge tone="neutral">public fields only</Badge>}>
+      <Card title="Security assessments" aside={<Badge tone="warn">No professional audit</Badge>}>
         <Facts
           rows={[
-            ["Schema", evidence.schema],
-            ["Tier", evidence.tier],
-            ["Built", fmtUtc(evidence.utc)],
-            ["Code commit", <Hash key="c" value={evidence.commit} shown={short(evidence.commit, 10, 6)} label="code commit" />],
-            ["Chain", `Diana testnet, EVM chain ${evidence.chainId}`],
-            ["Source endpoint", evidence.source],
-            ["Live-read endpoint (this console)", RPC],
+            ["Independent professional audit", "None. No professional security audit has been carried out or is claimed."],
             [
-              "File SHA-256",
+              "QCAI automated assessment",
+              "Stage 1 was reported as completed by the project owner; its report is not yet in the repository, so no score or findings are shown here. Findings review and Stage 2 are pending.",
+            ],
+            ["AI-assisted reviews", "Several, listed below. They are not audits and not release clearances."],
+          ]}
+        />
+        <Disclosure summary="Security review records" icon="terminal">
+          <Table head={["Review", "Scope", "Result", "Independence"]} caption="Security reviews">
+            {REVIEWS.map((r) => (
+              <tr key={r.who}>
+                <th scope="row">{r.who}</th>
+                <td>{r.scope}</td>
+                <td>{r.result}</td>
+                <td className="c-faint">{r.indep}</td>
+              </tr>
+            ))}
+          </Table>
+        </Disclosure>
+      </Card>
+
+      <Card title="Evidence file">
+        <p className="c-plain">All recorded results on this site come from one committed file containing public fields only. No keys or approval files are in it.</p>
+        <Facts
+          rows={[
+            [
+              "SHA-256 (computed in your browser)",
               hash === null ? (
-                "computing in your browser…"
+                "computing…"
               ) : hash === "unavailable" ? (
                 "could not be computed here"
               ) : (
                 <>
-                  <Hash value={hash} shown={`${hash.slice(0, 16)}…${hash.slice(-8)}`} label="evidence file SHA-256" />
-                  <span className="c-faint"> · the project log records 447cd349…94ff</span>
+                  <Hash value={hash} shown={`${hash.slice(0, 16)}…${hash.slice(-8)}`} label="evidence file SHA-256" />{" "}
+                  {matches ? (
+                    <Badge tone="ok" icon="check">
+                      Matches the recorded fingerprint
+                    </Badge>
+                  ) : (
+                    <Badge tone="bad" icon="x">
+                      Does not match the recorded fingerprint
+                    </Badge>
+                  )}
                 </>
               ),
             ],
@@ -297,16 +369,32 @@ function Verification() {
         />
         <div className="c-actions">
           <a className="c-btn c-btn--primary" href={evUrl} download={DOWNLOAD_NAME}>
-            <Icon name="download" size={14} /> Download evidence (JSON)
+            <Icon name="download" size={14} /> Download Evidence (JSON)
           </a>
           <a className="c-btn" href={evUrl} target="_blank" rel="noreferrer noopener">
             <Icon name="external" size={14} /> Open raw file
           </a>
         </div>
-        <p className="c-callout">
-          <strong>Trust qualification.</strong> {evidence.trust} Chain facts are one operator&rsquo;s claim. The evidence contains only public fields; no keys or
-          approval files are in this repository or on this site.
+        <p className="c-scope">
+          <Icon name="alert" size={14} />
+          <span>
+            <strong>Trust.</strong> {evidence.trust}
+          </span>
         </p>
+        <Disclosure summary="Evidence metadata" icon="terminal">
+          <Facts
+            rows={[
+              ["Schema", evidence.schema],
+              ["Test category", `${evidence.tier} (live testnet)`],
+              ["Built", fmtUtc(evidence.utc)],
+              ["Original commit", <Hash key="c" value={evidence.commit} shown={short(evidence.commit, 10, 6)} label="original commit" />],
+              ["Chain", `Diana testnet, EVM chain ${evidence.chainId}`],
+              ["Source endpoint", evidence.source],
+              ["Live-read endpoint (this console)", RPC],
+              ["Recorded SHA-256", <Hash key="r" value={RECORDED_SHA256} shown={`${RECORDED_SHA256.slice(0, 16)}…${RECORDED_SHA256.slice(-8)}`} label="recorded SHA-256" />],
+            ]}
+          />
+        </Disclosure>
       </Card>
     </>
   );
@@ -315,18 +403,19 @@ function Verification() {
 function Limitations() {
   return (
     <>
-      <Card title="The guarantee, and its conditions">
+      <Card title="Protection Scope">
         <p>
-          Upgrades through the protected path need an approval signed by the guardian&rsquo;s post-quantum key, checked on the blockchain. A stolen administrator key
-          alone cannot install new software through that path.
+          Software updates through the protected path need an approval signed with the Security Approver&rsquo;s post-quantum key and verified on the blockchain. An
+          administrator key alone cannot install new software through that path.
         </p>
         <p className="c-note">
-          Conditions: the proxy&rsquo;s upgrade admin must be owned by the lock; the guardian key must stay registered and pinned; the implementation must have no
-          alternate upgrade route. It covers the protected upgrade path only: it does not protect against bugs or other vulnerabilities in the contract itself. If the key is lost or rotated the lock becomes permanently inert.
+          Conditions: the vault&rsquo;s upgrade administrator must be owned by the Security Lock; the approver key must stay registered and pinned; the contract
+          must have no alternate upgrade route. It does not protect against bugs or other vulnerabilities in the contract itself. If the approver key is lost or
+          rotated, the lock becomes permanently inert.
         </p>
       </Card>
-      <Card title="Complete security limitations" aside={<Badge tone="warn">{LIMITS.length} stated</Badge>} pad={false}>
-        <Table head={["Limitation", "What it means"]} caption="Security limitations">
+      <Card title="Current Limitations" pad={false}>
+        <Table head={["Limitation", "What it means"]} caption="Current limitations">
           {LIMITS.map((l) => (
             <tr key={l.title}>
               <th scope="row">{l.title}</th>
@@ -339,37 +428,27 @@ function Limitations() {
   );
 }
 
-export function EvidencePage() {
-  const [tab, setTab] = useState("transactions");
+export function EvidencePage({ view, item }: { view?: string; item?: string }) {
+  const fromRoute = TABS.some((t) => t.id === view) ? view! : "transactions";
+  const [tab, setTab] = useState(fromRoute);
+  useEffect(() => setTab(fromRoute), [fromRoute]);
   return (
     <>
       <PageHead
         title="Verification"
-        sub="What was tested, what was proven, and what was not. Every claim comes from one committed evidence file."
+        sub="Explore security test results, security assessments and blockchain records."
         actions={
           <a className="c-btn c-btn--primary" href={evUrl} download={DOWNLOAD_NAME}>
-            <Icon name="download" size={14} /> Download evidence
+            <Icon name="download" size={14} /> Download Evidence
           </a>
         }
       />
 
-      <div className="c-sums">
-        <Summary icon="check" tone="ok" value={`${tally.matched} of ${tally.total}`} label="Recorded scenarios matched" sub={`Live Diana testnet, ${fmtUtc(evidence.utc).slice(0, 10)}. Replay of saved evidence.`} />
-        <Summary
-          icon="evidence"
-          tone="neutral"
-          value={String(tally.mined)}
-          label="Mined scenario transactions"
-          sub={`${tally.contract} rejected by contracts, ${tally.deposit} deposit, ${tally.upgrade} upgrade. The ninth was refused before mining.`}
-        />
-        <Summary icon="alert" tone="warn" value="Not run" label="Current QCAI audit status" sub="No audit report exists. Reviews are listed on this page and are not audits." />
-      </div>
-
       <Tabs tabs={TABS} active={tab} onChange={setTab} label="Verification sections" idBase="ev" />
       <div role="tabpanel" id={`ev-panel-${tab}`} aria-labelledby={`ev-tab-${tab}`} className="c-panel" tabIndex={-1}>
-        {tab === "transactions" ? <Transactions /> : null}
+        {tab === "transactions" ? <Transactions focus={view === "transactions" ? item : undefined} /> : null}
         {tab === "contracts" ? <Contracts /> : null}
-        {tab === "verification" ? <Verification /> : null}
+        {tab === "assurance" ? <Assurance /> : null}
         {tab === "limitations" ? <Limitations /> : null}
       </div>
     </>

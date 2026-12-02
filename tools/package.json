@@ -37,5 +37,13 @@
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"
+  },
+  "overrides": {
+    "viem": {
+      "ws": "8.23.1"
+    },
+    "isomorphic-ws": {
+      "ws": "7.5.14"
+    }
   }
 }

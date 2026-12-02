@@ -45,6 +45,8 @@ gh repo edit OWNER/qorsentinel --visibility public --accept-visibility-change-co
 
 Why private first: a public push cannot be undone (forks, caches, indexers). The private run costs nothing and shows the real Gitleaks verdict before anything is visible. GitHub Pages needs a public repository on a free account, so hosting is enabled after step 4.
 
+**CI secret-scan coverage.** The first push (2026-12-02) ran the `secrets (gitleaks)` job green, but it scanned **20 commits**, not the full history: for push events the pinned `gitleaks-action` scans only the commits listed in the push event (GitHub lists at most 20), even though the checkout already uses `fetch-depth: 0`. The full history was scanned locally (Gitleaks 8.30.1, no leaks). The `ci` workflow now also has a `workflow_dispatch` trigger; on that event the action applies no commit range, so **run the `ci` workflow manually once after pushing** (Actions → ci → Run workflow, or `gh workflow run ci.yml --ref main`) to obtain a full-history scan in CI.
+
 ## 3. Simplest free hosting: GitHub Pages (decision D-06)
 
 The website is a static build (`frontend/dist`) that uses hash routes and relative asset paths (`base: "./"`), so it works under `https://OWNER.github.io/qorsentinel/` with no server and no change to the contracts. It builds from tracked files only (the evidence file and `tools/src/approval-message.ts` are in the repository). No extra account, no paid service, no redeployment.

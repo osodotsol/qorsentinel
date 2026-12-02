@@ -26,6 +26,10 @@ Upgrade authority over one OpenZeppelin v5 `TransparentUpgradeableProxy`. Upgrad
 - **Diagnostics are not proof:** `status()` needs adequate gas and a correctly bound ProxyAdmin; a canonical `false` for an invalid probe does not prove that valid signatures will verify. Treat a failed read as unknown, never as secure.
 - **Classical components remain:** TLS, browser, EVM transaction signatures.
 
+## Dependency advisories
+
+- **GHSA-37g9-w4hg-h9qr** (`ws`: memory exhaustion through unbounded automatic pong responses; High; published 2026-12-01). Affected `ws` 8.0.0 to 8.22.x (fixed in 8.23.0) and earlier lines (fixed in 5.2.8, 6.2.7 and 7.5.14), checked against the GitHub advisory and the npm registry. It reached this project only through `viem`, which pins `ws` 8.21.0 (also in the latest `viem`, 2.58.8). **Resolved 2026-12-02** with a `viem`-scoped npm override to `ws` 8.23.1 in `tools/package.json` and `frontend/package.json`; in `tools` a second override keeps the `isomorphic-ws` dependency of `@cosmjs/socket` on its original `ws` 7.5.14 (already patched), so that path is unchanged. No other dependency changed. `npm audit --omit=dev --audit-level=high` reports 0 vulnerabilities for both packages. Exposure before the fix was limited (the project's code uses HTTP JSON-RPC, not WebSocket transports, and the browser bundle does not include `ws`), but it was fixed rather than accepted. Remove the overrides once `viem` depends on a patched `ws`.
+
 ## Reporting a vulnerability
 
 Once the repository is public, use **GitHub private vulnerability reporting** (Security → Report a vulnerability). Do not open public issues for vulnerabilities. Include the affected file and line, a scenario, and the broken invariant if known. Testnet-only scope means there is no bounty.

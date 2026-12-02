@@ -10,7 +10,7 @@ Thanks for your interest. During the fest (until 2 Dec 2026) this is a single-te
 1. Open an issue that references the requirement, invariant or finding ID.
 2. Branch `feat/<id>-<slug>` or `fix/<finding-id>`.
 3. Keep changes small; include tests (security fixes need `test_Regression_<id>_*`).
-4. Run locally in WSL: `forge fmt --check && forge test` in `contracts/`, and `npm ci && npm run typecheck && npm test` in `tools/` and `frontend/` (the frontend tests use the tools' installed `tsx`, so run `npm ci` in `tools/` first). See the [README](README.md#engineering-and-testing).
+4. Run locally in WSL: `forge fmt --check && forge test` in `contracts/`, and `npm ci && npm run typecheck && npm test` in `tools/` and `frontend/` (the frontend tests use the tools' installed `tsx`, so run `npm ci` in `tools/` first). See the [README](README.md#testing-and-evaluation).
 5. Conventional Commit messages. Update docs in the same change.
 6. Never include keys, mnemonics, `.env` files or real funds.
 

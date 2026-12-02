@@ -103,6 +103,14 @@ jobs:
 
 QoreX mobile's in-app browser needs a public `https://` page on a domain name (no port, IP or localhost); a `github.io` address qualifies. Alternatives (Cloudflare Pages, Netlify, Vercel) are also free but need another account and add nothing here.
 
+## 3b. Repository metadata (copy-ready)
+
+```bash
+gh repo edit osodotsol/qorsentinel   --description "Post-quantum smart contract upgrade protection powered by QoreChain, with independent ML-DSA-87 authorization and verifiable on-chain security."   --add-topic qorechain --add-topic post-quantum-cryptography --add-topic smart-contract-security --add-topic solidity   --add-topic ml-dsa --add-topic blockchain-security --add-topic upgradeable-contracts --add-topic foundry --add-topic evm --add-topic web3
+# after the site is verified live:
+gh repo edit osodotsol/qorsentinel --homepage "https://osodotsol.github.io/qorsentinel/"
+```
+
 ## 4. After publication
 
 - Keep `UpgradeLock.flat.sol` out of the repository (it is excluded locally); the audited input is reproducible with `forge flatten` (README, "Reproduce the evidence").

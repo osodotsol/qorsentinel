@@ -49,7 +49,7 @@ Why private first: a public push cannot be undone (forks, caches, indexers). The
 
 The website is a static build (`frontend/dist`) that uses hash routes and relative asset paths (`base: "./"`), so it works under `https://OWNER.github.io/qorsentinel/` with no server and no change to the contracts. It builds from tracked files only (the evidence file and `tools/src/approval-message.ts` are in the repository). No extra account, no paid service, no redeployment.
 
-1. Add `.github/workflows/pages.yml` (a new workflow; it does not change the existing CI jobs). Actions are pinned by commit SHA like `ci.yml` (versions resolved 2026-12-02):
+1. `.github/workflows/pages.yml` is already in the repository (a new workflow; it does not change the existing CI jobs). It is **manual only** (`workflow_dispatch`) while the repository is private, because Pages needs a public repository; after making it public and enabling Pages, run it once from the Actions tab or add the `push` trigger described in its header. Its content (for reference): Actions are pinned by commit SHA like `ci.yml` (versions resolved 2026-12-02):
 
 ```yaml
 name: pages

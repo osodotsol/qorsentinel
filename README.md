@@ -33,7 +33,7 @@ Every upgrade needs an independent ML-DSA-87 approval of that exact change, veri
 | Command-line tool tests | **158 / 158** passed | Unit and local-node tests, WSL filesystem |
 | Website unit tests | **16 / 16** passed | Request preparation, export gate, routes |
 | Scripted browser checks | **86 / 86** passed | Headless Edge against the production build, read-only live reads |
-| Automated audit (QCAI Stage 1) | **85 / 100**, four findings, all analysed | [docs/AUDIT.md](docs/AUDIT.md); Stage 2 incomplete |
+| Automated audit (QCAI, both stages) | **85 / 100** in Stage 1 and in Stage 2; four findings each, all analysed | [docs/AUDIT.md](docs/AUDIT.md); not a professional audit |
 
 These are separate kinds of testing with separate scopes; they are not added together. Details: [Engineering and testing](#engineering-and-testing).
 
@@ -250,7 +250,7 @@ Production build: `npm run build`, then `npm run preview` (http://localhost:4173
 | Local integration | `cd tools && npm run test:e2e` | passed in CI (`local-integration`) | The CLI against a deployed lock on a local `anvil` node |
 | Website | `cd frontend && npm run typecheck && npm test && npm run build` | **16 passed**; build succeeds | Request preparation fails closed, expiry blocks export, exact export schema, routes |
 | Browser | scripted headless Edge (results in [PROGRESS.md](PROGRESS.md); the script is not in the repository) | **86 / 86** | All five sections, navigation, Prepare → Review → Export with live checks, no page-wide overflow at desktop and mobile widths |
-| CI | [GitHub Actions](.github/workflows/ci.yml) | contracts, layout, tools, local-integration and Gitleaks green on `eb19c6d` | Builds and tests run from a clean checkout |
+| CI | [GitHub Actions](.github/workflows/ci.yml) | all six jobs green on `b12be80`, including the dependency audit; a manual run scanned all 33 commits with Gitleaks | Builds and tests run from a clean checkout |
 | Secrets | Gitleaks with [`.gitleaks.toml`](.gitleaks.toml) | no leaks | See [Security assessment](#security-assessment) |
 
 Tiers used throughout: **T1** mocked precompiles, **T2** genuine ML-DSA-87 offline, **T3** live diana. On a Windows-mounted `/mnt/c` drive the tools suite gives 157 of 158: the test "a stalled broadcast endpoint ends the command" allows 25 s and the CLI alone takes one to two minutes to start there; from the WSL filesystem it passes in 12.6 s. The tests do not establish code safety of an approved implementation, browser compatibility beyond Edge, or the behaviour of a QoreX wallet. Static analysis: Slither findings were recorded at milestone K1 ([evidence](docs/evidence/K1/README.md)). Strategy: [TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md).
@@ -259,22 +259,21 @@ Tiers used throughout: **T1** mocked precompiles, **T2** genuine ML-DSA-87 offli
 
 ## Security assessment
 
-**QCAI Stage 1** (QoreChain's automated contract auditor, 2026-12-02, EVM/Solidity setting): **85/100, risk MEDIUM**, four findings. Each was investigated against the source, eight regression tests were added ([QCAIStage1Regression.t.sol](contracts/test/regression/QCAIStage1Regression.t.sol)), and no contract change was needed.
+**QCAI, both stages** (QoreChain's automated contract auditor, 2026-12-02, EVM/Solidity setting): **Stage 1 scored 85/100 (MEDIUM)** with four findings; after each was investigated against the source and eight regression tests were added ([QCAIStage1Regression.t.sol](contracts/test/regression/QCAIStage1Regression.t.sol)), **Stage 2 again scored 85/100 (MEDIUM)** with four findings. No production contract change was needed. Stage 2 did not clear the findings: three recur and keep their Stage 1 dispositions, and one Low finding is new in wording and was investigated.
 
-| Finding | Severity | Disposition |
-|---|---|---|
-| Missing access control on critical functions | Medium | Intentional design: submission is permissionless; authority is the approver's signature over the exact upgrade. Front-running can only execute the approved upgrade |
-| Potential integer overflow in nonce | Medium | False positive: checked arithmetic in Solidity 0.8.28; at the maximum the transaction reverts and the nonce never wraps |
-| Precompile call safety | Low | Mitigated by the existing fail-closed, bounded, canonical decoding; trust in QoreChain's verifier and registry remains |
-| Deadline validation timing | Info | Intentional design (valid through the deadline); no on-chain maximum lifetime, which the tooling caps at 7 days |
+| Finding | Severity | Stage 1 / Stage 2 | Disposition |
+|---|---|---|---|
+| Missing access control on the upgrade function | Medium | both | Intentional design: submission is permissionless; authority is the approver's signature over the exact upgrade. Front-running can only execute the approved upgrade |
+| Potential integer overflow in nonce | Medium | both | False positive: checked arithmetic in Solidity 0.8.28 (the `SafeCast` suggestion in Stage 2 does not apply: no narrowing cast); at the maximum the transaction reverts and the nonce never wraps |
+| Precompile call safety | Low | Stage 1 | Mitigated by the existing fail-closed, bounded, canonical decoding; trust in QoreChain's verifier and registry remains |
+| Precompile call gas limiting | Low | Stage 2 (new) | Mitigated: the lock forwards all gas after a pre-check and reverts atomically on any shortage, so under-gassing can only block an upgrade, never authorise one. Live upgrade used 358,715 gas against a derived 356,585. Residual: submitters must supply enough gas |
+| Deadline validation timing | Info | both | Intentional design (valid through the deadline); no on-chain maximum lifetime, which the tooling caps at 7 days |
 
-Report: [docs/audit/2026-12-02-stage1.pdf](docs/audit/2026-12-02-stage1.pdf) · full analysis: [docs/AUDIT.md](docs/AUDIT.md).
-
-**QCAI Stage 2 is incomplete.** It was attempted; the auditor returned to "Awaiting Input" without producing a report, and no report was found afterwards. No Stage 2 result, exemption or full compliance is claimed.
+Reports: [Stage 1](docs/audit/2026-12-02-stage1.pdf) (SHA-256 `39e7503a…5fc7d`) and [Stage 2](docs/audit/2026-12-02-stage2.pdf) (SHA-256 `2d9ad9cc…aa9b`) · full analysis: [docs/AUDIT.md](docs/AUDIT.md). Both are automated assessments, not an independent professional audit or a certification.
 
 **Reviews.** The contracts and tools were reviewed by an independent AI agent (Codex, SG-2: no Critical or High; four Medium and two Low, all remediated) and challenged by a second AI (ChatGPT). These and QCAI are automated or AI-assisted reviews, **not an independent professional audit**, which has not been carried out. Record: [docs/reviews/README.md](docs/reviews/README.md).
 
-**Secrets.** Gitleaks 8.30.1 over the full local history found no leaks; the 11 exceptions in [`.gitleaksignore`](.gitleaksignore) are each pinned to one commit and line and hold public values only (key hashes and a chain id), checked against the chain. The first CI run scanned the 20 commits listed in the initial push; a manual run of the `ci` workflow scans the full history. Key files are kept outside the repository.
+**Secrets.** Gitleaks 8.30.1 over the full local history found no leaks; the 11 exceptions in [`.gitleaksignore`](.gitleaksignore) are each pinned to one commit and line and hold public values only (key hashes and a chain id), checked against the chain. In CI, the first push run covered only the commits listed in the push event; a manual run of the `ci` workflow on `b12be80` scanned the full history (33 commits) with no leaks. Key files are kept outside the repository.
 
 **Dependencies.** A High-severity advisory in the transitive `ws` package (GHSA-37g9-w4hg-h9qr, published 2026-12-01, reached through `viem`) was fixed on 2026-12-02 with a narrowly scoped npm override to the patched `ws` 8.23.1; `npm audit` now reports no vulnerabilities in the tools or the website. Details: [SECURITY.md](SECURITY.md#dependency-advisories).
 
@@ -287,7 +286,7 @@ Report vulnerabilities privately: [SECURITY.md](SECURITY.md).
 - **Single pinned approver.** Losing or rotating the approver's key makes the lock permanently inert and strands upgrade authority; there is no recovery or alternative path in this version.
 - **Bounded scope.** Protection covers the ProxyAdmin upgrade path of compatible implementations (no UUPS functions, no writes to proxy slots, no attacker-steerable `delegatecall`, no reachable `SELFDESTRUCT`), not every vulnerability. Authorisation is not code review: an approved implementation can still be malicious.
 - **Trust.** The website reads chain facts from one public RPC. The demonstration stack was not deployed through the K2 gate.
-- **Assurance.** No independent professional audit; QCAI Stage 2 incomplete.
+- **Assurance.** Two automated QCAI assessments (85/100 each, findings analysed) and AI-assisted reviews; no independent professional audit, and no certification.
 
 Full list: [SECURITY.md](SECURITY.md) and the Verification page.
 

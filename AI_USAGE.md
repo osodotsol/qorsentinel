@@ -14,7 +14,7 @@ QorSentinel UpgradeLock is developed by one human owner with AI agents working u
 | Implementation agent | Claude Code (Sonnet 5.5 by default; Opus 5.5 for architecture, cryptography and hard security reasoning, per `docs/AGENT_GOVERNANCE.md`) | Research, architecture proposals, contracts, tools, website, tests, documentation, evidence capture | Push, deploy, spend funds, generate keys, install dependencies, accept ADRs or change invariants without explicit owner authorisation |
 | Independent reviewer | Codex (a different agent from the implementer; SG-2 run 2026-11-27 with a written report in [the review record](docs/reviews/README.md); round-4 review of the demonstration sender relayed by the owner; the website was not independently reviewed) | Security review against `docs/INVARIANTS.md` and `docs/THREAT_MODEL.md` | Fix findings unless authorised |
 | Planning / challenge | ChatGPT | Independent challenge of requirements and architecture (the 2026-11-26 foundation review QS-F01…F07); static review of the SG-2 remediation (SG-2R) | none |
-| AI auditor | QoreChain Contract Auditor (QCAI), two stages: **Stage 1 complete** (2026-12-02, run by the owner, [report](docs/audit/2026-12-02-stage1.pdf)); **Stage 2 attempted and incomplete** (no report). Findings review: [docs/AUDIT.md](docs/AUDIT.md) | Hackathon-mandated automated audit (not a formal audit) | none |
+| AI auditor | QoreChain Contract Auditor (QCAI), two stages, both run by the owner on 2026-12-02: [Stage 1](docs/audit/2026-12-02-stage1.pdf) and [Stage 2](docs/audit/2026-12-02-stage2.pdf) (85/100 each). Findings review: [docs/AUDIT.md](docs/AUDIT.md) | Hackathon-mandated automated audit (not a formal audit) | none |
 
 ## 2. Governance that constrains the agents
 
@@ -33,7 +33,7 @@ QorSentinel UpgradeLock is developed by one human owner with AI agents working u
 | **Implementation** | Claude Code wrote the contracts (`UpgradeLock`, libraries, demo vaults), the command-line tools (approval, fingerprint, window, arming checks, deployment gate, demonstration sender) and the website (landing page and five-section console). The commit history (as of `ad99d93`) shows no commit without an AI co-author trailer, and this file does not claim any hand-written code | `contracts/`, `tools/`, `frontend/`, `git log` |
 | **Testing** | Claude Code wrote and ran the unit, fuzz, invariant and genuine-signature (T2) tests, the mutation campaigns, regression tests for review and audit findings, the website's unit tests and a scripted headless-browser pass; the live scenarios were run through the agent-written demonstration sender under the owner's approvals. Counts and tiers are in the README | `contracts/test/`, `tools/test/`, `frontend/test/`, `docs/evidence/`, `README.md#engineering-and-testing` |
 | **Security review** | Codex (SG-2 and later), ChatGPT (foundation challenge and SG-2R) and Claude Code self-reviews (the K2 gate code, the demonstration sender, the QCAI findings review). All are AI reviews: scoped, not audits | `docs/reviews/README.md`, `docs/evidence/K2-review/` |
-| **Audit** | The owner ran QCAI Stage 1; Claude Code prepared the flattened input, analysed all four findings independently, wrote eight regression tests and the audit record | `docs/AUDIT.md`, `docs/audit/` |
+| **Audit** | The owner ran QCAI Stage 1 and Stage 2; Claude Code prepared the flattened input, analysed the findings of both stages independently, wrote eight regression tests and the audit record | `docs/AUDIT.md`, `docs/audit/` |
 | **Documentation and evidence** | Claude Code wrote the documentation, the evidence records and this file | `docs/`, `README.md` |
 
 ## 4. Milestone record
@@ -48,7 +48,7 @@ QorSentinel UpgradeLock is developed by one human owner with AI agents working u
 | H, I, J | Contracts and tests; approval tooling; scoped-window tooling (one owner-approved live window check) | `PROGRESS.md`, `docs/evidence/{I,J}/` |
 | K, SG-2, SG-2R | Integrated verification; independent review; remediation; external AI challenge of the remediation | `docs/evidence/{K1,K1R,SG2R,SG2R-ChatGPT}/`, `docs/reviews/` |
 | K2 | Deployment gates and orchestration, local tests only (**not independently reviewed**) | `docs/evidence/K2/` |
-| L onward | Disposable demonstration stack deployed and nine live scenarios run on diana (owner-approved, 2026-11-30); website (landing page and five-section console); QCAI Stage 1 findings review with eight regression tests; onboarding feasibility study (read-only); publication readiness | `docs/evidence/DEMO/`, `PROGRESS.md`, `docs/AUDIT.md`, `docs/ONBOARDING_FEASIBILITY.md`, `docs/PUBLISHING.md` |
+| L onward | Disposable demonstration stack deployed and nine live scenarios run on diana (owner-approved, 2026-11-30); website (landing page and five-section console); QCAI Stage 1 and Stage 2 findings review with eight regression tests; onboarding feasibility study (read-only); publication readiness | `docs/evidence/DEMO/`, `PROGRESS.md`, `docs/AUDIT.md`, `docs/ONBOARDING_FEASIBILITY.md`, `docs/PUBLISHING.md` |
 
 ## 5. Human contribution (as documented)
 
@@ -59,14 +59,14 @@ Each item names the record that shows it.
 - **Accounts and funds.** The owner approved key generation and the listed broadcasts for the Phase 0C gates and made the faucet claim (100 QOR); the demonstration stack was funded and run within budgets the owner set (4 QOR cumulative, at most two separately authorised attempts). Sources: `docs/evidence/0C/G0C-09-16-accounts-and-transactions.md`, `docs/evidence/DEMO/live-prep-2026-11-28.md`.
 - **The live demonstration.** The owner authorised each funded phase separately, accepted the documented timing and self-review limitations for the disposable stack only, and gave the ADR-16 guardian attestation (recorded verbatim). The live-preparation record assigns the funded commands to the owner in an interactive terminal, and the sender requires a typed confirmation phrase. Source: `docs/evidence/DEMO/live-prep-2026-11-28.md`.
 - **Reviews.** The owner directed a redaction of a synthetic scanner canary in the SG-2 report, relayed the round-4 Codex verdict for the demonstration sender and the follow-up to the external SG-2R review (the written reports for those are not in the repository), and set the closure scope. Sources: `docs/reviews/README.md`, `PROGRESS.md`.
-- **Audit and publication.** The owner ran QCAI Stage 1 on 2026-12-02, attempted Stage 2 (the auditor produced no report), deferred the QoreX `signArbitrary` check and the QCAI access gate earlier, and approved the two Gitleaks exceptions on 2026-12-02 after independent confirmation. Sources: `docs/AUDIT.md`, `.gitleaksignore`, `PROGRESS.md`.
+- **Audit and publication.** The owner ran QCAI Stage 1 and Stage 2 on 2026-12-02 (an earlier Stage 2 attempt produced no report), deferred the QoreX `signArbitrary` check and the QCAI access gate earlier, and approved the two Gitleaks exceptions on 2026-12-02 after independent confirmation. Sources: `docs/AUDIT.md`, `.gitleaksignore`, `PROGRESS.md`.
 - **Approval gates.** Every session in `PROGRESS.md` records the owner's authorisation and stops at a gate for the owner's decision; the agents were not allowed to start the next milestone themselves.
 
 **What the record does not show.** It does not show any code, test or document text written by hand by the owner, the owner's working time, or conversations outside the repository. This section therefore claims decisions, approvals, funding, attestations, dashboard runs and publication choices only, and it makes no claim that the owner wrote or hand-reviewed any particular line of code.
 
 ## 6. Limits and honesty statement
 
-AI agents wrote the documentation, the code and the tests; they can be wrong. Mitigations: written invariants, tiered tests, an independent AI reviewer (Codex), the QCAI automated auditor (Stage 1 complete, Stage 2 incomplete), and owner review of every gate. All reviews of this project are by AI agents or automated tools; **no independent human audit has been carried out or is claimed**, and the website and the K2 deployment-gate code have had no independent review.
+AI agents wrote the documentation, the code and the tests; they can be wrong. Mitigations: written invariants, tiered tests, an independent AI reviewer (Codex), the QCAI automated auditor (both stages complete, 85/100 each), and owner review of every gate. All reviews of this project are by AI agents or automated tools; **no independent human audit has been carried out or is claimed**, and the website and the K2 deployment-gate code have had no independent review.
 
 ## 7. Third-party material
 

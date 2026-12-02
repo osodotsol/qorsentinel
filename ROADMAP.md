@@ -3,7 +3,7 @@
 The hackathon MVP is defined in [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md) §12 and scheduled in [docs/SDLC.md](docs/SDLC.md). **Nothing below enters the MVP without owner approval.**
 
 ## Done: hackathon build (2026-11-26 to 2026-12-02)
-UpgradeLock (single guardian, exact approvals), demo vaults, approve/window/arming/demo command-line tools, live diana evidence (nine scenarios matched, 2026-11-30), the website (landing page and a five-section console that prepares unsigned requests), and QCAI Stage 1 with its findings review. **Open:** QCAI Stage 2 (attempted, no report), QoreX `signArbitrary` check, public hosting, independent review of the website and of the K2 gate.
+UpgradeLock (single guardian, exact approvals), demo vaults, approve/window/arming/demo command-line tools, live diana evidence (nine scenarios matched, 2026-11-30), the website (landing page and a five-section console that prepares unsigned requests), and both QCAI stages with their findings review. **Open:** QoreX `signArbitrary` check, public hosting, independent review of the website and of the K2 gate.
 
 ## Next: hardening (post-fest, if continued)
 

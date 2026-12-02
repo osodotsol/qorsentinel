@@ -1,11 +1,11 @@
 # QCAI audit record
 
-QoreChain Contract Auditor (QCAI) is an **automated AI assessment**. It is not an independent professional security audit, and no such audit has been carried out or is claimed. The AI-assisted reviews are listed in [reviews/README.md](reviews/README.md).
+QoreChain Contract Auditor (QCAI) is an **automated AI assessment**. Both stages are complete (reports below). It is not an independent professional security audit, and no such audit has been carried out or is claimed; neither report is a certification. The AI-assisted reviews are listed in [reviews/README.md](reviews/README.md).
 
 | Stage | Report | Status |
 |---|---|---|
 | Stage 1 | [audit/2026-12-02-stage1.pdf](audit/2026-12-02-stage1.pdf) | Run by the owner 2026-12-02. All four findings worked through below (2026-12-02) |
-| Stage 2 | **None. No report exists.** | **Incomplete.** The owner attempted it on the Diana testnet setting; the auditor returned to "Awaiting Input" without producing a report, and the audit search returned no matching results (reported by the owner, 2026-12-02; section 7). No exemption, waiver or successful Stage 2 is claimed |
+| Stage 2 | [audit/2026-12-02-stage2.pdf](audit/2026-12-02-stage2.pdf) | Run by the owner 2026-12-02 after the Stage 1 findings were worked through. 85/100, MEDIUM, four findings; mapped to the Stage 1 dispositions and one new Low finding investigated in section 7 |
 
 ## 1. Stage 1 report integrity
 
@@ -122,25 +122,72 @@ New tests: [contracts/test/regression/QCAIStage1Regression.t.sol](../contracts/t
 | `forge fmt --check` (repository) | — | clean |
 | Flatten reproducibility, deployed-code comparison | T3 read-only | identical (section 2) |
 
-Not run: a completed Stage 2 assessment (the attempt produced no report, section 7), mutation testing of the new tests, live (T3) transactions.
+Stage 2 follow-up (2026-12-02, same toolchain): the gas and fail-closed tests named in section 7 (`test_RevertWhen_GasBelowVerifyPrecheck`, `test_RevertWhen_PrecompileConsumesAllGas`, `test_VerifyPrecheck_MatchesDocumentedCost`, `test_Verify_SucceedsWithRealisticGas`, `test_LowGas_NeverPartiallyExecutes`, `test_Gas_ExecuteUpgrade_Breakdown`, `testFuzz_FZ03_EveryFaultCombinationFailsClosed`) and the eight Stage 1 regression tests: all passed. No new test was added and no production contract was changed, so the full suite was not re-run (it was 201/201 earlier the same day, source unchanged).
+
+Not run: mutation testing of the new tests, live (T3) transactions after the audit, a third QCAI run.
 
 ## 6. Remaining limitations
 
 - QCAI is automated; there is still no independent professional audit.
-- QCAI Stage 2 is incomplete: the attempt produced no report (section 7). Only Stage 1 exists.
+- Both QCAI stages are automated assessments of the same code; the second did not reduce the number or severity of findings (85/100, four findings, in both). Three findings recur and are dispositioned as in Stage 1; one Low finding is new in wording and was investigated (section 7).
 - The link between the pasted text and the reported results rests on the owner's attestation (section 2).
-- The reported location `UpgradeLock.sol:378` does not point at UpgradeLock code (section 2).
+- The reported locations `UpgradeLock.sol:378` (Stage 1) and `UpgradeLock.sol:289` (Stage 2) do not point at UpgradeLock code (sections 2 and 7); the Stage 2 location `PqcPrecompiles.sol:200` does.
 - Accepted residual risks from this review: submitter timing and approval selection (S1-01, T-09), platform trust in the precompiles and registry (S1-03), no on-chain maximum deadline (S1-04). The wider limitations (single guardian, pinned key with no rotation or exit, irreversible arming, compatibility condition, testnet only, K2 incomplete) are in [SECURITY.md](../SECURITY.md) and on the Verification page.
 
-## 7. Stage 2 status: incomplete
+## 7. Stage 2 report and findings
 
-**What happened (as reported by the owner, 2026-12-02).** Stage 2 was attempted on the Diana testnet setting. The auditor returned to "Awaiting Input" without producing a report, and a search of the audit list returned no matching result. There is therefore **no Stage 2 report, no Stage 2 score and no Stage 2 finding list**, and `docs/audit/` holds only the Stage 1 report. This record does not rely on any Stage 2 output.
+An earlier Stage 2 attempt returned to "Awaiting Input" without producing a report (reported by the owner, 2026-12-02). A later run **succeeded**; the report below is the only Stage 2 report and is the one assessed here.
 
-**What this record does and does not claim.**
-- Every Stage 1 finding has a documented disposition, evidence and passing tests (sections 3 and 5); no contract change was needed.
-- The hackathon FAQ defines Stage 2 as "a second QCAI run after you have worked through every Stage 1 finding". That second run has **not** been completed. This repository does not claim that the requirement is met, does not claim an exemption, and does not present Stage 1 as Stage 2.
-- Any statement about QCAI elsewhere in this repository should read: Stage 1 complete (85/100, four findings, all analysed); Stage 2 attempted and incomplete (no report).
+### Report integrity
 
-**If Stage 2 is retried.** Submit the same flattened file (SHA-256 `0641ba95…067a`, section 2) with the same "Ethereum (EVM/Solidity)" setting and, if it succeeds, save the export as `docs/audit/<date>-stage2.pdf`, record its SHA-256 here, and map any new findings in the same way. A failed or empty attempt should be recorded in this section, not in the findings table.
+| Item | Value |
+|---|---|
+| File | `docs/audit/2026-12-02-stage2.pdf`, byte-for-byte copy of the owner's export (`QoreChain_Audit_QorSentinel — UpgradeLock Stage 2_1796251057941.pdf`; the original is unchanged) |
+| SHA-256 | `2d9ad9cca83377cb19ec3ab6e788b6e9244c7ce23db6bb67bdf3486fda57aa9b` (equals the value the owner supplied; checked on the original and the copy) |
+| Size | 9,929 bytes, one page |
+| Generated | 2026-12-02 22:37:37 UTC (the PDF prints the viewer's local time, "11:37:37 PM"; the export file name carries the epoch-millisecond timestamp 1796251057941) |
+| Contract name / setting | "QorSentinel — UpgradeLock Stage 2" / Blockchain: ethereum (the same setting as Stage 1) |
+| Result | Score **85/100**, risk **MEDIUM**, quantum readiness "not scored for this setting", **4** findings: two Medium, one Low, one Informational |
+| Pasted input | Not recorded by the PDF or by the owner in this record. `contracts/src` has not changed since the SG-2 review commit `f83b521`, so any flattening of the current source is the Stage 1 input (SHA-256 `0641ba95…067a`, section 2). The Stage 2 location `PqcPrecompiles.sol:200` matches the current source (the declaration of `_staticcallBounded`), which is consistent with that |
+
+### Findings and dispositions
+
+Severities are QCAI's, unchanged. Stage 2 contains no finding of Critical or High severity.
+
+| ID | Severity (QCAI) | Finding (location as reported) | Relation to Stage 1 | Disposition |
+|---|---|---|---|---|
+| QCAI-S2-01 | MEDIUM | Missing access control on upgrade function (`UpgradeLock.sol:289`) | Recurs: same recommendation as QCAI-S1-01 | **Intentional design**, as QCAI-S1-01 (section 3). Unchanged evidence and tests; residual risk T-09 accepted |
+| QCAI-S2-02 | MEDIUM | Potential overflow in nonce management (`UpgradeLock.sol:289`) | Recurs: same as QCAI-S1-02, with a new suggestion (`SafeCast`) | **False positive**, as QCAI-S1-02. `SafeCast` guards narrowing conversions; the nonce is a `uint256` incremented with checked arithmetic (`UpgradeLock.sol:128`) and no narrowing cast touches it (the only casts in the lock and library are range-checked `uint160` and `uint8` conversions at `UpgradeLock.sol:214` and `PqcPrecompiles.sol:179`). The boundary tests of Stage 1 stand |
+| QCAI-S2-03 | LOW | Precompile call gas limiting (`PqcPrecompiles.sol:200`) | New wording; related to QCAI-S1-03 (precompile call safety) | **Mitigated by the existing fail-closed, atomic design; liveness-only residual risk accepted.** Investigation below. Not a confirmed defect; no contract change |
+| QCAI-S2-04 | INFO | Deadline validation timing (`UpgradeLock.sol:289`) | Recurs: same as QCAI-S1-04; QCAI itself calls the behaviour "acceptable for the intended use case" | **Intentional design**, as QCAI-S1-04. Residual: no on-chain maximum deadline |
+
+**About the reported locations.** `UpgradeLock.sol` has 216 lines, so `UpgradeLock.sol:289` is not a line of that file. Line 289 of the flattened Stage 1 input is an OpenZeppelin helper (`LowLevelCall.callNoReturn`). As in Stage 1, the three findings sharing that location were analysed against the functions their titles describe (`executeUpgrade`, the nonce increment, the deadline check), whose real lines are cited in section 3. The location `PqcPrecompiles.sol:200` is genuine.
+
+### QCAI-S2-03 — Precompile call gas limiting (LOW)
+
+**Recommendation (QCAI):** implement dynamic gas estimation or use a higher safety margin for precompile calls.
+
+**Source.** `_staticcallBounded` ([PqcPrecompiles.sol:200-220](../contracts/src/libraries/PqcPrecompiles.sol#L200-L220)):
+- Gas is **not capped**: the call is `staticcall(gas(), …)` ([:210](../contracts/src/libraries/PqcPrecompiles.sol#L210)), so the precompile receives all gas remaining after the EIP-150 63/64 rule. There is no fixed stipend that could starve it.
+- A **pre-check** at [:205](../contracts/src/libraries/PqcPrecompiles.sol#L205) requires `gasleft() >= innerGas + innerGas/63 + 5,000` (`CALL_OVERHEAD_GAS`, [:35](../contracts/src/libraries/PqcPrecompiles.sol#L35)), where `innerGas` is the documented cost: 25,000 + 8 per input byte for `pqcVerify`, 2,500 for `pqcKeyStatus` ([:31-33](../contracts/src/libraries/PqcPrecompiles.sol#L31-L33)). Below it, the status is UNAVAILABLE and `executeUpgrade` reverts with `PrecompileUnavailable`; it never reaches the precompile starved.
+- A failed call or an empty return is UNAVAILABLE ([:213](../contracts/src/libraries/PqcPrecompiles.sol#L213)), an oversized return is MALFORMED ([:214](../contracts/src/libraries/PqcPrecompiles.sol#L214)), and only an explicit canonical `true` from `pqcVerify` authorises.
+
+**Evidence.**
+- Existing tests, all re-run and passing: `test_RevertWhen_GasBelowVerifyPrecheck` (80,000 gas cannot pass the pre-check), `test_RevertWhen_PrecompileConsumesAllGas`, `test_VerifyPrecheck_MatchesDocumentedCost` (formula within the 80,000 to 95,000 band observed live), `test_Verify_SucceedsWithRealisticGas`, `test_LowGas_NeverPartiallyExecutes` (every gas limit from 60,000 in 10,000 steps fails closed with nothing changed until the first success at 400,000 in the mocked setting; the same approval then succeeds, so a failed under-gassed attempt does not consume it), `test_Gas_ExecuteUpgrade_Breakdown`, and `testFuzz_FZ03_EveryFaultCombinationFailsClosed` (256 runs).
+- Derived cost (`test_Gas_ExecuteUpgrade_Breakdown`): the documented `pqcVerify` cost for a real-size input is 88,364 gas with warm access and `pqcKeyStatus` 2,600; derived execution gas on diana **356,585**, total transaction about 453,165 including 21,000 base and calldata.
+- **Live (T3):** the authorised upgrade LV-02 on diana (block 11,033,593) used **358,715** gas under a limit of 700,000, 0.6 % above the derived figure, so the documented formula matches the live cost. The refused-by-contract scenarios (LV-04 to LV-07) ran under a limit of 600,000 and were decided by the contract, not by gas.
+
+**Analysis.** The recommendation addresses a liveness question, not a safety one. Every insufficient-gas path (pre-check, inner failure, or running out of gas in the outer transaction) reverts the whole transaction: the nonce, the implementation and the ProxyAdmin ownership are unchanged and the approval stays valid until its deadline. No path accepts a signature without a canonical `true`. A larger margin would only move the point at which an under-gassed submission is rejected, and a dynamic estimate would add code to the security-critical path (and require a contract change, redeployment and new evidence) without a safety gain.
+
+**Residual risk (accepted).**
+- Submitters must supply enough gas. The tools used 700,000 for the live upgrade; the derived need is about 453,000 in total.
+- If QoreChain changes the precompile's gas cost materially above the documented formula, submissions made at the minimum gas would revert (as `PrecompileUnavailable`, indistinguishable from an unavailable precompile) until callers supply more gas. This affects availability of upgrades, never authorisation.
+- Not directly tested: a verifier whose real cost exceeds the documented formula by a chosen margin, at exactly the pre-check gas. It is covered indirectly by the gas sweep and the consume-all-gas test.
+
+### What this record does and does not claim
+
+- Both QCAI stages are complete and their reports are preserved unchanged. Every finding in both reports has a documented disposition and, where applicable, tests; no production contract was changed.
+- Stage 2 did not clear the findings: it returned the same score, risk level and number of findings as Stage 1, three of them recurring. The dispositions rest on the analysis in this file, not on QCAI accepting them.
+- QCAI is an automated AI assessment. Neither report is an independent professional audit or a certification, and the findings remain subject to the limits in section 6.
 
 Remaining documentation items from the FAQ: a README line (present) and a "How it's made" line on the project page pointing to this file.

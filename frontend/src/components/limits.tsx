@@ -11,8 +11,8 @@ export const LIMITS: { title: string; text: string }[] = [
     text: "None is claimed. AI-assisted reviews exist for parts of the work and are listed on the Verification page; none is an audit or a release clearance.",
   },
   {
-    title: "QCAI assessment incomplete",
-    text: "Stage 1 of the automated QoreChain Contract Auditor (QCAI) assessment was reported as completed by the project owner; its report is not yet in the repository. Findings review and Stage 2 are pending.",
+    title: "QCAI findings are the project's own dispositions",
+    text: "Both stages of the automated QoreChain Contract Auditor (QCAI) scored 85/100 with four findings each. The project analysed every finding and concluded that none needs a contract change, but QCAI did not confirm those conclusions and the second run did not clear the findings.",
   },
   {
     title: "Approver key loss or rotation",

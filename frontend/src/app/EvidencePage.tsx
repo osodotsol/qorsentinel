@@ -40,6 +40,7 @@ const TESTS: { what: string; scope: string; result: string; when: string; tier: 
   { what: "Targeted mutation checks", scope: "The demonstration sender", result: "48 of 48 killed", when: "2026-11-29", tier: "T1", ok: true },
   { what: "Website unit tests", scope: "Update request preparation and export (mocked network)", result: "16 of 16 passed", when: "2026-12-02", tier: "T1", ok: true },
   { what: "Scripted browser checks", scope: "All five console sections, navigation and layout (production build, read-only live reads)", result: "86 of 86 passed", when: "2026-12-02", tier: "T3 read-only", ok: true },
+  { what: "QCAI automated assessment", scope: "Stage 1 and Stage 2, EVM/Solidity setting; findings investigated, 8 regression tests added", result: "85/100 and 85/100, four findings each", when: "2026-12-02", tier: "—", ok: true },
   { what: "Browser-wallet signing (QoreX signArbitrary)", scope: "Signing an approval from the browser", result: "Not tested", when: "—", tier: "—", ok: false },
 ];
 
@@ -321,8 +322,13 @@ function Assurance() {
             ["Independent professional audit", "None. No professional security audit has been carried out or is claimed."],
             [
               "QCAI automated assessment",
-              "Stage 1 was reported as completed by the project owner; its report is not yet in the repository, so no score or findings are shown here. Findings review and Stage 2 are pending.",
+              "Two automated assessments, both run on 2026-12-02 on the EVM/Solidity setting: Stage 1 scored 85/100 (medium risk) with four findings, and Stage 2 scored 85/100 (medium risk) with four findings. Every finding was investigated and none led to a contract change. Stage 2 did not clear the findings: three recur and one low finding, about precompile call gas, is new in wording.",
             ],
+            [
+              "QCAI findings and outcomes",
+              "Access control (medium): intentional design, submission is permissionless and the approver's signature is the authority. Nonce overflow (medium): false positive, arithmetic is checked. Precompile call safety and gas limiting (low): mitigated, the lock fails closed and a gas shortage can only block an upgrade, never authorise one. Deadline timing (info): intentional design.",
+            ],
+            ["QCAI reports", "Stage 1 report SHA-256 39e7503a…5fc7d; Stage 2 report SHA-256 2d9ad9cc…aa9b. The reports and the full analysis are in the repository (docs/audit/ and docs/AUDIT.md). They are automated assessments, not a certification."],
             ["AI-assisted reviews", "Several, listed below. They are not audits and not release clearances."],
           ]}
         />

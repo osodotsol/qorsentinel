@@ -67,36 +67,6 @@ export function SectionHead({
   );
 }
 
-/**
- * A control whose destination does not exist yet. It is never a working-looking link:
- * it is announced as unavailable and says why.
- */
-export function PendingLink({
-  children,
-  why,
-  className = "btn",
-  tag = "Soon",
-}: {
-  children: ReactNode;
-  why: string;
-  className?: string;
-  tag?: string;
-}) {
-  return (
-    <span
-      className={className}
-      role="link"
-      aria-disabled="true"
-      tabIndex={0}
-      title={why}
-      aria-label={`${typeof children === "string" ? children : ""} — unavailable: ${why}`}
-    >
-      {children}
-      <span className="pending">{tag}</span>
-    </span>
-  );
-}
-
 export function CopyHash({ value, shown }: { value: string; shown: string }) {
   const [done, setDone] = useState(false);
   return (

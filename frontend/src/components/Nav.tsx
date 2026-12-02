@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { PendingLink } from "./ui";
 
 export function Wordmark({ href = "#top" }: { href?: string }) {
   return (
@@ -35,13 +34,6 @@ export function Nav() {
               {l.label}
             </a>
           ))}
-          <PendingLink
-            className="nav__pending"
-            tag="soon"
-            why="The repository has no public remote yet. This link will be added when it is published."
-          >
-            GitHub
-          </PendingLink>
           <a className="btn nav__launch nav__launch--m" href="#/app/overview" onClick={close}>
             Launch App
           </a>

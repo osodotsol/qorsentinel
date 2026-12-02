@@ -1,10 +1,9 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Arrow, CopyHash, PendingLink, Reveal, SectionHead } from "./ui";
+import { Arrow, CopyHash, Reveal, SectionHead } from "./ui";
 import { counts, evidence, fmtUtc, short, upgrade, windowRefusals, contractRejections } from "../data/evidence";
 import { chronological, narrative } from "../data/scenarios";
 import { Wordmark } from "./Nav";
 import { Addresses, OutcomeBadge, ResultList, ScenarioStory } from "./evidence";
-import { Limits } from "./limits";
 
 /* ---------------------------------------------------------------- shared diagram bits */
 
@@ -445,16 +444,6 @@ export function Footer() {
             <li>
               <a href="#/app/evidence">Verification</a>
             </li>
-            <li>
-              <PendingLink className="foot__pending" tag="soon" why="Documentation lives in the repository (docs/) and is not hosted yet.">
-                Documentation
-              </PendingLink>
-            </li>
-            <li>
-              <PendingLink className="foot__pending" tag="soon" why="The repository has no public remote yet.">
-                GitHub
-              </PendingLink>
-            </li>
           </ul>
         </div>
         <div>
@@ -466,15 +455,9 @@ export function Footer() {
           </p>
         </div>
       </div>
-      <div className="wrap">
-        <details className="tech tech--block foot__limits">
-          <summary>Security limitations and qualifications</summary>
-          <Limits />
-        </details>
-      </div>
       <div className="wrap foot__base label">
         <span>© QorSentinel · Apache-2.0</span>
-        <span>Fonts: Space Grotesk, Geist, IBM Plex Mono (OFL-1.1) · React, Vite, viem (MIT)</span>
+        <span>Third-party licences and credits are listed in the repository README and docs/TECH_STACK.md</span>
       </div>
     </footer>
   );

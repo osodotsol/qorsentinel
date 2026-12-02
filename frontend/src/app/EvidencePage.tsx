@@ -4,7 +4,6 @@ import { Badge, Card, Disclosure, Facts, Hash, PageHead, Tabs } from "./kit";
 import { Icon } from "./icons";
 import { DOWNLOAD_NAME, KIND, demoTitle, fmtInt, labOrder, tally } from "./model";
 import { TechEvidence, expectation } from "./TechEvidence";
-import { LIMITS } from "../components/limits";
 import { evidence, fmtUtc, short } from "../data/evidence";
 import { EXPLORER, RPC } from "../data/chain";
 
@@ -76,7 +75,7 @@ const TABS = [
   { id: "transactions", label: "Transactions" },
   { id: "contracts", label: "Contracts" },
   { id: "assurance", label: "Security Assurance" },
-  { id: "limitations", label: "Limitations" },
+  { id: "scope", label: "Security & Scope" },
 ];
 
 const CREATION_LABEL: Record<string, string> = {
@@ -406,36 +405,69 @@ function Assurance() {
   );
 }
 
+const DOCS = "https://github.com/osodotsol/qorsentinel/blob/main/";
+const BOUNDARIES: { title: string; text: string }[] = [
+  { title: "Testnet prototype", text: "QorSentinel runs on the QoreChain diana testnet (chain 9800) only. The post-quantum precompiles are not active on mainnet, where the lock would fail closed. It is not production security software." },
+  { title: "Scope of protection", text: "It protects the ProxyAdmin upgrade path of compatible implementations, not other bugs in a contract. Authorisation is not code review: an approved implementation can still be malicious." },
+  { title: "One pinned approver", text: "The Security Approver's key hash is pinned. If that key is lost or rotated, upgrade authority is permanently stranded; there is no recovery path in this version. Handing the ProxyAdmin to the lock is irreversible." },
+  { title: "Trust in chain data", text: "This site reads one public RPC endpoint. The demonstration stack is disposable, trusts one operator and did not go through the project's K2 pre-transfer gate." },
+  { title: "Workspace and signing", text: "One preconfigured workspace; no customer onboarding or wallet connection. Approvals are signed offline and executed with external tooling; the browser never signs or sends. QoreX signing has not been tested." },
+  { title: "Assurance", text: "Two automated QCAI assessments (85/100 each, findings analysed) and AI-assisted reviews. No independent professional audit has been carried out, and nothing here is a certification." },
+];
+
 function Limitations() {
   return (
     <>
-      <Card title="Protection Scope">
+      <Card title="Protection scope">
         <p>
           Software updates through the protected path need an approval signed with the Security Approver&rsquo;s post-quantum key and verified on the blockchain. An
           administrator key alone cannot install new software through that path.
         </p>
         <p className="c-note">
-          Conditions: the vault&rsquo;s upgrade administrator must be owned by the Security Lock; the approver key must stay registered and pinned; the contract
-          must have no alternate upgrade route. It does not protect against bugs or other vulnerabilities in the contract itself. If the approver key is lost or
-          rotated, the lock becomes permanently inert.
+          Conditions: the vault&rsquo;s upgrade administrator must be owned by the Security Lock, the approver key must stay registered and pinned, and the contract
+          must have no alternate upgrade route.
         </p>
       </Card>
-      <Card title="Current Limitations" pad={false}>
-        <Table head={["Limitation", "What it means"]} caption="Current limitations">
-          {LIMITS.map((l) => (
+      <Card title="Security boundaries" pad={false}>
+        <Table head={["Boundary", "What it means"]} caption="Security boundaries">
+          {BOUNDARIES.map((l) => (
             <tr key={l.title}>
               <th scope="row">{l.title}</th>
               <td>{l.text}</td>
             </tr>
           ))}
         </Table>
+        <p className="c-note c-pad">
+          Full qualifications are in the repository:{" "}
+          <a href={`${DOCS}SECURITY.md`} target="_blank" rel="noreferrer noopener">
+            SECURITY.md
+          </a>
+          ,{" "}
+          <a href={`${DOCS}docs/THREAT_MODEL.md`} target="_blank" rel="noreferrer noopener">
+            threat model
+          </a>
+          ,{" "}
+          <a href={`${DOCS}docs/INVARIANTS.md`} target="_blank" rel="noreferrer noopener">
+            invariants
+          </a>
+          ,{" "}
+          <a href={`${DOCS}docs/AUDIT.md`} target="_blank" rel="noreferrer noopener">
+            audit record
+          </a>{" "}
+          and{" "}
+          <a href={`${DOCS}docs/ONBOARDING_FEASIBILITY.md`} target="_blank" rel="noreferrer noopener">
+            onboarding feasibility
+          </a>
+          .
+        </p>
       </Card>
     </>
   );
 }
 
 export function EvidencePage({ view, item }: { view?: string; item?: string }) {
-  const fromRoute = TABS.some((t) => t.id === view) ? view! : "transactions";
+  const wanted = view === "limitations" ? "scope" : view;
+  const fromRoute = TABS.some((t) => t.id === wanted) ? wanted! : "transactions";
   const [tab, setTab] = useState(fromRoute);
   useEffect(() => setTab(fromRoute), [fromRoute]);
   return (
@@ -455,7 +487,7 @@ export function EvidencePage({ view, item }: { view?: string; item?: string }) {
         {tab === "transactions" ? <Transactions focus={view === "transactions" ? item : undefined} /> : null}
         {tab === "contracts" ? <Contracts /> : null}
         {tab === "assurance" ? <Assurance /> : null}
-        {tab === "limitations" ? <Limitations /> : null}
+        {tab === "scope" ? <Limitations /> : null}
       </div>
     </>
   );

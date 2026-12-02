@@ -57,7 +57,7 @@ The website is a static React app. It works on one preconfigured testnet workspa
 | Secure Updates: New Update | Prepare, Review, Export. Runs 13 read-only network checks on a proposed software address, shows the exact operation and message, and downloads an **unsigned** request that the Security Approver can verify and sign offline. It cannot sign or send | Load Example, expect 13 of 13 checks; enter `0x123` and see it refused; the exported file has `"status": "unsigned"` and `"approved": false` |
 | Secure Updates: Update History | The recorded V1 to V2 update with before and after state, what changed (deposit cap added, balance unchanged), and a walkthrough of the approval stages | Check the transaction hash and `cast call … version()` |
 | Security Lab | An animated replay of the nine recorded scenarios: attempted action, security check, result, and which layer enforced it. It replays recorded results and sends nothing | Each scenario links to its record in Verification |
-| Verification | Transactions, deployed contracts, test and assessment results, and limitations. Downloads the evidence file and recomputes its SHA-256 in your browser | Compare the hash with the one in this README |
+| Verification | Transactions, deployed contracts, test and assessment results, and a concise security and scope summary that links to the full qualifications. Downloads the evidence file and recomputes its SHA-256 in your browser | Compare the hash with the one in this README |
 
 Live reads, interactive request preparation and recorded demonstrations are labelled as such on every page.
 
@@ -77,7 +77,7 @@ Live reads, interactive request preparation and recorded demonstrations are labe
 <br>
 <img src="docs/media/product-refinement/app-contracts-1440.png" alt="Contracts page with the Vault Contract address, protection status, software version, Security Approver status, completed updates and action buttons" width="900">
 <img src="docs/media/product-refinement/app-upgrades-history-1440.png" alt="Update History showing the recorded version 1 to version 2 update, what changed and who approved and submitted it" width="900">
-<img src="docs/media/product-refinement/app-evidence-1440.png" alt="Verification page with tabs for Transactions, Contracts, Security Assurance and Limitations and the table of nine recorded scenarios" width="900">
+<img src="docs/media/product-refinement/app-evidence-1440.png" alt="Verification page with tabs for Transactions, Contracts, Security Assurance and Security & Scope and the table of nine recorded scenarios" width="900">
 <p>
 <img src="docs/media/product-refinement/app-overview-390.png" alt="Overview on a phone-sized screen" width="260">
 <img src="docs/media/product-refinement/app-upgrades-new-390.png" alt="Secure Updates on a phone-sized screen" width="260">

@@ -10,9 +10,9 @@ QorSentinel UpgradeLock is developed by one human owner with AI agents working u
 |---|---|---|---|
 | Owner (human) | — | Decisions, approvals, accounts and funding, wallet and sign-in steps, submission | — |
 | Implementation agent | Claude Code (Sonnet by default; Opus for architecture, cryptography and hard security reasoning, per `docs/AGENT_GOVERNANCE.md`) | Research, documentation, contracts, tests, tooling, evidence capture | Push, deploy, spend funds, generate keys, install dependencies, accept ADRs or change invariants without explicit owner authorisation |
-| Independent reviewer | Codex (SG-2 run 2026-11-27: [review record](docs/reviews/README.md); later changes not yet reviewed) | Security review against `docs/INVARIANTS.md` and `docs/THREAT_MODEL.md` | Fix findings unless authorised |
+| Independent reviewer | Codex (SG-2 run 2026-11-27: [review record](docs/reviews/README.md); later changes, including the website, not independently reviewed) | Security review against `docs/INVARIANTS.md` and `docs/THREAT_MODEL.md` | Fix findings unless authorised |
 | Planning / challenge | ChatGPT | Independent challenge of requirements and architecture; the 2026-11-26 foundation review (QS-F01…F07) | — |
-| AI auditor | QoreChain Contract Auditor (QCAI), two stages (**not yet run**, G0C-15 pending) | Hackathon-mandated audit | — |
+| AI auditor | QoreChain Contract Auditor (QCAI), two stages: **Stage 1 complete** (2026-12-02, owner-run, [report](docs/audit/2026-12-02-stage1.pdf)); **Stage 2 attempted and incomplete** (no report). Findings review: [docs/AUDIT.md](docs/AUDIT.md) | Hackathon-mandated audit | — |
 
 ## 2. Governance that constrains the agents
 
@@ -37,11 +37,11 @@ The owner decided the product direction and positioning (D-01), licence (D-03), 
 | H, I, J | Contracts and tests; approval tooling; scoped-window tooling (one owner-approved live window check) | `PROGRESS.md`, `docs/evidence/{I,J}/` |
 | K, SG-2, SG-2R | Integrated verification; independent review; remediation; external AI challenge of the remediation | `docs/evidence/{K1,K1R,SG2R,SG2R-ChatGPT}/`, `docs/reviews/` |
 | K2 | Deployment gates and orchestration, local tests only (**not independently reviewed**) | `docs/evidence/K2/` |
-| L onward | **Not started** (nothing is deployed) | — |
+| L onward | Disposable demonstration stack deployed and nine live scenarios run on diana (owner-approved, 2026-11-30); website (landing page and five-section console); QCAI Stage 1 findings review with eight regression tests; onboarding feasibility study (read-only) | `docs/evidence/DEMO/`, `PROGRESS.md`, `docs/AUDIT.md`, `docs/ONBOARDING_FEASIBILITY.md` |
 
 ## 5. Limits and honesty statement
 
-AI agents wrote the documentation and will write the code; they can be wrong. Mitigations: written invariants, tiered tests, an independent reviewer and an AI auditor (both pending), and owner review of every gate. Nothing here claims an independent human audit.
+AI agents wrote the documentation, the code and the tests; they can be wrong. Mitigations: written invariants, tiered tests, an independent AI reviewer (Codex) and the QCAI automated auditor (Stage 1 complete, Stage 2 incomplete), and owner review of every gate. Nothing here claims an independent human audit.
 
 ## 6. Third-party material
 

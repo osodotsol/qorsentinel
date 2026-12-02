@@ -30,11 +30,11 @@ A fresh copy of the tree after all fixes except the A-02 isolating test (`result
 | Systematic replay 52 | **52 survive** (as before; every pass reproduced the baseline's 193 passed / 0 skipped) |
 | Signing 32 | **32/32** |
 | Window 62 | **62/62** (parts A–E: 12 + 12 + 16 + 13 + 9), including the new M01R-a/b/c and L02R-a and the updated G-04/07/13 and R-2/3/4 |
-| Arming 24 | campaign: 23 killed, **A-02 survived** (the new immutable-admin check pre-empted the only slot test). An isolating case was added (slot rewritten, immutable admin correct). Rerun: **24/24** ([regression/arming-mutants.log](regression/arming-mutants.log)) |
+| Arming 24 | campaign: 23 killed, **A-02 survived** (the new immutable-admin check pre-empted the only slot test). An isolating case was added (slot rewritten, immutable admin correct). Rerun: **24/24** (`regression/arming-mutants.log`; this log was not retained in the repository) |
 
 `node tools-mutants.mjs check`: all 118 definitions match their source exactly once.
 
-## Targeted regression after all fixes ([regression/](regression/))
+## Targeted regression after all fixes (the `regression/` logs were not retained in the repository; results as recorded at the time)
 
 | Check | Result |
 |---|---|

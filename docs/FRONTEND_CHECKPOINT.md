@@ -1,5 +1,7 @@
 # Continuation checkpoint: start of frontend implementation (2026-11-30)
 
+> **Historical record (2026-11-30).** The frontend described here has since been built; current status is in [PROGRESS.md](../PROGRESS.md) and the [README](../README.md). The statement "Nothing is pushed (no remote)" was true when written.
+
 Backend milestone **accepted by the owner at `898bbc4`**; secret-scan housekeeping at `7c64da5` (four commit-pinned `.gitleaksignore` entries for the public `guardianKeyHash`; full-history gitleaks: no leaks). Nothing is pushed (no remote). **Targets:** submission 30 Nov 23:59 UTC (internal), hard deadline 2 Dec 23:59 UTC.
 
 ## Read, in this order (only these)

@@ -67,7 +67,7 @@ Offline tiers (T1/T2) are in PROGRESS.md and `docs/evidence/`. Hash-level eviden
 - **SG-2R (ChatGPT, exported package, no repository, build or chain access):** conditional pass on the remediation; a follow-up pass was **reported by the owner** (written report not in the repository); no live clearance.
 - **Demonstration sender (Codex, round 4), 2026-11-29:** passed for the **disposable demonstration only**; verdict relayed by the owner, written report not in the repository. Not a clearance for a real stack or K2.
 - **Self-reviews (Claude Code, not independent):** K2 gate and the demonstration sender (rounds 1–3).
-- **Not covered by any review:** the live run itself beyond the reconciliation here; the frontend (not started).
+- **Not covered by any review:** the live run itself beyond the reconciliation here; the frontend (not started when this handoff was written; built afterwards, see [PROGRESS.md](../PROGRESS.md) and [AUDIT.md](AUDIT.md) for current status).
 
 **Deferred or not-run mandatory gates (do not claim them):**
 - **QCAI two-stage audit** (G0C-15 access, Stage 1/2, `docs/AUDIT.md`): **not run**. Mandatory before submission per the plan; no audit report exists in the repository.

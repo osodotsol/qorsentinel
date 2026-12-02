@@ -23,6 +23,9 @@ Start with [PROGRESS.md](../PROGRESS.md) for the current state, then load only w
 | [FRONTEND_CHECKPOINT.md](FRONTEND_CHECKPOINT.md) | Where to resume: read order, data, gates | Frontend start |
 | [TECH_STACK.md](TECH_STACK.md) | Stack, versions, licences, supply-chain policy | Installing anything |
 | [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md) | Conventions, secrets, git, CI, severity policy | Writing code; commits |
+| [AUDIT.md](AUDIT.md) | QCAI Stage 1 findings, dispositions, source fingerprint; Stage 2 status (incomplete) | Audit, security claims, submission |
+| [PUBLISHING.md](PUBLISHING.md) | GitHub publication procedure and free hosting (GitHub Pages) | Publishing the repository and site |
+| [ONBOARDING_FEASIBILITY.md](ONBOARDING_FEASIBILITY.md) | Read-only feasibility of customer onboarding and QoreX integration (scopes, estimates, blockers) | Planning beyond the current product |
 | [FEASIBILITY.md](FEASIBILITY.md) | Completed feasibility + Phase 0C gates | Milestone C; anything ⚠ |
 | [SDLC.md](SDLC.md) | Milestones A–U, calendar, critical path, scope ladder | Planning; milestone start |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Testnet deployment, live acceptance, evidence | Milestones L, R |

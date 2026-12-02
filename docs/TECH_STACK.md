@@ -1,6 +1,6 @@
 # Technology Stack and Dependency Policy
 
-Status: **PROPOSED.** Nothing is installed in this repository yet. Versions are the published latest as verified on 2026-11-25 (S-16) and are **pinned exactly** at milestone G.
+Status: **PROPOSED** (selection record, 2026-11-25). The dependencies are installed and pinned exactly in `tools/package.json`, `frontend/package.json` and their lockfiles; those files and `contracts/lib/` (pinned submodules) are authoritative for versions. Versions below are the published latest as verified on 2026-11-25 (S-16).
 
 ## 1. Selection criteria
 

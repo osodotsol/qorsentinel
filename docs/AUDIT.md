@@ -5,7 +5,7 @@ QoreChain Contract Auditor (QCAI) is an **automated AI assessment**. It is not a
 | Stage | Report | Status |
 |---|---|---|
 | Stage 1 | [audit/2026-12-02-stage1.pdf](audit/2026-12-02-stage1.pdf) | Run by the owner 2026-12-02. All four findings worked through below (2026-12-02) |
-| Stage 2 | — | **Not run.** To be run by the owner on the same setting after review of this record |
+| Stage 2 | **None. No report exists.** | **Incomplete.** The owner attempted it on the Diana testnet setting; the auditor returned to "Awaiting Input" without producing a report, and the audit search returned no matching results (reported by the owner, 2026-12-02; section 7). No exemption, waiver or successful Stage 2 is claimed |
 
 ## 1. Stage 1 report integrity
 
@@ -122,15 +122,25 @@ New tests: [contracts/test/regression/QCAIStage1Regression.t.sol](../contracts/t
 | `forge fmt --check` (repository) | — | clean |
 | Flatten reproducibility, deployed-code comparison | T3 read-only | identical (section 2) |
 
-Not run: a new QCAI assessment (Stage 2 is the owner's step), mutation testing of the new tests, live (T3) transactions.
+Not run: a completed Stage 2 assessment (the attempt produced no report, section 7), mutation testing of the new tests, live (T3) transactions.
 
 ## 6. Remaining limitations
 
 - QCAI is automated; there is still no independent professional audit.
+- QCAI Stage 2 is incomplete: the attempt produced no report (section 7). Only Stage 1 exists.
 - The link between the pasted text and the reported results rests on the owner's attestation (section 2).
 - The reported location `UpgradeLock.sol:378` does not point at UpgradeLock code (section 2).
 - Accepted residual risks from this review: submitter timing and approval selection (S1-01, T-09), platform trust in the precompiles and registry (S1-03), no on-chain maximum deadline (S1-04). The wider limitations (single guardian, pinned key with no rotation or exit, irreversible arming, compatibility condition, testnet only, K2 incomplete) are in [SECURITY.md](../SECURITY.md) and on the Verification page.
 
-## 7. Stage 2 readiness
+## 7. Stage 2 status: incomplete
 
-Every Stage 1 finding has a disposition, evidence and passing tests; no contract change was needed, so the source to submit for Stage 2 is the same flattened file (SHA-256 `0641ba95…067a`) with the same "Ethereum (EVM/Solidity)" setting. Before Stage 2: owner review of this record; then the owner runs Stage 2 and exports `docs/audit/<date>-stage2.pdf`, and any new findings are mapped here the same way. Remaining FAQ items: a README line and a "How it's made" line pointing to this file.
+**What happened (as reported by the owner, 2026-12-02).** Stage 2 was attempted on the Diana testnet setting. The auditor returned to "Awaiting Input" without producing a report, and a search of the audit list returned no matching result. There is therefore **no Stage 2 report, no Stage 2 score and no Stage 2 finding list**, and `docs/audit/` holds only the Stage 1 report. This record does not rely on any Stage 2 output.
+
+**What this record does and does not claim.**
+- Every Stage 1 finding has a documented disposition, evidence and passing tests (sections 3 and 5); no contract change was needed.
+- The hackathon FAQ defines Stage 2 as "a second QCAI run after you have worked through every Stage 1 finding". That second run has **not** been completed. This repository does not claim that the requirement is met, does not claim an exemption, and does not present Stage 1 as Stage 2.
+- Any statement about QCAI elsewhere in this repository should read: Stage 1 complete (85/100, four findings, all analysed); Stage 2 attempted and incomplete (no report).
+
+**If Stage 2 is retried.** Submit the same flattened file (SHA-256 `0641ba95…067a`, section 2) with the same "Ethereum (EVM/Solidity)" setting and, if it succeeds, save the export as `docs/audit/<date>-stage2.pdf`, record its SHA-256 here, and map any new findings in the same way. A failed or empty attempt should be recorded in this section, not in the findings table.
+
+Remaining documentation items from the FAQ: a README line (present) and a "How it's made" line on the project page pointing to this file.
